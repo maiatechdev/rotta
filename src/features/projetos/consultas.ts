@@ -46,11 +46,20 @@ export function useRegistrarEvidencia(entregaId: string) {
   })
 }
 
-export function useDecidirEntrega(entregaId: string) {
+/**
+ * `aoDecidir` fica no hook, e não em `mutate(..., { onSuccess })`, de propósito: ao recarregar,
+ * a tela troca o formulário pelo texto "Você já aprovou" e desmonta o componente. O callback
+ * de `mutate` é descartado nesse caso; o do hook não.
+ */
+export function useDecidirEntrega(entregaId: string, aoDecidir?: (decisao: 'aprovar' | 'devolver') => void) {
   const invalidar = useInvalidarEntrega()
   return useMutation({
     mutationFn: (dados: { decisao: 'aprovar' | 'devolver'; comentario: string }) =>
       api.post<Entrega>(`/api/entregas/${entregaId}/decisao`, dados),
-    onSuccess: invalidar,
+    onSuccess: async (_entrega, dados) => {
+      // Primeiro atualiza os dados, para o aviso já nascer com a contagem de entregas correta.
+      await invalidar()
+      aoDecidir?.(dados.decisao)
+    },
   })
 }
