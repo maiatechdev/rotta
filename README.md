@@ -1,0 +1,69 @@
+# Rotta · protótipo
+
+PD&I no rumo, do contrato à prestação de contas.
+
+Protótipo navegável da Rotta, com dados fictícios em memória e sem backend. Ele serve para validar as telas com o SENAI CIMATEC, fixar a direção visual e virar o front do MVP.
+
+## Como rodar
+
+Precisa de Node 22 ou mais novo.
+
+```bash
+npm install
+npm run dev
+```
+
+Abra http://localhost:5173. Outros comandos:
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run build` | Confere os tipos e gera a versão de produção em `dist/` |
+| `npm run lint` | Roda o oxlint |
+| `npm run preview` | Serve a versão de produção localmente |
+
+## Como usar a demonstração
+
+1. Na tela de entrada, use os atalhos **Entrar como Marina**, **Rafael** ou **Carlos**.
+2. Cada papel vê só o que lhe cabe. Marina (gestora do PMO) vê tudo, Rafael (pesquisador) vê os projetos em que participa e Carlos (empresa parceira) vê os projetos da empresa dele.
+3. O ícone de lua ou sol no topo alterna entre os temas claro e escuro.
+4. Recarregar a página volta os dados ao estado inicial.
+
+A data de referência é fixa em **01/12/2026** (`src/lib/datas.ts`), para que prazos como "vence em 61 dias" sejam os mesmos em toda apresentação.
+
+### Simular estados de tela
+
+Acrescente `?estado=` à URL de qualquer tela com dados:
+
+| Valor | Efeito |
+| --- | --- |
+| `?estado=carregando` | A tela fica em carregamento |
+| `?estado=vazio` | As listas voltam vazias |
+| `?estado=erro` | A API simulada responde com erro |
+
+Exemplo: http://localhost:5173/projetos?estado=vazio
+
+## Estrutura
+
+```
+src/
+  components/      componentes compartilhados (botão, selo de estado, cartão, tabela...)
+  domain/          tipos e regras de estado (atrasada, estado do marco)
+  features/        uma pasta por domínio (projetos, entregas, relatorio, organizacao, sessao)
+  lib/             API, datas, tema
+  mocks/           API REST simulada com MSW e os dados fictícios
+  styles/          tokens.css (direção Trajetória) e Tailwind
+```
+
+A API simulada (`src/mocks/handlers.ts`) tem a mesma forma da API futura. No MVP, `src/mocks/` sai e `src/lib/api.ts` aponta para o ASP.NET.
+
+## Documentação de design
+
+- `PRODUCT.md`: contexto de produto
+- `docs/design/direcao-visual.md`: tokens, tipografia e estados
+- `docs/design/referencias.md`: referências por tipo de tela
+- `docs/design/componentes.md`: componentes compartilhados
+- `docs/diario/`: diário de cada sessão
+
+## Stack
+
+React, Vite, TypeScript estrito, React Router, TanStack Query, MSW, React Hook Form com Zod, Tailwind CSS 4, Radix UI e Lucide.

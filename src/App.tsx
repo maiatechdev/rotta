@@ -1,0 +1,44 @@
+import { LayoutApp } from '@/components/LayoutApp'
+import { TelaPendente } from '@/components/TelaPendente'
+import { Entrar } from '@/features/sessao/Entrar'
+import { ExigeLogin, ExigePapel, paginaInicialDo, SessaoProvider, useSessao } from '@/features/sessao/sessao'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false, staleTime: 0 } },
+})
+
+function Inicio() {
+  const { usuario } = useSessao()
+  return <Navigate to={usuario ? paginaInicialDo(usuario.papel) : '/entrar'} replace />
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <SessaoProvider>
+          <Routes>
+            <Route path="/entrar" element={<Entrar />} />
+            <Route element={<ExigeLogin />}>
+              <Route element={<LayoutApp />}>
+                <Route index element={<Inicio />} />
+                <Route element={<ExigePapel papeis={['GestorPMO']} />}>
+                  <Route path="visao-geral" element={<TelaPendente titulo="Visão geral" issue={2} />} />
+                  <Route path="projetos/novo" element={<TelaPendente titulo="Novo projeto" issue={9} />} />
+                  <Route path="projetos/:projetoId/relatorio" element={<TelaPendente titulo="Relatório do período" issue={8} />} />
+                  <Route path="organizacao" element={<TelaPendente titulo="Organização e pessoas" issue={10} />} />
+                </Route>
+                <Route path="projetos" element={<TelaPendente titulo="Projetos" issue={3} />} />
+                <Route path="projetos/:projetoId" element={<TelaPendente titulo="Workspace do projeto" issue={4} />} />
+                <Route path="projetos/:projetoId/entregas/:entregaId" element={<TelaPendente titulo="Entrega" issue={5} />} />
+                <Route path="*" element={<TelaPendente titulo="Página não encontrada" issue={11} />} />
+              </Route>
+            </Route>
+          </Routes>
+        </SessaoProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
+  )
+}
