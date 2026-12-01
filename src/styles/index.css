@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@theme inline {
+  --color-azul-principal: var(--azul-principal);
+  --color-on-azul-principal: var(--on-azul-principal);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-apoio: var(--azul-apoio);
+  --color-on-apoio: var(--on-azul-apoio);
+  --color-acento: var(--acento);
+  --color-acento-ink: var(--acento-ink);
+  --color-aprovado: var(--aprovado);
+  --color-atrasado: var(--atrasado);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --font-sans: var(--font-sans);
+}
+
+@layer base {
+  html {
+    background: var(--surface);
+  }
+
+  body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--azul-apoio);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--azul-apoio);
+    color: var(--on-azul-apoio);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.numeros {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
