@@ -10,6 +10,7 @@ import {
   registrarEvidencia,
   visaoGeral,
 } from './banco'
+import { PESSOAS, SENHA_DEMO } from './dados'
 
 /** Atraso artificial para os estados de carregamento ficarem visíveis. */
 const ATRASO_MS = 450
@@ -37,6 +38,19 @@ const semPermissao = () => HttpResponse.json({ mensagem: 'Seu papel não permite
 const usuarioDe = (request: Request) => obterPessoa(request.headers.get('X-Usuario'))
 
 export const handlers = [
+  http.post('/api/sessao', async ({ request }) => {
+    await delay(ATRASO_MS)
+    const { email, senha } = (await request.json()) as { email: string; senha: string }
+    const pessoa = PESSOAS.find((p) => p.email === email.trim().toLowerCase())
+    if (!pessoa || senha !== SENHA_DEMO) {
+      return HttpResponse.json(
+        { mensagem: 'E-mail ou senha incorretos. Confira os dados e tente de novo.' },
+        { status: 401 },
+      )
+    }
+    return HttpResponse.json({ id: pessoa.id })
+  }),
+
   http.get('/api/visao-geral', async ({ request }) => {
     const simulado = await simular(request)
     if (simulado === 'erro') return erro500()

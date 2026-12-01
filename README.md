@@ -23,10 +23,11 @@ Abra http://localhost:5173. Outros comandos:
 
 ## Como usar a demonstração
 
-1. Na tela de entrada, use os atalhos **Entrar como Marina**, **Rafael** ou **Carlos**.
-2. Cada papel vê só o que lhe cabe. Marina (gestora do PMO) vê tudo, Rafael (pesquisador) vê os projetos em que participa e Carlos (empresa parceira) vê os projetos da empresa dele.
-3. O ícone de lua ou sol no topo alterna entre os temas claro e escuro.
-4. Recarregar a página volta os dados ao estado inicial.
+1. Na tela de entrada, use os atalhos **Entrar como Marina**, **Rafael** ou **Carlos**. Também dá para entrar com e-mail e senha: `marina@instituto.exemplo`, `rafael@instituto.exemplo` ou `carlos@empresa.exemplo`, todos com a senha `rotta2026`.
+2. Com a sessão aberta, o seletor **Modo demonstração**, no topo, troca de papel sem sair da página.
+3. Cada papel vê só o que lhe cabe. Marina (gestora do PMO) vê tudo, Rafael (pesquisador) vê os projetos em que participa e Carlos (empresa parceira) vê os projetos da empresa dele.
+4. O ícone de lua ou sol no topo alterna entre os temas claro e escuro.
+5. Recarregar a página volta os dados ao estado inicial.
 
 A data de referência é fixa em **01/12/2026** (`src/lib/datas.ts`), para que prazos como "vence em 61 dias" sejam os mesmos em toda apresentação.
 

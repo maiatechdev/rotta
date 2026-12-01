@@ -21,11 +21,11 @@ export const EMPRESAS: Empresa[] = [
 const ICT = 'Instituto de Tecnologia Exemplo'
 
 export const PESSOAS: Pessoa[] = [
-  { id: 'marina', nome: 'Marina Duarte', cargo: 'Gestora do PMO', papel: 'GestorPMO', organizacao: ICT },
-  { id: 'rafael', nome: 'Rafael Nogueira', cargo: 'Pesquisador e líder técnico', papel: 'Pesquisador', organizacao: ICT },
-  { id: 'julia', nome: 'Júlia Barreto', cargo: 'Pesquisadora', papel: 'Pesquisador', organizacao: ICT },
+  { id: 'marina', email: 'marina@instituto.exemplo', nome: 'Marina Duarte', cargo: 'Gestora do PMO', papel: 'GestorPMO', organizacao: ICT },
+  { id: 'rafael', email: 'rafael@instituto.exemplo', nome: 'Rafael Nogueira', cargo: 'Pesquisador e líder técnico', papel: 'Pesquisador', organizacao: ICT },
+  { id: 'julia', email: 'julia@instituto.exemplo', nome: 'Júlia Barreto', cargo: 'Pesquisadora', papel: 'Pesquisador', organizacao: ICT },
   {
-    id: 'carlos',
+    id: 'carlos', email: 'carlos@empresa.exemplo',
     nome: 'Carlos Medeiros',
     cargo: 'Engenheiro de baterias',
     papel: 'RepresentanteEmpresa',
@@ -33,7 +33,7 @@ export const PESSOAS: Pessoa[] = [
     empresaId: 'emp-horizonte',
   },
   {
-    id: 'helena',
+    id: 'helena', email: 'helena@empresa.exemplo',
     nome: 'Helena Prado',
     cargo: 'Coordenadora de integridade',
     papel: 'RepresentanteEmpresa',
@@ -41,7 +41,7 @@ export const PESSOAS: Pessoa[] = [
     empresaId: 'emp-mare',
   },
   {
-    id: 'otavio',
+    id: 'otavio', email: 'otavio@empresa.exemplo',
     nome: 'Otávio Lacerda',
     cargo: 'Gerente de qualidade',
     papel: 'RepresentanteEmpresa',
@@ -49,6 +49,9 @@ export const PESSOAS: Pessoa[] = [
     empresaId: 'emp-vale',
   },
 ]
+
+/** Senha de todas as contas da demonstração. */
+export const SENHA_DEMO = 'rotta2026'
 
 export const PROJETOS: Projeto[] = [
   {
