@@ -29,7 +29,7 @@ export function LayoutApp() {
   return (
     <div className="grid min-h-screen grid-cols-[224px_minmax(0,1fr)]">
       <aside className="flex flex-col gap-6 border-r border-line bg-azul-principal p-4 text-on-azul-principal">
-        <img src={logoNegativo} alt="Rotta" className="h-10 w-auto self-start" />
+        <img src={logoNegativo} alt="Rotta" className="h-10 w-auto self-start mix-blend-lighten" />
         <nav aria-label="Principal">
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {MENU.filter((item) => item.papeis.includes(usuario.papel)).map(({ para, rotulo, Icone }) => (
