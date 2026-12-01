@@ -1,0 +1,164 @@
+<meta charset="utf-8">
+<title>Rotta · Propostas de layout</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: documento de decisão; cada proposta é uma tela desktop de 1180px em rolagem própria */
+:root{--azul-principal:#0B1F44;--on-azul:#fff;--surface:#F5F7FA;--raised:#fff;--ink:#0B1F44;--muted:#475569;--line:#E2E8F0;--strong:#718096;--apoio:#2563EB;--on-apoio:#fff;--acento:#F57C00;--acento-ink:#B45309;--ok:#15803D;--late:#B91C1C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface:#0B1F44;--raised:#13294F;--ink:#F5F7FA;--muted:#A7B4C8;--line:#22375E;--strong:#6B7FA3;--apoio:#7AA2F7;--on-apoio:#0B1F44;--acento-ink:#FDBA74;--ok:#4ADE80;--late:#F87171;color-scheme:dark}}
+:root[data-theme="dark"]{--surface:#0B1F44;--raised:#13294F;--ink:#F5F7FA;--muted:#A7B4C8;--line:#22375E;--strong:#6B7FA3;--apoio:#7AA2F7;--on-apoio:#0B1F44;--acento-ink:#FDBA74;--ok:#4ADE80;--late:#F87171;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--surface);color:var(--ink);font:400 15px/24px Montserrat,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:28px;line-height:36px;margin:0 0 8px}
+h2{font-size:20px;line-height:28px;margin:48px 0 4px}
+h3{font-size:15px;margin:24px 0 4px}
+p{margin:0 0 8px;max-width:70ch}
+.muted{color:var(--muted)}
+.scroll{overflow-x:auto;margin:12px 0}
+.app{width:1180px;display:grid;grid-template-columns:188px 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px;line-height:20px}
+.side{background:var(--azul-principal);color:var(--on-azul);padding:16px;border-right:1px solid var(--line)}
+.side b{font-size:20px;display:block;margin-bottom:24px}
+.side span{display:block;padding:6px 8px;border-radius:8px;margin-bottom:2px}
+.side .on{background:#ffffff1f;font-weight:600}
+.body{min-width:0}
+.demo{display:flex;justify-content:flex-end;gap:8px;align-items:center;padding:8px 24px;border-bottom:1px dashed var(--strong);color:var(--muted);font-size:12px}
+.demo i{font-style:normal;border:1px solid var(--strong);border-radius:8px;padding:2px 10px;color:var(--ink)}
+.pad{padding:20px 24px 24px}
+.title{font-size:22px;line-height:30px;font-weight:700}
+.sub{font-size:15px;font-weight:500;margin:0 0 8px}
+.box{background:var(--raised);border:1px solid var(--line);border-radius:8px;min-width:0}
+.row{display:flex;gap:16px;align-items:center}
+.between{justify-content:space-between}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600}
+th,td{padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border:0}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:0 6px;font-size:12px;line-height:18px;font-weight:600;white-space:nowrap}
+.run{color:var(--apoio)}.wait{color:var(--acento-ink)}.ok{color:var(--ok)}.late{color:var(--late)}.plan{color:var(--muted)}.back{color:var(--ink)}
+a.l{color:var(--apoio);font-weight:600}
+.btn{background:var(--apoio);color:var(--on-apoio);border-radius:8px;padding:6px 14px;font-weight:600;white-space:nowrap}
+.ghost{border:1px solid var(--strong);border-radius:8px;padding:5px 12px;font-weight:600;white-space:nowrap}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin:0 0 16px}
+.tabs span{padding:8px 0;color:var(--muted)}
+.tabs .on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--apoio)}
+.n{font-size:20px;font-weight:600;margin-right:6px}
+/* linha do tempo em chevrons */
+.chev{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:16px}
+.chev div{background:var(--raised);padding:10px 20px 10px 26px;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%)}
+.chev .sel{background:var(--azul-principal);color:var(--on-azul)}
+.chev small{display:block;font-size:12px}
+.bar{height:4px;background:var(--line);margin-top:6px}
+.bar u{display:block;height:4px;background:var(--apoio)}
+/* eixo de tempo */
+.gantt{padding:8px 16px 12px}
+.gr{display:grid;grid-template-columns:270px 1fr;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.gr:last-child{border:0}
+.track{position:relative;height:28px}
+.track:before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;background:var(--line)}
+.dot{position:absolute;top:4px;transform:translateX(-50%);background:var(--raised);font-size:12px;line-height:18px}
+.vline{position:absolute;top:-8px;bottom:-9px;border-left:2px solid var(--muted)}
+.vline.report{border-left:2px dashed var(--acento)}
+.months{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+ul{margin:0;padding-left:18px}
+.feed div{padding:10px 16px;border-bottom:1px solid var(--line)}
+.feed div:last-child{border:0}
+.compare{width:100%;max-width:900px;background:var(--raised);border:1px solid var(--line)}
+</style>
+<main>
+<h1>Propostas de layout</h1>
+<p>Visão geral (T2) e Workspace do projeto (T4). Dados fictícios, com a data de hoje em 01/12/2026. São esboços de estrutura: não têm ícones, estados de tela nem o logo oficial. Dá para escolher A em uma tela e B na outra.</p>
+
+<h2>Proposta A · Fila de trabalho</h2>
+<p class="muted">Primeiro o que pede ação. Listas densas, uma leitura de cima para baixo.</p>
+
+<h3>T2 · Visão geral</h3>
+<div class="scroll"><div class="app">
+<div class="side"><b>Rotta</b><span class="on">Visão geral</span><span>Projetos</span><span>Relatórios</span><span>Organização</span></div>
+<div class="body"><div class="demo">Modo demonstração <i>Marina · Gestora do PMO</i></div><div class="pad">
+<div class="title">Visão geral</div>
+<div class="box row between" style="padding:16px 20px;margin:16px 0;background:var(--azul-principal);color:var(--on-azul)">
+<div><div style="font-size:24px;line-height:32px;font-weight:700">Prestação de contas EMBRAPII vence em 61 dias</div><div>31/01/2027 · Diagnóstico de baterias · 1 de 8 entregas aprovada</div></div>
+<div style="border:1px solid #fff;border-radius:8px;padding:6px 14px;font-weight:600">Ver relatório do período</div></div>
+<div style="display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start">
+<div>
+<div class="tabs"><span class="on"><span class="n late">1</span>Atrasada</span><span><span class="n">1</span>Aguardando aprovação</span><span><span class="n">4</span>Projetos ativos</span></div>
+<div class="box"><table><tr><th>Entrega</th><th>Responsável</th><th>Prazo</th><th>Situação</th></tr>
+<tr><td><a class="l">Base de dados de ciclos de carga</a><br><span class="muted">Diagnóstico de baterias · Marco 2</span></td><td>Rafael</td><td>27/11/2026</td><td><span class="tag late">Atrasada há 4 dias</span></td></tr></table></div>
+<div class="sub" style="margin-top:20px">Próximos prazos</div>
+<div class="box"><table>
+<tr><td>Plano de ensaios de bancada</td><td>Júlia</td><td>vence em 7 dias</td><td><span class="tag wait">Aguardando aprovação</span></td></tr>
+<tr><td>Montagem da bancada de ensaio</td><td>Rafael</td><td>vence em 10 dias</td><td><span class="tag back">Devolvida</span></td></tr></table></div>
+</div>
+<div><div class="sub">Atividade recente</div><div class="box feed">
+<div>Carlos devolveu "Montagem da bancada de ensaio"<br><span class="muted">30/11/2026</span></div>
+<div>Júlia enviou "Plano de ensaios de bancada" para aprovação<br><span class="muted">28/11/2026</span></div>
+<div>Carlos aprovou "Levantamento de requisitos"<br><span class="muted">20/11/2026</span></div></div></div>
+</div></div></div></div></div>
+<p><b>A favor:</b> responde de imediato às duas perguntas de Marina (prazo e atraso). Lê bem projetada e se adapta fácil a 768 px. É a mais rápida de construir.<br><b>Contra:</b> não mostra o portfólio no tempo.</p>
+
+<h3>T4 · Workspace do projeto</h3>
+<div class="scroll"><div class="app">
+<div class="side"><b>Rotta</b><span>Visão geral</span><span class="on">Projetos</span><span>Relatórios</span><span>Organização</span></div>
+<div class="body"><div class="demo">Modo demonstração <i>Marina · Gestora do PMO</i></div><div class="pad">
+<div class="title">Sistema de diagnóstico de baterias para veículos elétricos</div>
+<p class="muted" style="max-width:none">EMBRAPII · Montadora Horizonte S.A. · 08/2026 a 07/2027 · TRL 3, meta 6 · Marina, Rafael, Júlia, Carlos</p>
+<div class="tabs"><span class="on">Marcos</span><span>Entregas</span><span>Participantes</span><span>Histórico</span></div>
+<div class="chev">
+<div><small>Marco 1 · 08/12/2026</small><b>Especificação</b><small>1 de 2 aprovada</small><div class="bar"><u style="width:50%"></u></div></div>
+<div class="sel"><small>Marco 2 · 11/12/2026</small><b>Bancada e coleta</b><small>0 de 2 · 1 atrasada</small><div class="bar"><u style="width:0"></u></div></div>
+<div><small>Marco 3 · 31/03/2027</small><b>Modelo de diagnóstico</b><small>0 de 2 aprovadas</small><div class="bar"></div></div>
+<div><small>Marco 4 · 30/07/2027</small><b>Protótipo TRL 6</b><small>0 de 2 aprovadas</small><div class="bar"></div></div></div>
+<div class="sub">Entregas do Marco 2</div>
+<div class="box"><table><tr><th>Entrega</th><th>Responsável</th><th>Prazo</th><th>Evidências</th><th>Estado</th></tr>
+<tr><td><a class="l">Base de dados de ciclos de carga</a></td><td>Rafael</td><td>27/11/2026</td><td>0</td><td><span class="tag run">Em execução</span> <span class="tag late">Atrasada há 4 dias</span></td></tr>
+<tr><td><a class="l">Montagem da bancada de ensaio</a></td><td>Rafael</td><td>11/12/2026</td><td>1</td><td><span class="tag back">Devolvida</span></td></tr></table></div>
+</div></div></div></div>
+<p><b>A favor:</b> o chevron da marca vira a própria linha do tempo. A tabela comporta mais entregas sem mudar de forma.<br><b>Contra:</b> os marcos têm a mesma largura, então a distância entre datas não aparece. Abrir uma entrega leva a outra página.</p>
+
+<h2>Proposta B · Rota no tempo</h2>
+<p class="muted">Primeiro onde cada coisa está no calendário. Datas em escala.</p>
+
+<h3>T2 · Visão geral</h3>
+<div class="scroll"><div class="app">
+<div class="side"><b>Rotta</b><span class="on">Visão geral</span><span>Projetos</span><span>Relatórios</span><span>Organização</span></div>
+<div class="body"><div class="demo">Modo demonstração <i>Marina · Gestora do PMO</i></div><div class="pad">
+<div class="row between"><div class="title">Visão geral</div><div><span class="n">4</span>ativos &nbsp; <span class="n wait">1</span>aguardando aprovação &nbsp; <span class="n late">1</span>atrasada</div></div>
+<p style="margin:8px 0 16px;max-width:none"><b>Prestação de contas EMBRAPII vence em 61 dias</b> (31/01/2027). <a class="l">Ver relatório do período</a></p>
+<div class="box gantt">
+<div class="gr"><div class="muted">Projeto</div><div class="months"><span>out/26</span><span>dez/26</span><span>fev/27</span><span>abr/27</span><span>jun/27</span><span>ago/27</span></div></div>
+<div class="gr"><div><b>Diagnóstico de baterias</b><br><span class="muted">EMBRAPII</span></div><div class="track"><i class="vline" style="left:20%"></i><i class="vline report" style="left:40%"></i><span class="dot tag late" style="left:18%">M2 atrasado</span><span class="dot tag plan" style="left:60%">M3</span><span class="dot tag plan" style="left:93%">M4</span></div></div>
+<div class="gr"><div><b>Corrosão em dutos</b><br><span class="muted">ANP</span></div><div class="track"><i class="vline" style="left:20%"></i><span class="dot tag run" style="left:35%">M2</span><span class="dot tag plan" style="left:72%">M3</span></div></div>
+<div class="gr"><div><b>Inspeção visual de soldas</b><br><span class="muted">Genérico</span></div><div class="track"><i class="vline" style="left:20%"></i><span class="dot tag plan" style="left:48%">M1</span><span class="dot tag plan" style="left:82%">M2</span></div></div>
+<div class="gr"><div><b>Compósito para carcaça</b><br><span class="muted">EMBRAPII</span></div><div class="track"><i class="vline" style="left:20%"></i><i class="vline report" style="left:40%"></i><span class="dot tag ok" style="left:12%">M3 aprovado</span><span class="dot tag run" style="left:29%">M4</span></div></div>
+</div>
+<p class="muted" style="font-size:12px;margin-top:6px">Linha cheia: hoje. Linha tracejada laranja: prestação de contas.</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px">
+<div><div class="sub">Atrasos</div><div class="box feed"><div><a class="l">Base de dados de ciclos de carga</a><br><span class="muted">Rafael · </span><span class="late">atrasada há 4 dias</span></div></div></div>
+<div><div class="sub">Atividade recente</div><div class="box feed"><div>Carlos devolveu "Montagem da bancada de ensaio" · 30/11</div><div>Júlia enviou "Plano de ensaios de bancada" · 28/11</div></div></div></div>
+</div></div></div></div>
+<p><b>A favor:</b> mostra o portfólio inteiro e o que cai antes da prestação de contas. É uma imagem forte para a banca.<br><b>Contra:</b> dá mais trabalho (escala, colisão de rótulos, teclado). Sofre em 768 px. A fila de ação fica abaixo do gráfico.</p>
+
+<h3>T4 · Workspace do projeto</h3>
+<div class="scroll"><div class="app">
+<div class="side"><b>Rotta</b><span>Visão geral</span><span class="on">Projetos</span><span>Relatórios</span><span>Organização</span></div>
+<div class="body"><div class="demo">Modo demonstração <i>Marina · Gestora do PMO</i></div><div class="pad">
+<div class="title">Sistema de diagnóstico de baterias para veículos elétricos</div>
+<p class="muted" style="max-width:none">EMBRAPII · Montadora Horizonte S.A. · TRL 3, meta 6 · Marina, Rafael, Júlia, Carlos</p>
+<div class="tabs"><span class="on">Marcos</span><span>Entregas</span><span>Participantes</span><span>Histórico</span></div>
+<div class="box gantt" style="margin-bottom:16px"><div class="months"><span>ago/26</span><span>out/26</span><span>dez/26</span><span>fev/27</span><span>abr/27</span><span>jun/27</span><span>ago/27</span></div>
+<div class="track" style="height:36px;margin-top:6px"><i class="vline" style="left:33%"></i><i class="vline report" style="left:50%"></i><span class="dot tag run" style="left:27%">M1 · 1/2</span><span class="dot tag late" style="left:39%;background:var(--azul-principal);color:#fff">M2 · atraso</span><span class="dot tag plan" style="left:66%">M3 · 0/2</span><span class="dot tag plan" style="left:94%">M4 · 0/2</span></div></div>
+<div style="display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start">
+<div><div class="sub">Entregas do Marco 2</div><div class="box feed"><div style="background:var(--surface)"><b>Base de dados de ciclos de carga</b><br><span class="tag late">Atrasada há 4 dias</span></div><div>Montagem da bancada de ensaio<br><span class="tag back">Devolvida</span></div></div></div>
+<div class="box" style="padding:16px"><div class="row between"><div class="sub">Base de dados de ciclos de carga</div><span class="btn">Registrar evidência</span></div>
+<p class="muted">Rafael · prazo 27/11/2026</p><span class="tag run">Em execução</span>
+<p style="margin-top:12px">Registros de carga e descarga das células ensaiadas, com temperatura e tensão.</p>
+<div style="border:1px dashed var(--strong);border-radius:8px;padding:20px;text-align:center" class="muted">Nenhuma evidência ainda. Arraste um arquivo ou clique para enviar.</div>
+<p style="margin-top:12px"><a class="l">Abrir entrega completa</a></p></div></div>
+</div></div></div></div>
+<p><b>A favor:</b> o fluxo da demo anda com menos cliques, porque a entrega aparece ao lado da lista. As datas ficam em escala.<br><b>Contra:</b> M1 e M2 vencem com três dias de diferença e os marcadores se apertam. O resumo ao lado duplica parte da T5. Em 768 px precisa empilhar.</p>
+
+<h2>Recomendação</h2>
+<p><b>A nas duas telas.</b> O protótipo precisa funcionar projetado e por link, nos temas claro e escuro, com prazo em 04/12. A usa estruturas conhecidas, lê bem à distância e coloca primeiro o que cada papel precisa ver.</p>
+<p>De B, vale guardar o eixo de tempo como ideia para depois, registrada em uma issue com o rótulo <b>ideia</b>.</p>
+</main>
