@@ -3,6 +3,7 @@ import type {
   Entrega,
   EventoHistorico,
   Financiador,
+  NovoProjeto,
   Pessoa,
   Projeto,
   ProjetoDetalhe,
@@ -140,6 +141,33 @@ function registrarEvento(entrega: Entrega, texto: string): EventoHistorico {
   // O seed está do mais novo para o mais antigo; o ordenar estável mantém o evento novo na frente no mesmo dia.
   estado.historico.unshift(evento)
   return evento
+}
+
+export function criarProjeto(autor: Pessoa, dados: NovoProjeto): Projeto {
+  const nomeEmpresa = dados.empresaNome.trim()
+  let empresa = EMPRESAS.find((e) => e.nome.toLowerCase() === nomeEmpresa.toLowerCase())
+  if (!empresa) {
+    empresa = { id: novoId('emp'), nome: nomeEmpresa }
+    EMPRESAS.push(empresa)
+  }
+  const projeto: Projeto = {
+    id: novoId('proj'),
+    nome: dados.nome.trim(),
+    empresaId: empresa.id,
+    financiador: dados.modelo,
+    status: 'Planejado',
+    inicio: dados.inicio,
+    fim: dados.fim,
+    trlAtual: dados.trlAtual,
+    trlMeta: dados.trlMeta,
+    proximaPrestacaoContas: dados.proximaPrestacaoContas,
+    participantesIds: [autor.id],
+  }
+  PROJETOS.push(projeto)
+  dados.marcos.forEach((m, i) => {
+    MARCOS.push({ id: novoId('marco'), projetoId: projeto.id, ordem: i + 1, titulo: m.titulo.trim(), prazo: m.prazo })
+  })
+  return projeto
 }
 
 const primeiroNome = (p: Pessoa) => p.nome.split(' ')[0] ?? p.nome

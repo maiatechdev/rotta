@@ -8,7 +8,7 @@ import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
 import type { Financiador, ProjetoResumo, StatusProjeto } from '@/domain/tipos'
 import { useSessao } from '@/features/sessao/sessao'
 import { formatarData, prazoRelativo } from '@/lib/datas'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useProjetos } from './consultas'
 
 const FINANCIADORES: readonly Financiador[] = ['EMBRAPII', 'ANP', 'Genérico']
@@ -73,6 +73,7 @@ const DESCRICAO_POR_PAPEL = {
 export function Projetos() {
   const { usuario } = useSessao()
   const [busca, setBusca] = useSearchParams()
+  const criado = (useLocation().state as { criado?: string } | null)?.criado
   const financiador = valorValido(FINANCIADORES, busca.get('financiador'))
   const status = valorValido(STATUS, busca.get('status'))
   const consulta = useProjetos({ financiador, status })
@@ -100,6 +101,12 @@ export function Projetos() {
         descricao={usuario ? DESCRICAO_POR_PAPEL[usuario.papel] : undefined}
         acoes={ehGestora ? novoProjeto : undefined}
       />
+
+      {criado && (
+        <p role="status" className="mb-4 rounded-md border border-aprovado px-4 py-2 text-aprovado">
+          Projeto "{criado}" criado. O convite foi enviado à empresa parceira.
+        </p>
+      )}
 
       <form aria-label="Filtros da lista" onSubmit={(e) => e.preventDefault()} className="mb-4 flex flex-wrap items-end gap-4">
         <Selecao rotulo="Financiador" todos="Todos os financiadores" opcoes={FINANCIADORES} valor={financiador ?? ''} aoMudar={mudar('financiador')} />

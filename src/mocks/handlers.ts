@@ -1,7 +1,8 @@
 import { ACOES_POR_ESTADO } from '@/domain/estados'
-import type { Financiador, StatusProjeto } from '@/domain/tipos'
+import type { Financiador, NovoProjeto, StatusProjeto } from '@/domain/tipos'
 import { delay, http, HttpResponse } from 'msw'
 import {
+  criarProjeto,
   decidirEntrega,
   listarProjetos,
   obterEntrega,
@@ -132,6 +133,19 @@ export const handlers = [
       )
     }
     return HttpResponse.json(registrarEvidencia(entrega, usuario, dados), { status: 201 })
+  }),
+
+  http.post('/api/projetos', async ({ request }) => {
+    await delay(ATRASO_MS)
+    const usuario = usuarioDe(request)
+    if (!usuario) return naoAutenticado()
+    if (usuario.papel !== 'GestorPMO') return semPermissao()
+    const dados = (await request.json()) as NovoProjeto
+    // Gravações não recebem `?estado=` (ver lib/api.ts); aqui a chave é lida da URL do app.
+    if (new URLSearchParams(globalThis.location.search).get('estado') === 'erro') {
+      return HttpResponse.json({ mensagem: 'Não foi possível criar o projeto. Tente de novo em instantes.' }, { status: 500 })
+    }
+    return HttpResponse.json(criarProjeto(usuario, dados), { status: 201 })
   }),
 
   http.post('/api/entregas/:id/decisao', async ({ request, params }) => {
