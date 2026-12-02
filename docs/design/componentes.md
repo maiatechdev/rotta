@@ -21,6 +21,8 @@ Todos em `src/components/`. Cada componente novo entra aqui com o lugar onde é 
 
 `Selecao` (filtro em lista suspensa nativa, com rótulo visível) é usado na T3. `SeloEstado` aceita também o status do projeto (Planejado, Em execução, Concluindo, Concluído).
 
+O assistente de novo projeto (`NovoProjeto`) e seus modelos de financiador (`modelos.ts`) ficam em `src/features/projetos/`.
+
 ## Específicos de uma tela
 
 `SeletorPapel` (modo demonstração), `AguardandoSuaAprovacao` (T7), `DecisaoDaEmpresa` (T5) e `RegistrarEvidencia` (T6) ficam em `src/features/`.
