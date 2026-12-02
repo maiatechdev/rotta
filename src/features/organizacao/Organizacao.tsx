@@ -54,7 +54,7 @@ function Convites({ convites }: { convites: Convite[] }) {
       {convites.length === 0 ? (
         <p className="m-0 text-muted">Nenhum convite pendente. Use "Convidar pessoa" para chamar alguém por e-mail.</p>
       ) : (
-        <Tabela legenda="Convites pendentes">
+        <Tabela legenda="Lista de convites pendentes">
           <Cabeca>
             <Th>E-mail</Th>
             <Th>Papel</Th>

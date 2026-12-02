@@ -70,7 +70,7 @@ function EntregasDoMarco({ marco, usuario }: { marco: MarcoDetalhe; usuario: Pes
           {marco.entregas.map((entrega) => (
             <Linha key={entrega.id}>
               <Td className="font-semibold">
-                <Link to={caminhoEntrega(entrega)} className="text-apoio hover:underline">
+                <Link to={caminhoEntrega(entrega)} className="inline-block py-[3px] text-apoio hover:underline">
                   {entrega.titulo}
                 </Link>
               </Td>
@@ -130,7 +130,7 @@ function AbaEntregas({ projeto }: { projeto: ProjetoDetalhe }) {
               {doEstado.length === 0 && <p className="text-[13px] text-muted">Nenhuma entrega.</p>}
               {doEstado.map((entrega) => (
                 <Cartao key={entrega.id} className="flex flex-col gap-2 p-3">
-                  <Link to={caminhoEntrega(entrega)} className="text-[14px] font-semibold leading-5 text-apoio hover:underline">
+                  <Link to={caminhoEntrega(entrega)} className="inline-block py-[3px] text-[14px] font-semibold leading-5 text-apoio hover:underline">
                     {entrega.titulo}
                   </Link>
                   <span className="text-xs text-muted">
@@ -183,7 +183,7 @@ function AbaHistorico({ projeto }: { projeto: ProjetoDetalhe }) {
           <li key={evento.id} className="flex items-baseline justify-between gap-4 border-b border-line px-4 py-3 last:border-b-0">
             <span>
               {evento.entregaId ? (
-                <Link to={`/projetos/${projeto.id}/entregas/${evento.entregaId}`} className="hover:underline">
+                <Link to={`/projetos/${projeto.id}/entregas/${evento.entregaId}`} className="inline-block py-[3px] hover:underline">
                   {evento.texto}
                 </Link>
               ) : (
@@ -217,6 +217,7 @@ export function Workspace() {
 
   return (
     <PorConsulta
+      tituloDePagina
       consulta={consulta}
       vazio={(p) => p.marcos.every((m) => m.entregas.length === 0)}
       estadoVazio={{
