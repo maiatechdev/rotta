@@ -1,8 +1,10 @@
 import { ACOES_POR_ESTADO } from '@/domain/estados'
-import type { Financiador, NovoProjeto, StatusProjeto } from '@/domain/tipos'
+import type { Financiador, NovoConvite, NovoProjeto, StatusProjeto } from '@/domain/tipos'
 import { delay, http, HttpResponse } from 'msw'
 import {
+  convidar,
   criarProjeto,
+  obterOrganizacao,
   decidirEntrega,
   listarProjetos,
   obterEntrega,
@@ -133,6 +135,28 @@ export const handlers = [
       )
     }
     return HttpResponse.json(registrarEvidencia(entrega, usuario, dados), { status: 201 })
+  }),
+
+  http.get('/api/organizacao', async ({ request }) => {
+    const simulado = await simular(request)
+    if (simulado === 'erro') return erro500()
+    const usuario = usuarioDe(request)
+    if (!usuario) return naoAutenticado()
+    if (usuario.papel !== 'GestorPMO') return semPermissao()
+    if (simulado === 'vazio') return HttpResponse.json({ membros: [], convites: [] })
+    return HttpResponse.json(obterOrganizacao())
+  }),
+
+  http.post('/api/organizacao/convites', async ({ request }) => {
+    await delay(ATRASO_MS)
+    const usuario = usuarioDe(request)
+    if (!usuario) return naoAutenticado()
+    if (usuario.papel !== 'GestorPMO') return semPermissao()
+    const convite = convidar((await request.json()) as NovoConvite)
+    if (!convite) {
+      return HttpResponse.json({ mensagem: 'Esse e-mail já é de um membro ou já tem convite pendente.' }, { status: 409 })
+    }
+    return HttpResponse.json(convite, { status: 201 })
   }),
 
   http.post('/api/projetos', async ({ request }) => {

@@ -119,6 +119,31 @@ export interface NovoProjeto {
   emailConvite: string
 }
 
+export interface Membro extends Pessoa {
+  /** Quantos projetos a pessoa enxerga. */
+  projetos: number
+}
+
+export interface Convite {
+  id: string
+  email: string
+  papel: Papel
+  /** Só para RepresentanteEmpresa. */
+  empresaNome?: string
+  enviadoEm: DataISO
+}
+
+export interface Organizacao {
+  membros: Membro[]
+  convites: Convite[]
+}
+
+export interface NovoConvite {
+  email: string
+  papel: Papel
+  empresaId?: string
+}
+
 export interface MarcoDetalhe extends Marco {
   estado: EstadoMarco
   entregas: Entrega[]

@@ -2,7 +2,10 @@ import { estadoDoMarco, estaAtrasada } from '@/domain/estados'
 import type {
   Entrega,
   EventoHistorico,
+  Convite,
   Financiador,
+  NovoConvite,
+  Organizacao,
   NovoProjeto,
   Pessoa,
   Projeto,
@@ -18,6 +21,9 @@ import { EMPRESAS, ENTREGAS, HISTORICO, MARCOS, PESSOAS, PROJETOS } from './dado
 const estado = {
   entregas: structuredClone(ENTREGAS),
   historico: structuredClone(HISTORICO),
+  convites: [
+    { id: 'conv-1', email: 'ana.souza@instituto.exemplo', papel: 'Pesquisador', enviadoEm: '2026-11-28' },
+  ] as Convite[],
 }
 
 let contador = 100
@@ -141,6 +147,29 @@ function registrarEvento(entrega: Entrega, texto: string): EventoHistorico {
   // O seed está do mais novo para o mais antigo; o ordenar estável mantém o evento novo na frente no mesmo dia.
   estado.historico.unshift(evento)
   return evento
+}
+
+export function obterOrganizacao(): Organizacao {
+  return {
+    membros: PESSOAS.map((p) => ({ ...p, projetos: PROJETOS.filter((pr) => projetoVisivel(pr, p)).length })),
+    convites: [...estado.convites].sort((a, b) => b.enviadoEm.localeCompare(a.enviadoEm)),
+  }
+}
+
+/** Devolve `null` quando o e-mail já é de um membro ou já tem convite pendente. */
+export function convidar(dados: NovoConvite): Convite | null {
+  const email = dados.email.trim().toLowerCase()
+  const jaExiste = PESSOAS.some((p) => p.email === email) || estado.convites.some((c) => c.email === email)
+  if (jaExiste) return null
+  const convite: Convite = {
+    id: novoId('conv'),
+    email,
+    papel: dados.papel,
+    empresaNome: dados.papel === 'RepresentanteEmpresa' ? EMPRESAS.find((e) => e.id === dados.empresaId)?.nome : undefined,
+    enviadoEm: HOJE_DEMO,
+  }
+  estado.convites.push(convite)
+  return convite
 }
 
 export function criarProjeto(autor: Pessoa, dados: NovoProjeto): Projeto {

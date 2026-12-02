@@ -5,8 +5,8 @@ import { useId, type SelectHTMLAttributes } from 'react'
 interface Props extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'onChange' | 'value'> {
   rotulo: string
   opcoes: readonly string[]
-  /** Texto da opção que remove o filtro, por exemplo "Todos". */
-  todos: string
+  /** Texto da opção que remove o filtro, por exemplo "Todos". Sem ele, não há opção vazia. */
+  todos?: string
   valor: string
   aoMudar: (valor: string) => void
 }
@@ -24,10 +24,10 @@ export function Selecao({ rotulo, opcoes, todos, valor, aoMudar, className, ...r
           id={id}
           value={valor}
           onChange={(e) => aoMudar(e.target.value)}
-          className="h-10 min-w-44 appearance-none rounded-md border border-line-strong bg-raised pl-3 pr-9 text-ink"
+          className="h-10 w-full min-w-44 appearance-none rounded-md border border-line-strong bg-raised pl-3 pr-9 text-ink"
           {...resto}
         >
-          <option value="">{todos}</option>
+          {todos !== undefined && <option value="">{todos}</option>}
           {opcoes.map((o) => (
             <option key={o} value={o}>
               {o}
