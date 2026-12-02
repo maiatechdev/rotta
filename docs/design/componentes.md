@@ -11,13 +11,19 @@ Todos em `src/components/`. Cada componente novo entra aqui com o lugar onde é 
 | `CabecalhoPagina` | `CabecalhoPagina.tsx` | Título, descrição e ações da página | Todas as telas |
 | `Carregando`, `Vazio`, `Erro`, `PorConsulta` | `EstadoTela.tsx` | Os três estados obrigatórios. `PorConsulta` resolve os três a partir de uma consulta do TanStack Query | Todas as telas com dados |
 | `LayoutApp` | `LayoutApp.tsx` | Menu lateral, barra superior e alternância de tema | Todas as telas após o login |
+| `Campo`, `CampoTexto` | `Campo.tsx`, `CampoTexto.tsx` | Campo de texto e área de texto com rótulo visível, ajuda e erro ligados ao campo | T1, T5, T6 |
+| `Abas` | `Abas.tsx` | Abas Radix, com setas, Home e End | T4, T7 |
+| `Tabela`, `Cabeca`, `Th`, `Linha`, `Td` | `Tabela.tsx` | Tabela densa em cartão, com legenda para leitor de tela | T4, T7 |
+| `LinhaDoTempoMarcos` | `LinhaDoTempoMarcos.tsx` | Marcos em chevrons de mesma largura; o selecionado filtra as entregas | T4, T7 |
+| `PainelLateral` | `PainelLateral.tsx` | Painel que desliza da direita (Radix Dialog): foco preso, Esc fecha, foco volta a quem abriu | T6 |
+| `CampoUpload` | `CampoUpload.tsx` | Arrastar arquivo ou clicar, com o input real focável por teclado | T6 |
 | `TelaPendente` | `TelaPendente.tsx` | Marcador temporário de tela ainda não construída | Sai a cada issue concluída |
 
-## Ainda por criar
+## Específicos de uma tela
 
-Tabela, linha do tempo de marcos, painel lateral e campo de upload. Entram junto com as telas que os usam (T4, T6).
+`SeletorPapel` (modo demonstração), `AguardandoSuaAprovacao` (T7), `DecisaoDaEmpresa` (T5) e `RegistrarEvidencia` (T6) ficam em `src/features/`.
 
 ## Pendências de design
 
-- O logo negativo (`rotta-logo-negativo.png`) é um recorte em baixa resolução e tem um fundo levemente diferente do azul do menu. O produto final precisa de um SVG.
+- O logo negativo (`rotta-logo-negativo.png`) é um recorte em baixa resolução. Hoje `mix-blend-lighten` esconde a diferença de fundo, mas deixa o triângulo um pouco mais claro. O produto final precisa de um SVG.
 - A cor do selo "Devolvida" é uma proposta, aprovada em 01/12/2026.
