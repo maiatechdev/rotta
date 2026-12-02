@@ -2,6 +2,7 @@ import { LayoutApp } from '@/components/LayoutApp'
 import { TelaPendente } from '@/components/TelaPendente'
 import { Entrega } from '@/features/entregas/Entrega'
 import { Relatorio } from '@/features/relatorio/Relatorio'
+import { NovoProjeto } from '@/features/projetos/NovoProjeto'
 import { Projetos } from '@/features/projetos/Projetos'
 import { VisaoGeral } from '@/features/projetos/VisaoGeral'
 import { Workspace } from '@/features/projetos/Workspace'
@@ -31,7 +32,7 @@ export default function App() {
                 <Route index element={<Inicio />} />
                 <Route element={<ExigePapel papeis={['GestorPMO']} />}>
                   <Route path="visao-geral" element={<VisaoGeral />} />
-                  <Route path="projetos/novo" element={<TelaPendente titulo="Novo projeto" issue={9} />} />
+                  <Route path="projetos/novo" element={<NovoProjeto />} />
                   <Route path="projetos/:projetoId/relatorio" element={<Relatorio />} />
                   <Route path="organizacao" element={<TelaPendente titulo="Organização e pessoas" issue={10} />} />
                 </Route>
