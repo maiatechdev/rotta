@@ -51,12 +51,12 @@ export function CampoUpload({ rotulo, arquivo, onChange, erro }: Props) {
           onDragLeave={() => setArrastando(false)}
           onDrop={aoSoltar}
           className={cn(
-            'flex cursor-pointer flex-col items-center gap-2 rounded-md border border-dashed px-4 py-8 text-center',
+            'flex min-h-44 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-10 text-center',
             'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-apoio',
             arrastando ? 'border-apoio bg-surface' : erro ? 'border-atrasado' : 'border-line-strong',
           )}
         >
-          <Upload aria-hidden size={24} strokeWidth={1.5} className="text-muted" />
+          <Upload aria-hidden size={32} strokeWidth={1.5} className="text-apoio" />
           <span className="text-muted">Nenhuma evidência ainda. Arraste um arquivo ou clique para enviar.</span>
           <span className="text-xs text-muted">Até 20 MB.</span>
           <input

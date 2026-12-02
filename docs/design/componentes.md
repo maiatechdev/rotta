@@ -25,6 +25,10 @@ O assistente de novo projeto (`NovoProjeto`) e seus modelos de financiador (`mod
 
 `Selecao` também serve a formulários (sem a opção vazia). O painel de convite (`ConvidarPessoa`) fica em `src/features/organizacao/`.
 
+## Assinatura "Rota"
+
+`PainelEscuro` (Visão geral e capa do Workspace), `RotaDeMarcos` (Workspace, Visão geral e pré-visualização do Novo projeto), `SegmentosChevron` (Visão geral e Projetos), `EscalaTRL` (Workspace e Projetos) e `PassosDoEstado` (Entrega). `LinhaDoTempoMarcos` foi substituída por `RotaDeMarcos`.
+
 ## Específicos de uma tela
 
 `SeletorPapel` (modo demonstração), `AguardandoSuaAprovacao` (T7), `DecisaoDaEmpresa` (T5) e `RegistrarEvidencia` (T6) ficam em `src/features/`.
