@@ -28,6 +28,8 @@ Abra http://localhost:5173. Outros comandos:
 3. Cada papel vê só o que lhe cabe. Marina (gestora do PMO) vê tudo, Rafael (pesquisador) vê os projetos em que participa e Carlos (empresa parceira) vê os projetos da empresa dele.
 4. O ícone de lua ou sol no topo alterna entre os temas claro e escuro.
 5. Recarregar a página volta os dados ao estado inicial.
+6. Na entrega, **Abrir arquivo** mostra a evidência e permite baixar. As de exemplo são PDFs fictícios gerados na hora.
+7. A gestora cadastra entregas pelo botão **Nova entrega**, no marco escolhido do projeto.
 
 A data de referência é fixa em **01/12/2026** (`src/lib/datas.ts`), para que prazos como "vence em 61 dias" sejam os mesmos em toda apresentação.
 

@@ -1,4 +1,4 @@
-import type { Entrega, EntregaPessoal, Financiador, NovoProjeto, Projeto, ProjetoDetalhe, ProjetoResumo, StatusProjeto, VisaoGeral } from '@/domain/tipos'
+import type { Entrega, EntregaPessoal, Financiador, NovaEntrega, NovoProjeto, Projeto, ProjetoDetalhe, ProjetoResumo, StatusProjeto, VisaoGeral } from '@/domain/tipos'
 import { api } from '@/lib/api'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -82,5 +82,21 @@ export function useDecidirEntrega(entregaId: string, aoDecidir?: (decisao: 'apro
       await invalidar()
       aoDecidir?.(dados.decisao)
     },
+  })
+}
+
+export function useComentar(entregaId: string) {
+  const invalidar = useInvalidarEntrega()
+  return useMutation({
+    mutationFn: (texto: string) => api.post<Entrega>(`/api/entregas/${entregaId}/comentarios`, { texto }),
+    onSuccess: invalidar,
+  })
+}
+
+export function useCriarEntrega(projetoId: string) {
+  const invalidar = useInvalidarEntrega()
+  return useMutation({
+    mutationFn: (dados: NovaEntrega) => api.post<Entrega>(`/api/projetos/${projetoId}/entregas`, dados),
+    onSuccess: invalidar,
   })
 }
