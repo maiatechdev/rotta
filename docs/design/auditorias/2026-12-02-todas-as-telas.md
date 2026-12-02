@@ -101,3 +101,7 @@ Aprovado. A interface usa só os tokens da direção Trajetória, o vocabulário
 2. `/impeccable polish`: trocar o logo por SVG e revisar os detalhes finais.
 3. `/impeccable critique`: revisão de UX com as duas avaliações independentes (não rodada nesta auditoria).
 4. Repetir esta auditoria depois da publicação, no link final.
+
+## Atualização (02/12/2026): P2 de desempenho tratados
+
+Telas separadas por rota, MSW em pacote à parte e logo em WebP de 420 px. Pacote principal de 1.061 kB para 429 kB (359,5 kB para 138 kB comprimido); logo de 234 kB para 6,7 kB. O SVG oficial do logo continua pendente. Axe segue com 0 violações nas 53 combinações.

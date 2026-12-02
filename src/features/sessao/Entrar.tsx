@@ -1,4 +1,4 @@
-import logoNegativo from '@/assets/brand/rotta-logo-negativo.png'
+import logoNegativo from '@/assets/brand/rotta-logo-negativo.webp'
 import { Botao } from '@/components/Botao'
 import { Campo } from '@/components/Campo'
 import { ApiError, api } from '@/lib/api'
