@@ -1,6 +1,7 @@
 import { LayoutApp } from '@/components/LayoutApp'
 import { TelaPendente } from '@/components/TelaPendente'
 import { Entrega } from '@/features/entregas/Entrega'
+import { Organizacao } from '@/features/organizacao/Organizacao'
 import { Relatorio } from '@/features/relatorio/Relatorio'
 import { NovoProjeto } from '@/features/projetos/NovoProjeto'
 import { Projetos } from '@/features/projetos/Projetos'
@@ -34,7 +35,7 @@ export default function App() {
                   <Route path="visao-geral" element={<VisaoGeral />} />
                   <Route path="projetos/novo" element={<NovoProjeto />} />
                   <Route path="projetos/:projetoId/relatorio" element={<Relatorio />} />
-                  <Route path="organizacao" element={<TelaPendente titulo="Organização e pessoas" issue={10} />} />
+                  <Route path="organizacao" element={<Organizacao />} />
                 </Route>
                 <Route path="projetos" element={<Projetos />} />
                 <Route path="projetos/:projetoId" element={<Workspace />} />
