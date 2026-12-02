@@ -5,7 +5,7 @@ import { SeloEstado } from '@/components/SeloEstado'
 import { estaAtrasada } from '@/domain/estados'
 import type { Entrega, MarcoDetalhe, ProjetoDetalhe } from '@/domain/tipos'
 import { useProjeto } from '@/features/projetos/consultas'
-import { adicionarMeses, formatarData, HOJE_DEMO } from '@/lib/datas'
+import { adicionarMeses, diasEntre, formatarData, HOJE_DEMO } from '@/lib/datas'
 import { formatarTamanho } from '@/lib/formato'
 import { PESSOAS } from '@/mocks/dados'
 import { Printer } from 'lucide-react'
@@ -21,6 +21,16 @@ function periodoDoRelatorio(projeto: ProjetoDetalhe) {
   return { inicio: seisMeses > projeto.inicio ? seisMeses : projeto.inicio, fim }
 }
 
+/** Dias entre o prazo e a aprovação. Zero ou menos quando foi no prazo ou não foi aprovada. */
+function diasAposOPrazo(entrega: Entrega): number {
+  return entrega.aprovacao ? diasEntre(entrega.prazo, entrega.aprovacao.em) : 0
+}
+
+/** Último comentário da empresa, que explica a devolução. */
+function motivoDaDevolucao(entrega: Entrega) {
+  return [...entrega.comentarios].reverse().find((c) => c.autorId !== entrega.responsavelId)
+}
+
 function Resumo({ projeto }: { projeto: ProjetoDetalhe }) {
   const entregas = projeto.marcos.flatMap((m) => m.entregas)
   const evidencias = entregas.reduce((total, e) => total + e.evidencias.length, 0)
@@ -29,9 +39,10 @@ function Resumo({ projeto }: { projeto: ProjetoDetalhe }) {
     { rotulo: 'Evidências registradas', valor: String(evidencias) },
     { rotulo: 'Marcos concluídos', valor: `${projeto.marcosConcluidos} de ${projeto.totalMarcos}` },
     { rotulo: 'Entregas atrasadas', valor: String(entregas.filter((e) => estaAtrasada(e, HOJE_DEMO)).length) },
+    { rotulo: 'Aprovadas após o prazo', valor: String(entregas.filter((e) => diasAposOPrazo(e) > 0).length) },
   ]
   return (
-    <dl className="m-0 grid grid-cols-4 gap-4 border-y border-line py-4 max-md:grid-cols-2">
+    <dl className="m-0 grid grid-cols-5 gap-4 border-y border-line py-4 max-md:grid-cols-2">
       {itens.map((item) => (
         <div key={item.rotulo}>
           <dt className="text-xs text-muted">{item.rotulo}</dt>
@@ -61,15 +72,35 @@ function Evidencias({ entrega }: { entrega: Entrega }) {
 }
 
 function Aprovacao({ entrega }: { entrega: Entrega }) {
-  if (!entrega.aprovacao) {
-    return <span className="text-muted">{estaAtrasada(entrega, HOJE_DEMO) ? 'Pendente, prazo vencido' : 'Pendente'}</span>
+  if (entrega.aprovacao) {
+    const atraso = diasAposOPrazo(entrega)
+    return (
+      <>
+        Aprovada por {primeiroNome(entrega.aprovacao.porId)}
+        <div className="numeros text-xs font-normal text-muted">{formatarData(entrega.aprovacao.em)}</div>
+        {atraso > 0 && (
+          <div className="text-xs font-normal text-atrasado">
+            {atraso} {atraso === 1 ? 'dia' : 'dias'} após o prazo
+          </div>
+        )}
+      </>
+    )
   }
-  return (
-    <>
-      {primeiroNome(entrega.aprovacao.porId)}
-      <div className="numeros text-xs font-normal text-muted">{formatarData(entrega.aprovacao.em)}</div>
-    </>
-  )
+  if (entrega.estado === 'Devolvida') {
+    const motivo = motivoDaDevolucao(entrega)
+    return (
+      <>
+        Devolvida
+        {motivo && (
+          <div className="text-xs font-normal text-muted">
+            {primeiroNome(motivo.autorId)}, em {formatarData(motivo.criadoEm)}: {motivo.texto}
+          </div>
+        )}
+      </>
+    )
+  }
+  if (entrega.estado === 'Aguardando aprovação') return <span className="text-muted">Aguardando decisão da empresa</span>
+  return <span className="text-muted">{estaAtrasada(entrega, HOJE_DEMO) ? 'Pendente, prazo vencido' : 'Pendente'}</span>
 }
 
 function SecaoMarco({ marco }: { marco: MarcoDetalhe }) {
@@ -153,6 +184,7 @@ export function Relatorio() {
 
   return (
     <PorConsulta
+        recurso="o relatório"
       tituloDePagina
       consulta={consulta}
       vazio={(p) => p.marcos.every((m) => m.entregas.length === 0)}
@@ -177,7 +209,7 @@ export function Relatorio() {
               </nav>
               <CabecalhoPagina
                 titulo="Relatório do período"
-                descricao="Pré-visualização do que será enviado ao financiador."
+                descricao="Pré-visualização do que será enviado ao financiador. Exportar PDF abre a impressão do navegador: escolha Salvar como PDF."
                 acoes={
                   <Botao variante="primario" onClick={() => window.print()}>
                     <Printer aria-hidden size={18} strokeWidth={1.75} />
@@ -185,9 +217,6 @@ export function Relatorio() {
                   </Botao>
                 }
               />
-              <p className="-mt-3 mb-4 text-[13px] text-muted">
-                Abre a impressão do navegador. Escolha "Salvar como PDF" como destino.
-              </p>
             </div>
 
             <article
