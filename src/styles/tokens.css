@@ -1,0 +1,63 @@
+/* Tokens da direção Trajetória. Fonte: design system da Rotta e docs/design/direcao-visual.md */
+
+:root {
+  --azul-principal: #0b1f44;
+  --on-azul-principal: #ffffff;
+  --surface: #f5f7fa;
+  --surface-raised: #ffffff;
+  --ink: #0b1f44;
+  --ink-muted: #475569;
+  --cinza-escuro: #334155;
+  --line: #e2e8f0;
+  --line-strong: #718096;
+  --azul-apoio: #2563eb;
+  --on-azul-apoio: #ffffff;
+  --acento: #f57c00;
+  --acento-ink: #b45309;
+  --aprovado: #15803d;
+  --atrasado: #b91c1c;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  --font-sans: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    --surface: #0b1f44;
+    --surface-raised: #13294f;
+    --ink: #f5f7fa;
+    --ink-muted: #a7b4c8;
+    --line: #22375e;
+    --line-strong: #6b7fa3;
+    --azul-apoio: #7aa2f7;
+    --on-azul-apoio: #0b1f44;
+    --acento-ink: #fdba74;
+    --aprovado: #4ade80;
+    --atrasado: #f87171;
+    color-scheme: dark;
+  }
+}
+
+:root[data-tema='escuro'] {
+  --surface: #0b1f44;
+  --surface-raised: #13294f;
+  --ink: #f5f7fa;
+  --ink-muted: #a7b4c8;
+  --line: #22375e;
+  --line-strong: #6b7fa3;
+  --azul-apoio: #7aa2f7;
+  --on-azul-apoio: #0b1f44;
+  --acento-ink: #fdba74;
+  --aprovado: #4ade80;
+  --atrasado: #f87171;
+  color-scheme: dark;
+}
