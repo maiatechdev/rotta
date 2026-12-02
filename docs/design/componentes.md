@@ -19,6 +19,8 @@ Todos em `src/components/`. Cada componente novo entra aqui com o lugar onde é 
 | `CampoUpload` | `CampoUpload.tsx` | Arrastar arquivo ou clicar, com o input real focável por teclado | T6 |
 | `TelaPendente` | `TelaPendente.tsx` | Marcador temporário de tela ainda não construída | Sai a cada issue concluída |
 
+`Selecao` (filtro em lista suspensa nativa, com rótulo visível) é usado na T3. `SeloEstado` aceita também o status do projeto (Planejado, Em execução, Concluindo, Concluído).
+
 ## Específicos de uma tela
 
 `SeletorPapel` (modo demonstração), `AguardandoSuaAprovacao` (T7), `DecisaoDaEmpresa` (T5) e `RegistrarEvidencia` (T6) ficam em `src/features/`.
