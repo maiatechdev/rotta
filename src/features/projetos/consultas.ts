@@ -1,4 +1,4 @@
-import type { Entrega, Financiador, NovoProjeto, Projeto, ProjetoDetalhe, ProjetoResumo, StatusProjeto, VisaoGeral } from '@/domain/tipos'
+import type { Entrega, EntregaPessoal, Financiador, NovoProjeto, Projeto, ProjetoDetalhe, ProjetoResumo, StatusProjeto, VisaoGeral } from '@/domain/tipos'
 import { api } from '@/lib/api'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -29,6 +29,14 @@ export function useCriarProjeto() {
   })
 }
 
+export function useMinhasEntregas(ativo: boolean) {
+  return useQuery({
+    queryKey: ['minhas-entregas'],
+    queryFn: () => api.get<EntregaPessoal[]>('/api/minhas-entregas'),
+    enabled: ativo,
+  })
+}
+
 export function useProjeto(id: string) {
   return useQuery({ queryKey: ['projeto', id], queryFn: () => api.get<ProjetoDetalhe>(`/api/projetos/${id}`) })
 }
@@ -46,6 +54,7 @@ function useInvalidarEntrega() {
       queryClient.invalidateQueries({ queryKey: ['projeto'] }),
       queryClient.invalidateQueries({ queryKey: ['projetos'] }),
       queryClient.invalidateQueries({ queryKey: ['visao-geral'] }),
+      queryClient.invalidateQueries({ queryKey: ['minhas-entregas'] }),
     ])
 }
 

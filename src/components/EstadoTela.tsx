@@ -5,12 +5,36 @@ import type { ReactNode } from 'react'
 import { Botao } from './Botao'
 import { Cartao } from './Cartao'
 
-export function Carregando({ rotulo = 'Carregando' }: { rotulo?: string }) {
+interface CarregandoProps {
+  rotulo?: string
+  /** Forma do esqueleto: `tabela` imita uma lista de linhas; `pagina` imita título e dois blocos. */
+  formato?: 'pagina' | 'tabela'
+}
+
+export function Carregando({ rotulo = 'Carregando', formato = 'pagina' }: CarregandoProps) {
+  const bloco = 'animate-pulse rounded-md bg-line motion-reduce:animate-none'
   return (
     <div role="status" aria-live="polite" className="space-y-3" aria-label={rotulo}>
-      <div className="h-6 w-1/3 animate-pulse rounded-md bg-line motion-reduce:animate-none" />
-      <div className="h-24 animate-pulse rounded-md bg-line motion-reduce:animate-none" />
-      <div className="h-24 animate-pulse rounded-md bg-line motion-reduce:animate-none" />
+      {formato === 'tabela' ? (
+        <>
+          <div className={`h-9 w-64 ${bloco}`} />
+          <Cartao className="divide-y divide-line">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex items-center gap-4 p-4">
+                <div className={`h-4 w-1/3 ${bloco}`} />
+                <div className={`h-4 w-1/6 ${bloco}`} />
+                <div className={`ml-auto h-4 w-1/6 ${bloco}`} />
+              </div>
+            ))}
+          </Cartao>
+        </>
+      ) : (
+        <>
+          <div className={`h-6 w-1/3 ${bloco}`} />
+          <div className={`h-24 ${bloco}`} />
+          <div className={`h-24 ${bloco}`} />
+        </>
+      )}
       <span className="sr-only">{rotulo}</span>
     </div>
   )
@@ -62,14 +86,22 @@ interface PorConsultaProps<T> {
   estadoVazio: VazioProps
   /** Passe em telas sem cabeçalho próprio, para o estado de erro ou vazio ser o `h1`. */
   tituloDePagina?: boolean
+  /** O que a tela carrega, para o erro dizer o que foi afetado: "os projetos", "o relatório". */
+  recurso?: string
+  formatoCarregando?: 'pagina' | 'tabela'
   children: (dados: T) => ReactNode
 }
 
 /** Resolve os três estados de qualquer tela com dados: carregando, erro e vazio. */
-export function PorConsulta<T>({ consulta, vazio, estadoVazio, tituloDePagina, children }: PorConsultaProps<T>) {
-  if (consulta.isPending) return <Carregando />
+export function PorConsulta<T>({ consulta, vazio, estadoVazio, tituloDePagina, recurso, formatoCarregando, children }: PorConsultaProps<T>) {
+  if (consulta.isPending) return <Carregando formato={formatoCarregando} rotulo={recurso ? `Carregando ${recurso}` : 'Carregando'} />
   if (consulta.isError) {
-    const mensagem = consulta.error instanceof ApiError ? consulta.error.message : undefined
+    const deNegocio = consulta.error instanceof ApiError && consulta.error.status < 500
+    const mensagem = deNegocio
+      ? consulta.error.message
+      : recurso
+        ? `Não foi possível carregar ${recurso}. Verifique a conexão e tente de novo.`
+        : undefined
     return <Erro mensagem={mensagem} onTentarDeNovo={() => void consulta.refetch()} comoTitulo={tituloDePagina} />
   }
   if (vazio?.(consulta.data)) return <Vazio comoTitulo={tituloDePagina} {...estadoVazio} />

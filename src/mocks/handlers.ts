@@ -7,6 +7,7 @@ import {
   obterOrganizacao,
   decidirEntrega,
   listarProjetos,
+  minhasEntregas,
   obterEntrega,
   obterPessoa,
   obterProjeto,
@@ -135,6 +136,15 @@ export const handlers = [
       )
     }
     return HttpResponse.json(registrarEvidencia(entrega, usuario, dados), { status: 201 })
+  }),
+
+  http.get('/api/minhas-entregas', async ({ request }) => {
+    const simulado = await simular(request)
+    if (simulado === 'erro') return erro500()
+    const usuario = usuarioDe(request)
+    if (!usuario) return naoAutenticado()
+    if (simulado === 'vazio') return HttpResponse.json([])
+    return HttpResponse.json(minhasEntregas(usuario))
   }),
 
   http.get('/api/organizacao', async ({ request }) => {
