@@ -1,4 +1,5 @@
 import logoNegativo from '@/assets/brand/rotta-logo-negativo.png'
+import { SeletorPapel } from '@/features/sessao/SeletorPapel'
 import { useSessao } from '@/features/sessao/sessao'
 import { cn } from '@/lib/cn'
 import { useTema } from '@/lib/tema'
@@ -52,7 +53,9 @@ export function LayoutApp() {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <div className="flex items-center justify-end gap-4 border-b border-line bg-raised px-6 py-2">
+        <div className="flex items-center justify-between gap-4 border-b border-line bg-raised px-6 py-2">
+          <SeletorPapel />
+          <div className="flex items-center gap-4">
           <div className="text-right leading-5">
             <div className="text-[13px] font-semibold">{usuario.nome}</div>
             <div className="text-xs text-muted">{usuario.cargo}</div>
@@ -68,6 +71,7 @@ export function LayoutApp() {
             <LogOut aria-hidden size={16} strokeWidth={1.75} />
             Sair
           </Botao>
+          </div>
         </div>
         <main className="min-w-0 flex-1 p-6">
           <Outlet />
