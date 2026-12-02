@@ -1,5 +1,6 @@
 import { LayoutApp } from '@/components/LayoutApp'
 import { TelaPendente } from '@/components/TelaPendente'
+import { Entrega } from '@/features/entregas/Entrega'
 import { Workspace } from '@/features/projetos/Workspace'
 import { Entrar } from '@/features/sessao/Entrar'
 import { ExigeLogin, ExigePapel, paginaInicialDo, SessaoProvider, useSessao } from '@/features/sessao/sessao'
@@ -33,7 +34,7 @@ export default function App() {
                 </Route>
                 <Route path="projetos" element={<TelaPendente titulo="Projetos" issue={3} />} />
                 <Route path="projetos/:projetoId" element={<Workspace />} />
-                <Route path="projetos/:projetoId/entregas/:entregaId" element={<TelaPendente titulo="Entrega" issue={5} />} />
+                <Route path="projetos/:projetoId/entregas/:entregaId" element={<Entrega />} />
                 <Route path="*" element={<TelaPendente titulo="Página não encontrada" issue={11} />} />
               </Route>
             </Route>
