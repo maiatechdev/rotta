@@ -66,6 +66,7 @@ export const handlers = [
         atrasadas: 0,
         proximaPrestacao: null,
         atrasos: [],
+        aguardando: [],
         proximosPrazos: [],
         atividade: [],
       })

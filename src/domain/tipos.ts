@@ -118,8 +118,16 @@ export interface VisaoGeral {
   projetosAtivos: number
   aguardandoAprovacao: number
   atrasadas: number
-  proximaPrestacao: { projetoId: string; projetoNome: string; financiador: Financiador; data: DataISO } | null
+  proximaPrestacao: {
+    projetoId: string
+    projetoNome: string
+    financiador: Financiador
+    data: DataISO
+    entregasAprovadas: number
+    totalEntregas: number
+  } | null
   atrasos: Array<{ entrega: Entrega; projetoNome: string }>
+  aguardando: Array<{ entrega: Entrega; projetoNome: string }>
   proximosPrazos: Array<{ entrega: Entrega; projetoNome: string }>
   atividade: EventoHistorico[]
 }

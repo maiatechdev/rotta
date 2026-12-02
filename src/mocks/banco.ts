@@ -100,10 +100,21 @@ export function visaoGeral(usuario: Pessoa): VisaoGeral {
     aguardandoAprovacao: entregas.filter((e) => e.estado === 'Aguardando aprovação').length,
     atrasadas: entregas.filter((e) => estaAtrasada(e, HOJE_DEMO)).length,
     proximaPrestacao: proxima
-      ? { projetoId: proxima.id, projetoNome: proxima.nome, financiador: proxima.financiador, data: proxima.proximaPrestacaoContas }
+      ? {
+          projetoId: proxima.id,
+          projetoNome: proxima.nome,
+          financiador: proxima.financiador,
+          data: proxima.proximaPrestacaoContas,
+          entregasAprovadas: entregas.filter((e) => e.projetoId === proxima.id && e.estado === 'Aprovada').length,
+          totalEntregas: entregas.filter((e) => e.projetoId === proxima.id).length,
+        }
       : null,
     atrasos: entregas
       .filter((e) => estaAtrasada(e, HOJE_DEMO))
+      .sort((a, b) => a.prazo.localeCompare(b.prazo))
+      .map((entrega) => ({ entrega, projetoNome: nomeDe(entrega) })),
+    aguardando: entregas
+      .filter((e) => e.estado === 'Aguardando aprovação')
       .sort((a, b) => a.prazo.localeCompare(b.prazo))
       .map((entrega) => ({ entrega, projetoNome: nomeDe(entrega) })),
     proximosPrazos: entregas

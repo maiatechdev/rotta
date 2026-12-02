@@ -1,6 +1,7 @@
 import { LayoutApp } from '@/components/LayoutApp'
 import { TelaPendente } from '@/components/TelaPendente'
 import { Entrega } from '@/features/entregas/Entrega'
+import { VisaoGeral } from '@/features/projetos/VisaoGeral'
 import { Workspace } from '@/features/projetos/Workspace'
 import { Entrar } from '@/features/sessao/Entrar'
 import { ExigeLogin, ExigePapel, paginaInicialDo, SessaoProvider, useSessao } from '@/features/sessao/sessao'
@@ -27,7 +28,7 @@ export default function App() {
               <Route element={<LayoutApp />}>
                 <Route index element={<Inicio />} />
                 <Route element={<ExigePapel papeis={['GestorPMO']} />}>
-                  <Route path="visao-geral" element={<TelaPendente titulo="Visão geral" issue={2} />} />
+                  <Route path="visao-geral" element={<VisaoGeral />} />
                   <Route path="projetos/novo" element={<TelaPendente titulo="Novo projeto" issue={9} />} />
                   <Route path="projetos/:projetoId/relatorio" element={<TelaPendente titulo="Relatório do período" issue={8} />} />
                   <Route path="organizacao" element={<TelaPendente titulo="Organização e pessoas" issue={10} />} />
