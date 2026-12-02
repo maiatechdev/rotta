@@ -3,6 +3,7 @@ import type {
   Entrega,
   EventoHistorico,
   Convite,
+  EntregaPessoal,
   Financiador,
   NovoConvite,
   Organizacao,
@@ -53,6 +54,7 @@ function resumir(projeto: Projeto): ProjetoResumo {
     totalEntregas: entregas.length,
     entregasAprovadas: entregas.filter((e) => e.estado === 'Aprovada').length,
     entregasAtrasadas: entregas.filter((e) => estaAtrasada(e, HOJE_DEMO)).length,
+    aguardandoAprovacao: entregas.filter((e) => e.estado === 'Aguardando aprovação').length,
     proximoPrazo: abertas[0] ?? null,
   }
 }
@@ -147,6 +149,22 @@ function registrarEvento(entrega: Entrega, texto: string): EventoHistorico {
   // O seed está do mais novo para o mais antigo; o ordenar estável mantém o evento novo na frente no mesmo dia.
   estado.historico.unshift(evento)
   return evento
+}
+
+/** Entregas abertas em que a pessoa é responsável, das mais urgentes às menos. */
+export function minhasEntregas(usuario: Pessoa): EntregaPessoal[] {
+  const urgencia = (e: Entrega) => (estaAtrasada(e, HOJE_DEMO) ? 0 : e.estado === 'Devolvida' ? 1 : 2)
+  return estado.entregas
+    .filter((e) => e.responsavelId === usuario.id && e.estado !== 'Aprovada')
+    .sort((a, b) => urgencia(a) - urgencia(b) || a.prazo.localeCompare(b.prazo))
+    .map((e) => ({
+      id: e.id,
+      titulo: e.titulo,
+      projetoId: e.projetoId,
+      projetoNome: PROJETOS.find((p) => p.id === e.projetoId)?.nome ?? '',
+      estado: e.estado,
+      prazo: e.prazo,
+    }))
 }
 
 export function obterOrganizacao(): Organizacao {

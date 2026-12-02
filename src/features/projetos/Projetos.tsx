@@ -5,11 +5,12 @@ import { PorConsulta } from '@/components/EstadoTela'
 import { Selecao } from '@/components/Selecao'
 import { SeloEstado } from '@/components/SeloEstado'
 import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
+import { estaAtrasada } from '@/domain/estados'
 import type { Financiador, ProjetoResumo, StatusProjeto } from '@/domain/tipos'
 import { useSessao } from '@/features/sessao/sessao'
-import { formatarData, prazoRelativo } from '@/lib/datas'
+import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { useProjetos } from './consultas'
+import { useMinhasEntregas, useProjetos } from './consultas'
 
 const FINANCIADORES: readonly Financiador[] = ['EMBRAPII', 'ANP', 'Genérico']
 const STATUS: readonly StatusProjeto[] = ['Planejado', 'Em execução', 'Concluindo', 'Concluído']
@@ -28,8 +29,9 @@ function Prazo({ projeto }: { projeto: ProjetoResumo }) {
   )
 }
 
-function LinhaProjeto({ projeto }: { projeto: ProjetoResumo }) {
+function LinhaProjeto({ projeto, daEmpresa }: { projeto: ProjetoResumo; daEmpresa: boolean }) {
   const atrasadas = projeto.entregasAtrasadas
+  const aguardando = projeto.aguardandoAprovacao
   return (
     <Linha>
       <Td className="min-w-64">
@@ -41,6 +43,11 @@ function LinhaProjeto({ projeto }: { projeto: ProjetoResumo }) {
       <Td>{projeto.financiador}</Td>
       <Td className="whitespace-nowrap">
         <SeloEstado estado={projeto.status} />
+        {aguardando > 0 && (
+          <div className="mt-1">
+            <SeloEstado estado="Aguardando aprovação" rotulo={daEmpresa ? `${aguardando} aguardando sua aprovação` : `${aguardando} aguardando aprovação`} />
+          </div>
+        )}
         {atrasadas > 0 && (
           <div className="mt-1">
             <SeloEstado estado="Atrasada" rotulo={`${atrasadas} ${atrasadas === 1 ? 'entrega atrasada' : 'entregas atrasadas'}`} />
@@ -69,6 +76,60 @@ const DESCRICAO_POR_PAPEL = {
   Pesquisador: 'Projetos em que você participa.',
   RepresentanteEmpresa: 'Projetos que a sua empresa contratou.',
 } as const
+
+/** Home do pesquisador: o que é dele para entregar, das mais urgentes às menos. */
+function SuasEntregas() {
+  const consulta = useMinhasEntregas(true)
+  if (consulta.isPending || consulta.isError) return null
+  const entregas = consulta.data.slice(0, 5)
+  return (
+    <section aria-labelledby="suas-entregas" className="mb-8">
+      <h2 id="suas-entregas" className="mb-2 text-xl font-medium">
+        Suas entregas <span className="numeros text-muted">({consulta.data.length})</span>
+      </h2>
+      {entregas.length === 0 ? (
+        <p className="m-0 text-muted">Nenhuma entrega aberta com você. Quando uma for atribuída, ela aparece aqui.</p>
+      ) : (
+        <Tabela legenda="Entregas abertas com você">
+          <Cabeca>
+            <Th>Entrega</Th>
+            <Th>Estado</Th>
+            <Th>Prazo</Th>
+          </Cabeca>
+          <tbody>
+            {entregas.map((e) => (
+              <Linha key={e.id}>
+                <Td>
+                  <Link to={`/projetos/${e.projetoId}/entregas/${e.id}`} className="inline-block py-[3px] font-semibold">
+                    {e.titulo}
+                  </Link>
+                  <div className="text-xs text-muted">{e.projetoNome}</div>
+                </Td>
+                <Td className="whitespace-nowrap">
+                  <SeloEstado estado={e.estado} />
+                  {estaAtrasada(e, HOJE_DEMO) && (
+                    <div className="mt-1">
+                      <SeloEstado estado="Atrasada" rotulo={prazoRelativo(e.prazo, HOJE_DEMO, 'Atrasada')} />
+                    </div>
+                  )}
+                </Td>
+                <Td className="whitespace-nowrap">
+                  <span className="numeros">{formatarData(e.prazo)}</span>
+                  <div className="text-xs text-muted">{prazoRelativo(e.prazo)}</div>
+                </Td>
+              </Linha>
+            ))}
+          </tbody>
+        </Tabela>
+      )}
+      {consulta.data.length > entregas.length && (
+        <p className="mb-0 mt-2 text-[13px] text-muted">
+          Mostrando as {entregas.length} mais urgentes de {consulta.data.length}.
+        </p>
+      )}
+    </section>
+  )
+}
 
 export function Projetos() {
   const { usuario } = useSessao()
@@ -108,6 +169,13 @@ export function Projetos() {
         </p>
       )}
 
+      {usuario?.papel === 'Pesquisador' && (
+        <>
+          <SuasEntregas />
+          <h2 className="mb-3 text-xl font-medium">Seus projetos</h2>
+        </>
+      )}
+
       <form aria-label="Filtros da lista" onSubmit={(e) => e.preventDefault()} className="mb-4 flex flex-wrap items-end gap-4">
         <Selecao rotulo="Financiador" todos="Todos os financiadores" opcoes={FINANCIADORES} valor={financiador ?? ''} aoMudar={mudar('financiador')} />
         <Selecao rotulo="Status" todos="Todos os status" opcoes={STATUS} valor={status ?? ''} aoMudar={mudar('status')} />
@@ -119,6 +187,8 @@ export function Projetos() {
       </form>
 
       <PorConsulta
+        recurso="os projetos"
+        formatoCarregando="tabela"
         consulta={consulta}
         vazio={(projetos) => projetos.length === 0}
         estadoVazio={
@@ -153,7 +223,7 @@ export function Projetos() {
               </Cabeca>
               <tbody>
                 {projetos.map((p) => (
-                  <LinhaProjeto key={p.id} projeto={p} />
+                  <LinhaProjeto key={p.id} projeto={p} daEmpresa={usuario?.papel === 'RepresentanteEmpresa'} />
                 ))}
               </tbody>
             </Tabela>

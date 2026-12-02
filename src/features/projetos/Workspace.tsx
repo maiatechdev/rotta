@@ -217,6 +217,7 @@ export function Workspace() {
 
   return (
     <PorConsulta
+        recurso="o projeto"
       tituloDePagina
       consulta={consulta}
       vazio={(p) => p.marcos.every((m) => m.entregas.length === 0)}

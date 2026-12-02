@@ -93,6 +93,7 @@ function ProjetosAtivos() {
   const consulta = useProjetos()
   return (
     <PorConsulta
+      recurso="os projetos ativos"
       consulta={consulta}
       estadoVazio={{ titulo: 'Nenhum projeto ainda', orientacao: 'Crie o primeiro projeto para acompanhar marcos e entregas.' }}
       vazio={(d) => d.length === 0}
@@ -182,6 +183,7 @@ export function VisaoGeral() {
     <>
       <CabecalhoPagina titulo="Visão geral" />
       <PorConsulta
+        recurso="a visão geral"
         consulta={consulta}
         vazio={(d) => d.projetosAtivos === 0 && d.proximaPrestacao === null}
         estadoVazio={{

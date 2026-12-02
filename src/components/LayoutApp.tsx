@@ -1,3 +1,4 @@
+import iconeNegativo from '@/assets/brand/rotta-icone-negativo.webp'
 import logoNegativo from '@/assets/brand/rotta-logo-negativo.webp'
 import { SeletorPapel } from '@/features/sessao/SeletorPapel'
 import { useSessao } from '@/features/sessao/sessao'
@@ -29,24 +30,26 @@ export function LayoutApp() {
   if (!usuario) return null
 
   return (
-    <div className="grid min-h-screen grid-cols-[224px_minmax(0,1fr)] print:block">
-      <aside className="flex flex-col gap-6 print:hidden border-r border-line bg-azul-principal p-4 text-on-azul-principal">
-        <img src={logoNegativo} alt="Rotta" className="h-10 w-auto self-start mix-blend-lighten" />
+    <div className="grid min-h-screen grid-cols-[64px_minmax(0,1fr)] lg:grid-cols-[224px_minmax(0,1fr)] print:block">
+      <aside className="flex flex-col gap-6 border-r border-line bg-azul-principal p-2 text-on-azul-principal print:hidden lg:p-4">
+        <img src={logoNegativo} alt="Rotta" className="hidden h-10 w-auto self-start mix-blend-lighten lg:block" />
+        <img src={iconeNegativo} alt="Rotta" className="h-8 w-auto self-center mix-blend-lighten lg:hidden" />
         <nav aria-label="Principal">
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {MENU.filter((item) => item.papeis.includes(usuario.papel)).map(({ para, rotulo, Icone }) => (
               <li key={para}>
                 <NavLink
                   to={para}
+                  title={rotulo}
                   className={({ isActive }) =>
                     cn(
-                      'flex items-center gap-2 rounded-md px-3 py-2 font-medium no-underline hover:bg-white/10',
+                      'flex items-center justify-center gap-2 rounded-md px-3 py-2 font-medium no-underline hover:bg-white/10 max-lg:px-0 lg:justify-start',
                       isActive ? 'bg-white/15 text-on-azul-principal' : 'text-on-azul-principal/85',
                     )
                   }
                 >
                   <Icone aria-hidden size={18} strokeWidth={1.75} />
-                  {rotulo}
+                  <span className="max-lg:sr-only">{rotulo}</span>
                 </NavLink>
               </li>
             ))}
@@ -55,12 +58,12 @@ export function LayoutApp() {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-line bg-raised px-6 py-2 print:hidden">
+        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-raised px-6 py-2 print:hidden">
           <SeletorPapel />
           <div className="flex items-center gap-4">
           <div className="text-right leading-5">
-            <div className="text-[13px] font-semibold">{usuario.nome}</div>
-            <div className="text-xs text-muted">{usuario.cargo}</div>
+            <div className="whitespace-nowrap text-[13px] font-semibold">{usuario.nome}</div>
+            <div className="whitespace-nowrap text-xs text-muted">{usuario.cargo}</div>
           </div>
           <Botao
             variante="texto"

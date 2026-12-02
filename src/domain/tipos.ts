@@ -102,6 +102,8 @@ export interface ProjetoResumo extends Projeto {
   totalEntregas: number
   entregasAprovadas: number
   entregasAtrasadas: number
+  /** Entregas na fila de decisão da empresa. */
+  aguardandoAprovacao: number
   proximoPrazo: DataISO | null
 }
 
@@ -142,6 +144,16 @@ export interface NovoConvite {
   email: string
   papel: Papel
   empresaId?: string
+}
+
+/** Entrega de quem está logado, com o projeto a que pertence. */
+export interface EntregaPessoal {
+  id: string
+  titulo: string
+  projetoId: string
+  projetoNome: string
+  estado: EstadoEntrega
+  prazo: DataISO
 }
 
 export interface MarcoDetalhe extends Marco {

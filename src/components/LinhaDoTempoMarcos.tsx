@@ -16,7 +16,7 @@ const FORMA_PRIMEIRO = 'polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 
 /** Marcos em chevrons de mesma largura. O selecionado muda as entregas exibidas abaixo. */
 export function LinhaDoTempoMarcos({ marcos, selecionadoId, onSelecionar }: Props) {
   return (
-    <ol aria-label="Marcos do projeto" className="m-0 mb-6 grid list-none grid-cols-4 gap-1 p-0">
+    <ol aria-label="Marcos do projeto" className="m-0 mb-6 grid list-none auto-cols-[minmax(200px,1fr)] grid-flow-col gap-1 overflow-x-auto p-0">
       {marcos.map((marco, indice) => {
         const aprovadas = marco.entregas.filter((e) => e.estado === 'Aprovada').length
         const selecionado = marco.id === selecionadoId
@@ -30,7 +30,7 @@ export function LinhaDoTempoMarcos({ marcos, selecionadoId, onSelecionar }: Prop
               className={cn(
                 'flex h-full w-full flex-col gap-1 py-3 pr-6 text-left -outline-offset-4 focus-visible:outline-2',
                 indice === 0 ? 'pl-4' : 'pl-7',
-                selecionado ? 'bg-apoio text-on-apoio' : 'bg-raised text-ink hover:bg-line',
+                selecionado ? 'bg-apoio text-on-apoio' : 'bg-raised text-ink hover:bg-[color-mix(in_srgb,var(--azul-apoio)_8%,var(--surface-raised))]',
               )}
             >
               <span className={cn('text-xs', selecionado ? 'text-on-apoio' : 'text-muted')}>
