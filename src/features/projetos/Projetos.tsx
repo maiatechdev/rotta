@@ -1,7 +1,8 @@
-import { BarraProgresso } from '@/components/BarraProgresso'
 import { Botao, classesBotao } from '@/components/Botao'
 import { CabecalhoPagina } from '@/components/CabecalhoPagina'
+import { EscalaTRL } from '@/components/EscalaTRL'
 import { PorConsulta } from '@/components/EstadoTela'
+import { SegmentosChevron } from '@/components/SegmentosChevron'
 import { Selecao } from '@/components/Selecao'
 import { SeloEstado } from '@/components/SeloEstado'
 import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
@@ -34,7 +35,7 @@ function LinhaProjeto({ projeto, daEmpresa }: { projeto: ProjetoResumo; daEmpres
   const aguardando = projeto.aguardandoAprovacao
   return (
     <Linha>
-      <Td className="min-w-64">
+      <Td className="min-w-52">
         <Link to={`/projetos/${projeto.id}`} className="font-semibold">
           {projeto.nome}
         </Link>
@@ -54,15 +55,14 @@ function LinhaProjeto({ projeto, daEmpresa }: { projeto: ProjetoResumo; daEmpres
           </div>
         )}
       </Td>
-      <Td className="numeros whitespace-nowrap">
-        TRL {projeto.trlAtual}
-        <span className="font-normal text-muted"> de {projeto.trlMeta}</span>
+      <Td className="whitespace-nowrap">
+        <EscalaTRL atual={projeto.trlAtual} meta={projeto.trlMeta} />
       </Td>
       <Td className="min-w-36">
         <div className="numeros mb-1 text-xs">
           {projeto.marcosConcluidos} de {projeto.totalMarcos} marcos
         </div>
-        <BarraProgresso valor={projeto.marcosConcluidos} total={projeto.totalMarcos} rotulo={`Marcos concluídos em ${projeto.nome}`} />
+        <SegmentosChevron valor={projeto.marcosConcluidos} total={projeto.totalMarcos} rotulo={`Marcos concluídos em ${projeto.nome}`} />
       </Td>
       <Td className="whitespace-nowrap">
         <Prazo projeto={projeto} />
@@ -217,7 +217,7 @@ export function Projetos() {
                 <Th>Projeto</Th>
                 <Th>Financiador</Th>
                 <Th>Status</Th>
-                <Th>TRL atual e meta</Th>
+                <Th>Maturidade (TRL)</Th>
                 <Th>Marcos</Th>
                 <Th>Próximo prazo</Th>
               </Cabeca>

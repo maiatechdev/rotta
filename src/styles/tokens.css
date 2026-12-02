@@ -17,6 +17,12 @@
   --aprovado: #15803d;
   --atrasado: #b91c1c;
 
+  /* Painel escuro de destaque (um por tela). */
+  --painel: #0b1f44;
+  --on-painel: #ffffff;
+  --on-painel-muted: #c7d2e5;
+  --painel-linha: #2c4373;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-4: 16px;
@@ -43,6 +49,10 @@
     --acento-ink: #fdba74;
     --aprovado: #4ade80;
     --atrasado: #f87171;
+    --painel: #17305e;
+    --on-painel: #f5f7fa;
+    --on-painel-muted: #b6c3da;
+    --painel-linha: #34528a;
     color-scheme: dark;
   }
 }
@@ -59,6 +69,10 @@
   --acento-ink: #fdba74;
   --aprovado: #4ade80;
   --atrasado: #f87171;
+  --painel: #17305e;
+  --on-painel: #f5f7fa;
+  --on-painel-muted: #b6c3da;
+  --painel-linha: #34528a;
   color-scheme: dark;
 }
 
@@ -76,6 +90,10 @@
     --acento-ink: #b45309;
     --aprovado: #15803d;
     --atrasado: #b91c1c;
+    --painel: #0b1f44;
+    --on-painel: #ffffff;
+    --on-painel-muted: #c7d2e5;
+    --painel-linha: #2c4373;
     color-scheme: light;
   }
 }

@@ -1,11 +1,11 @@
 import { Abas } from '@/components/Abas'
-import { CabecalhoPagina } from '@/components/CabecalhoPagina'
 import { Cartao } from '@/components/Cartao'
 import { PorConsulta } from '@/components/EstadoTela'
-import { LinhaDoTempoMarcos } from '@/components/LinhaDoTempoMarcos'
+import { EscalaTRL } from '@/components/EscalaTRL'
+import { PainelEscuro } from '@/components/PainelEscuro'
+import { RotaDeMarcos } from '@/components/RotaDeMarcos'
 import { SeloEstado } from '@/components/SeloEstado'
 import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
-import { classesBotao } from '@/components/Botao'
 import { estaAtrasada } from '@/domain/estados'
 import type { Entrega, EstadoEntrega, MarcoDetalhe, Papel, Pessoa, ProjetoDetalhe } from '@/domain/tipos'
 import { useSessao } from '@/features/sessao/sessao'
@@ -108,7 +108,16 @@ function AbaMarcos({ projeto, usuario }: { projeto: ProjetoDetalhe; usuario: Pes
 
   return (
     <>
-      <LinhaDoTempoMarcos marcos={projeto.marcos} selecionadoId={marco.id} onSelecionar={selecionar} />
+      <div className="mb-6">
+        <RotaDeMarcos
+          marcos={projeto.marcos}
+          inicio={projeto.inicio}
+          hoje={HOJE_DEMO}
+          prestacao={projeto.proximaPrestacaoContas}
+          selecionadoId={marco.id}
+          onSelecionar={selecionar}
+        />
+      </div>
       <EntregasDoMarco marco={marco} usuario={usuario} />
     </>
   )
@@ -228,27 +237,32 @@ export function Workspace() {
     >
       {(projeto) => (
         <>
-          <CabecalhoPagina
-            titulo={projeto.nome}
-            descricao={
-              <>
-                {projeto.financiador} · {projeto.empresaNome} · {formatarData(projeto.inicio)} a {formatarData(projeto.fim)} ·{' '}
-                <span className="numeros font-normal">
-                  TRL {projeto.trlAtual}, meta {projeto.trlMeta}
-                </span>
-              </>
-            }
-            acoes={
-              usuario.papel === 'GestorPMO' && (
-                <Link to={`/projetos/${projeto.id}/relatorio`} className={classesBotao('secundario')}>
+          <PainelEscuro aria-labelledby="titulo-projeto" className="mb-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0 max-w-[720px]">
+                <h1 id="titulo-projeto" className="text-[32px] leading-10">
+                  {projeto.nome}
+                </h1>
+                <p className="m-0 mt-2 text-on-painel-muted">
+                  {projeto.financiador} · {projeto.empresaNome} · <span className="numeros font-normal">{formatarData(projeto.inicio)} a {formatarData(projeto.fim)}</span>
+                </p>
+                <div className="mt-4">
+                  <EscalaTRL atual={projeto.trlAtual} meta={projeto.trlMeta} tom="painel" />
+                </div>
+                <p className="m-0 mt-4 text-[13px] text-on-painel-muted">
+                  Participantes: {projeto.participantes.map((p) => p.nome.split(' ')[0]).join(', ')}
+                </p>
+              </div>
+              {usuario.papel === 'GestorPMO' && (
+                <Link
+                  to={`/projetos/${projeto.id}/relatorio`}
+                  className="inline-flex items-center rounded-md border border-on-painel px-4 py-2 font-semibold hover:bg-white/10"
+                >
                   Relatório do período
                 </Link>
-              )
-            }
-          />
-          <p className="-mt-4 mb-6 text-[13px] text-muted">
-            Participantes: {projeto.participantes.map((p) => p.nome.split(' ')[0]).join(', ')}
-          </p>
+              )}
+            </div>
+          </PainelEscuro>
           {usuario.papel === 'RepresentanteEmpresa' && <AguardandoSuaAprovacao projeto={projeto} />}
           <Abas
             rotulo="Seções do projeto"
