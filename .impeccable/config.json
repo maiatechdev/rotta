@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "docs/design/propostas/layouts.html"
+        ],
+        "createdAt": "2026-12-01T19:21:09.852Z",
+        "reason": "Agent triage: reported pairs mix dark and light theme tokens; computed 13 real pairs per theme, all >= 4.67:1"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/design/propostas/layouts.html"
+        ],
+        "createdAt": "2026-12-01T19:21:10.498Z",
+        "reason": "Agent triage: padding is on table cells and list items inside .box in this layout sketch"
+      }
+    ]
+  }
+}

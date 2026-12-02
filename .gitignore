@@ -1,0 +1,21 @@
+# Claude Code
+CLAUDE.md
+.claude/
+
+# Impeccable (locais)
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+
+# graphify
+graphify-out/
+
+# Node
+node_modules/
+dist/
+*.log
+.env
+.env.*
+
+# Sistema
+.DS_Store
+Thumbs.db

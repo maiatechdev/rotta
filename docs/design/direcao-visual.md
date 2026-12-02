@@ -1,0 +1,91 @@
+# Direção visual · Trajetória
+
+Fonte da verdade: [design system](https://claude.ai/artifact/W9j5ErKDJmsR5aqeg4k56d) (versão 2 da identidade, escolhida em 29/11/2026) e a seção 6 do `CLAUDE.md`. Contexto de produto em `PRODUCT.md`.
+
+## Decisões de 01/12/2026
+
+| Tema | Decisão |
+| --- | --- |
+| Nome do estado de espera | **Aguardando aprovação** (o design system diz "Aguardando evidência") |
+| Temas | Claro (padrão) e escuro |
+| Stack | React. A menção a Angular no design system está desatualizada |
+
+## Cores
+
+Consumir sempre por variável CSS, definida em `src/styles/tokens.css`.
+
+| Token | Claro | Escuro | Uso |
+| --- | --- | --- | --- |
+| `--azul-principal` | #0B1F44 | #0B1F44 | Menu lateral e cabeçalhos de destaque |
+| `--on-azul-principal` | #FFFFFF | #FFFFFF | Texto e logo sobre o azul principal |
+| `--surface` | #F5F7FA | #0B1F44 | Fundo da página |
+| `--surface-raised` | #FFFFFF | #13294F | Cards, tabelas, painéis, modais |
+| `--ink` | #0B1F44 | #F5F7FA | Texto principal |
+| `--ink-muted` | #475569 | #A7B4C8 | Texto secundário e metadados |
+| `--cinza-escuro` | #334155 | #334155 | Estrutura e chevrons |
+| `--line` | #E2E8F0 | #22375E | Divisórias. Nunca como única borda de campo |
+| `--line-strong` | #718096 | #6B7FA3 | Bordas de campos |
+| `--azul-apoio` | #2563EB | #7AA2F7 | Botão primário, links, progresso, Em execução |
+| `--on-azul-apoio` | #FFFFFF | #0B1F44 | Texto do botão primário |
+| `--acento` | #F57C00 | #F57C00 | Só preenchimento. Um destaque por tela |
+| `--acento-ink` | #B45309 | #FDBA74 | Texto de Aguardando aprovação |
+| `--aprovado` | #15803D | #4ADE80 | Aprovada |
+| `--atrasado` | #B91C1C | #F87171 | Atrasada, erros, ação destrutiva |
+
+Regras:
+
+- Texto sobre `--acento` usa `--azul-principal`. Nunca branco (contraste 2,7:1).
+- No escuro, `--surface` é igual a `--azul-principal`. O menu lateral precisa de uma borda `--line` para se separar do conteúdo.
+- O contraste mínimo é 4,5:1. Os valores vêm do design system; a auditoria do impeccable confere nos dois temas.
+
+## Estados de entrega
+
+Todo selo tem rótulo em texto e ícone Lucide.
+
+| Estado | Cor do texto | Ícone proposto |
+| --- | --- | --- |
+| Planejada | `--ink-muted` | `circle-dashed` |
+| Em execução | `--azul-apoio` | `circle-dot` |
+| Aguardando aprovação | `--acento-ink` | `clock` |
+| Devolvida | `--ink`, borda `--line-strong` | `corner-up-left` |
+| Aprovada | `--aprovado` | `circle-check` |
+| Atrasada (calculada) | `--atrasado` | `triangle-alert` |
+
+- A cor de **Devolvida** não está definida no design system nem no `CLAUDE.md`. É uma proposta, a confirmar.
+- **Atrasada** não substitui o estado. A entrega mostra os dois selos, por exemplo "Em execução" e "Atrasada há 3 dias".
+
+## Tipografia
+
+Montserrat em tudo.
+
+| Estilo | Tamanho / linha | Peso |
+| --- | --- | --- |
+| display | 48 / 56 px | 700 |
+| título | 28 / 36 px | 700 |
+| subtítulo | 20 / 28 px | 500 |
+| corpo | 15 / 24 px | 400 |
+| números | 15 / 24 px | 600, algarismos tabulares |
+| pequeno | 13 / 20 px | 400 |
+| rótulo | 12 / 16 px | 600 |
+
+## Espaço e forma
+
+- Espaçamento: 4, 8, 16 e 24 px (`--space-1`, `-2`, `-4`, `-6`).
+- Raios: 4 px (selos), 8 px (botões, cards, campos), 16 px (painéis grandes).
+- Bordas finas no lugar de sombras. Sombra só em menus flutuantes e modais.
+- Um botão primário por tela.
+
+## Elementos gráficos
+
+- Chevron com moderação: linha do tempo de marcos e tela de entrada.
+- No máximo um chevron laranja por composição.
+- Logo: não mudar cores, não girar, sem sombra. Área de respiro igual à altura do triângulo.
+- O logo negativo e os ícones do design system são recortes em baixa resolução. Servem para o protótipo; o produto final precisa de SVG.
+
+## Componentes compartilhados previstos
+
+Botão, selo de estado, card, tabela, linha do tempo de marcos, painel lateral, campo de upload, abas, estados de tela (carregando, vazio, erro). O uso de cada um será registrado em `componentes.md`.
+
+## Anti-referências
+
+Template genérico de dashboard; gradientes roxo e azul; cards com borda colorida na esquerda; três cards iguais centralizados; ícones de foguete, lâmpada ou cérebro; emojis; ilustrações 3D; glassmorphism; textos de marketing dentro do produto.
