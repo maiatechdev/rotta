@@ -1,5 +1,6 @@
 import { CabecalhoPagina } from '@/components/CabecalhoPagina'
 import { Cartao } from '@/components/Cartao'
+import { PassosDoEstado } from '@/components/PassosDoEstado'
 import { PorConsulta } from '@/components/EstadoTela'
 import { SeloEstado } from '@/components/SeloEstado'
 import { ACOES_POR_ESTADO, estaAtrasada } from '@/domain/estados'
@@ -223,7 +224,11 @@ export function Entrega() {
                       <HistoricoDaEntrega projeto={projeto} entregaId={entrega.id} />
                     </Secao>
                   </div>
-                  <aside aria-labelledby="acoes" className="self-start">
+                  <aside aria-label="Situação e ações" className="flex flex-col gap-4 self-start">
+                    <Cartao className="p-4">
+                      <h2 className="mb-3 text-xl font-medium">Situação</h2>
+                      <PassosDoEstado estado={entrega.estado} />
+                    </Cartao>
                     <Cartao className="flex flex-col gap-3 p-4">
                       <h2 id="acoes" className="text-xl font-medium">
                         Ações

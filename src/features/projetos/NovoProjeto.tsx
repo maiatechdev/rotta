@@ -2,13 +2,14 @@ import { Botao } from '@/components/Botao'
 import { Campo } from '@/components/Campo'
 import { CabecalhoPagina } from '@/components/CabecalhoPagina'
 import { Cartao } from '@/components/Cartao'
+import { RotaDeMarcos } from '@/components/RotaDeMarcos'
 import { Erro } from '@/components/EstadoTela'
 import type { NovoProjeto as DadosNovoProjeto } from '@/domain/tipos'
 import { cn } from '@/lib/cn'
 import { formatarData, HOJE_DEMO } from '@/lib/datas'
 import { EMPRESAS } from '@/mocks/dados'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, Trash2 } from 'lucide-react'
+import { Check, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useFieldArray, useForm, type FieldPath } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
@@ -59,31 +60,70 @@ const esquema = z
 
 type Dados = z.infer<typeof esquema>
 
-const PASSOS = ['Modelo do financiador', 'Dados e marcos', 'Empresa parceira'] as const
+const PASSOS = ['Modelo', 'Dados e marcos', 'Empresa parceira'] as const
 const CAMPOS_DO_PASSO_2: FieldPath<Dados>[] = ['nome', 'inicio', 'fim', 'trlAtual', 'trlMeta', 'proximaPrestacaoContas', 'marcos']
 
+const FORMA_CHEVRON = 'polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%)'
+const FORMA_PRIMEIRO = 'polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%)'
+
+/** Passos em chevron: o atual em azul, os concluídos com marca de verificação, os próximos em contorno. */
 function Passos({ atual }: { atual: number }) {
   return (
-    <ol className="m-0 mb-6 flex list-none flex-wrap gap-x-6 gap-y-2 p-0 text-[13px]">
-      {PASSOS.map((nome, i) => (
-        <li key={nome} aria-current={i === atual ? 'step' : undefined} className={cn('flex items-center gap-2', i === atual ? 'font-semibold' : 'text-muted')}>
-          <span
-            aria-hidden
-            className={cn(
-              'numeros inline-flex size-6 items-center justify-center rounded-sm text-xs',
-              i === atual ? 'bg-apoio text-on-apoio' : i < atual ? 'bg-aprovado text-surface' : 'border border-line-strong',
-            )}
-          >
-            {i + 1}
-          </span>
-          <span>
-            <span className="sr-only">Passo {i + 1} de 3: </span>
-            {nome}
-            {i < atual && <span className="sr-only"> (concluído)</span>}
-          </span>
-        </li>
-      ))}
+    <ol aria-label="Passos do assistente" className="m-0 mb-6 flex max-w-[920px] list-none gap-1 p-0 text-[14px]">
+      {PASSOS.map((nome, i) => {
+        const feito = i < atual
+        const agora = i === atual
+        return (
+          <li key={nome} aria-current={agora ? 'step' : undefined} className="min-w-0 flex-1">
+            <span
+              style={{ clipPath: i === 0 ? FORMA_PRIMEIRO : FORMA_CHEVRON }}
+              className={cn(
+                'flex h-11 items-center gap-2 pr-5 font-semibold',
+                i === 0 ? 'pl-4' : 'pl-7',
+                agora ? 'bg-apoio text-on-apoio' : feito ? 'bg-raised text-ink' : 'bg-line text-muted',
+              )}
+            >
+              {feito ? <Check aria-hidden size={16} strokeWidth={2.5} className="shrink-0 text-aprovado" /> : <span className="numeros shrink-0">{i + 1}</span>}
+              <span className="truncate">
+                <span className="sr-only">Passo {i + 1} de 3: </span>
+                {nome}
+                {feito && <span className="sr-only"> (concluído)</span>}
+              </span>
+            </span>
+          </li>
+        )
+      })}
     </ol>
+  )
+}
+
+/** Rota sugerida pelo modelo: um chevron por marco, largura proporcional ao prazo. */
+function RotaSugerida({ modelo }: { modelo: Modelo }) {
+  const marcos = MODELOS[modelo].marcos
+  return (
+    <span aria-hidden className="flex gap-0.5">
+      {marcos.map(([titulo, mes], i) => (
+        <span
+          key={titulo}
+          style={{ flex: `${mes - (marcos[i - 1]?.[1] ?? 0)} 1 0`, clipPath: i === 0 ? 'polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%)' : 'polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%, 6px 50%)' }}
+          className="h-3 bg-apoio"
+        />
+      ))}
+    </span>
+  )
+}
+
+/** Pré-visualização da rota enquanto os marcos são editados. Só aparece com datas válidas e em ordem. */
+function RotaPrevia({ marcos, inicio, prestacao }: { marcos: Array<{ titulo: string; prazo: string }>; inicio: string; prestacao: string }) {
+  const validos = marcos.filter((m) => m.prazo && m.prazo > inicio)
+  const emOrdem = validos.every((m, i) => i === 0 || m.prazo >= (validos[i - 1]?.prazo ?? ''))
+  if (!inicio || validos.length === 0 || !emOrdem) return null
+  const lista = validos.map((m, i) => ({ id: String(i), projetoId: '', ordem: i + 1, titulo: m.titulo || `Marco ${i + 1}`, prazo: m.prazo, estado: 'Planejado' as const, entregas: [] }))
+  return (
+    <div>
+      <h3 className="mb-2 text-[15px] font-semibold">Rota do projeto</h3>
+      <RotaDeMarcos marcos={lista} inicio={inicio} hoje={HOJE_DEMO} prestacao={prestacao || undefined} compacta />
+    </div>
   )
 }
 
@@ -182,8 +222,9 @@ export function NovoProjeto() {
                     {MODELOS[chave].titulo}
                   </span>
                   <span className="text-muted">{MODELOS[chave].descricao}</span>
+                  <RotaSugerida modelo={chave} />
                   <span className="numeros text-xs font-normal text-muted">
-                    {MODELOS[chave].marcos.length} marcos sugeridos
+                    {MODELOS[chave].marcos.length} marcos sugeridos em 12 meses
                   </span>
                 </label>
               ))}
@@ -209,6 +250,8 @@ export function NovoProjeto() {
               <Campo rotulo="TRL atual (1 a 9)" type="number" inputMode="numeric" min={1} max={9} erro={errors.trlAtual?.message} {...register('trlAtual', { valueAsNumber: true })} />
               <Campo rotulo="TRL meta (1 a 9)" type="number" inputMode="numeric" min={1} max={9} erro={errors.trlMeta?.message} {...register('trlMeta', { valueAsNumber: true })} />
             </div>
+
+            <RotaPrevia marcos={resumo.marcos} inicio={resumo.inicio} prestacao={resumo.proximaPrestacaoContas} />
 
             <fieldset className="m-0 grid gap-3 border-0 p-0">
               <legend className="mb-1 text-[15px] font-semibold">Marcos</legend>
