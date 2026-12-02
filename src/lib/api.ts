@@ -35,7 +35,16 @@ async function requisitar<T>(caminho: string, init?: RequestInit): Promise<T> {
   return (await resposta.json()) as T
 }
 
+async function requisitarArquivo(caminho: string): Promise<Blob> {
+  const headers = new Headers()
+  if (usuarioAtualId) headers.set('X-Usuario', usuarioAtualId)
+  const resposta = await fetch(new URL(caminho, window.location.origin), { headers })
+  if (!resposta.ok) throw new ApiError(resposta.status, 'Não foi possível abrir o arquivo.')
+  return resposta.blob()
+}
+
 export const api = {
+  arquivo: requisitarArquivo,
   get: <T>(caminho: string) => requisitar<T>(caminho),
   post: <T>(caminho: string, corpo: unknown) =>
     requisitar<T>(caminho, { method: 'POST', body: JSON.stringify(corpo) }),

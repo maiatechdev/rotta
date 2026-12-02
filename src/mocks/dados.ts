@@ -218,6 +218,12 @@ for (const e of ENTREGAS) {
   e.aprovacao = { porId, em: DATA_APROVACAO[e.id] ?? e.prazo }
 }
 
+// A entrega devolvida do exemplo guarda quem devolveu e por quê.
+for (const e of ENTREGAS) {
+  const motivo = e.comentarios.at(-1)
+  if (e.estado === 'Devolvida' && motivo) e.devolucao = { porId: motivo.autorId, em: motivo.criadoEm, motivo: motivo.texto }
+}
+
 export const HISTORICO: EventoHistorico[] = [
   { id: 'h1', projetoId: 'baterias', entregaId: 'bat-e3', texto: 'Carlos devolveu "Montagem da bancada de ensaio"', em: '2026-11-30' },
   { id: 'h2', projetoId: 'baterias', entregaId: 'bat-e2', texto: 'Júlia enviou "Plano de ensaios de bancada" para aprovação', em: '2026-11-28' },
