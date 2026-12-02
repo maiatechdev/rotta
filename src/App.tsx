@@ -2,6 +2,7 @@ import { LayoutApp } from '@/components/LayoutApp'
 import { TelaPendente } from '@/components/TelaPendente'
 import { Entrega } from '@/features/entregas/Entrega'
 import { Relatorio } from '@/features/relatorio/Relatorio'
+import { Projetos } from '@/features/projetos/Projetos'
 import { VisaoGeral } from '@/features/projetos/VisaoGeral'
 import { Workspace } from '@/features/projetos/Workspace'
 import { Entrar } from '@/features/sessao/Entrar'
@@ -34,7 +35,7 @@ export default function App() {
                   <Route path="projetos/:projetoId/relatorio" element={<Relatorio />} />
                   <Route path="organizacao" element={<TelaPendente titulo="Organização e pessoas" issue={10} />} />
                 </Route>
-                <Route path="projetos" element={<TelaPendente titulo="Projetos" issue={3} />} />
+                <Route path="projetos" element={<Projetos />} />
                 <Route path="projetos/:projetoId" element={<Workspace />} />
                 <Route path="projetos/:projetoId/entregas/:entregaId" element={<Entrega />} />
                 <Route path="*" element={<TelaPendente titulo="Página não encontrada" issue={11} />} />

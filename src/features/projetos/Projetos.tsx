@@ -1,0 +1,158 @@
+import { BarraProgresso } from '@/components/BarraProgresso'
+import { Botao, classesBotao } from '@/components/Botao'
+import { CabecalhoPagina } from '@/components/CabecalhoPagina'
+import { PorConsulta } from '@/components/EstadoTela'
+import { Selecao } from '@/components/Selecao'
+import { SeloEstado } from '@/components/SeloEstado'
+import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
+import type { Financiador, ProjetoResumo, StatusProjeto } from '@/domain/tipos'
+import { useSessao } from '@/features/sessao/sessao'
+import { formatarData, prazoRelativo } from '@/lib/datas'
+import { Link, useSearchParams } from 'react-router-dom'
+import { useProjetos } from './consultas'
+
+const FINANCIADORES: readonly Financiador[] = ['EMBRAPII', 'ANP', 'Genérico']
+const STATUS: readonly StatusProjeto[] = ['Planejado', 'Em execução', 'Concluindo', 'Concluído']
+
+function valorValido<T extends string>(opcoes: readonly T[], valor: string | null): T | undefined {
+  return opcoes.find((o) => o === valor)
+}
+
+function Prazo({ projeto }: { projeto: ProjetoResumo }) {
+  if (!projeto.proximoPrazo) return <span className="text-muted">Sem prazo aberto</span>
+  return (
+    <>
+      <span className="numeros">{formatarData(projeto.proximoPrazo)}</span>
+      <div className="text-xs text-muted">{prazoRelativo(projeto.proximoPrazo)}</div>
+    </>
+  )
+}
+
+function LinhaProjeto({ projeto }: { projeto: ProjetoResumo }) {
+  const atrasadas = projeto.entregasAtrasadas
+  return (
+    <Linha>
+      <Td className="min-w-64">
+        <Link to={`/projetos/${projeto.id}`} className="font-semibold">
+          {projeto.nome}
+        </Link>
+        <div className="text-xs text-muted">{projeto.empresaNome}</div>
+      </Td>
+      <Td>{projeto.financiador}</Td>
+      <Td className="whitespace-nowrap">
+        <SeloEstado estado={projeto.status} />
+        {atrasadas > 0 && (
+          <div className="mt-1">
+            <SeloEstado estado="Atrasada" rotulo={`${atrasadas} ${atrasadas === 1 ? 'entrega atrasada' : 'entregas atrasadas'}`} />
+          </div>
+        )}
+      </Td>
+      <Td className="numeros whitespace-nowrap">
+        TRL {projeto.trlAtual}
+        <span className="font-normal text-muted"> de {projeto.trlMeta}</span>
+      </Td>
+      <Td className="min-w-36">
+        <div className="numeros mb-1 text-xs">
+          {projeto.marcosConcluidos} de {projeto.totalMarcos} marcos
+        </div>
+        <BarraProgresso valor={projeto.marcosConcluidos} total={projeto.totalMarcos} rotulo={`Marcos concluídos em ${projeto.nome}`} />
+      </Td>
+      <Td className="whitespace-nowrap">
+        <Prazo projeto={projeto} />
+      </Td>
+    </Linha>
+  )
+}
+
+const DESCRICAO_POR_PAPEL = {
+  GestorPMO: 'Todos os projetos do instituto.',
+  Pesquisador: 'Projetos em que você participa.',
+  RepresentanteEmpresa: 'Projetos que a sua empresa contratou.',
+} as const
+
+export function Projetos() {
+  const { usuario } = useSessao()
+  const [busca, setBusca] = useSearchParams()
+  const financiador = valorValido(FINANCIADORES, busca.get('financiador'))
+  const status = valorValido(STATUS, busca.get('status'))
+  const consulta = useProjetos({ financiador, status })
+  const filtrado = Boolean(financiador || status)
+  const ehGestora = usuario?.papel === 'GestorPMO'
+
+  const mudar = (chave: 'financiador' | 'status') => (valor: string) => {
+    const proxima = new URLSearchParams(busca)
+    if (valor) proxima.set(chave, valor)
+    else proxima.delete(chave)
+    setBusca(proxima, { replace: true })
+  }
+  const limpar = () => setBusca({}, { replace: true })
+
+  const novoProjeto = (
+    <Link to="/projetos/novo" className={classesBotao('primario')}>
+      Novo projeto
+    </Link>
+  )
+
+  return (
+    <>
+      <CabecalhoPagina
+        titulo="Projetos"
+        descricao={usuario ? DESCRICAO_POR_PAPEL[usuario.papel] : undefined}
+        acoes={ehGestora ? novoProjeto : undefined}
+      />
+
+      <form aria-label="Filtros da lista" onSubmit={(e) => e.preventDefault()} className="mb-4 flex flex-wrap items-end gap-4">
+        <Selecao rotulo="Financiador" todos="Todos os financiadores" opcoes={FINANCIADORES} valor={financiador ?? ''} aoMudar={mudar('financiador')} />
+        <Selecao rotulo="Status" todos="Todos os status" opcoes={STATUS} valor={status ?? ''} aoMudar={mudar('status')} />
+        {filtrado && (
+          <Botao variante="texto" onClick={limpar}>
+            Limpar filtros
+          </Botao>
+        )}
+      </form>
+
+      <PorConsulta
+        consulta={consulta}
+        vazio={(projetos) => projetos.length === 0}
+        estadoVazio={
+          filtrado
+            ? {
+                titulo: 'Nenhum projeto com esses filtros',
+                orientacao: 'Tente outro financiador ou status, ou limpe os filtros para ver todos os projetos.',
+                acao: <Botao onClick={limpar}>Limpar filtros</Botao>,
+              }
+            : {
+                titulo: 'Nenhum projeto ainda',
+                orientacao: ehGestora
+                  ? 'Crie o primeiro projeto a partir do modelo de um financiador e convide a empresa parceira.'
+                  : 'Quando a gestora do PMO incluir você em um projeto, ele aparece aqui.',
+                acao: ehGestora ? novoProjeto : undefined,
+              }
+        }
+      >
+        {(projetos) => (
+          <>
+            <p role="status" className="mb-2 text-[13px] text-muted">
+              {projetos.length} {projetos.length === 1 ? 'projeto' : 'projetos'}
+            </p>
+            <Tabela legenda="Lista de projetos">
+              <Cabeca>
+                <Th>Projeto</Th>
+                <Th>Financiador</Th>
+                <Th>Status</Th>
+                <Th>TRL atual e meta</Th>
+                <Th>Marcos</Th>
+                <Th>Próximo prazo</Th>
+              </Cabeca>
+              <tbody>
+                {projetos.map((p) => (
+                  <LinhaProjeto key={p.id} projeto={p} />
+                ))}
+              </tbody>
+            </Tabela>
+          </>
+        )}
+      </PorConsulta>
+    </>
+  )
+}
