@@ -173,9 +173,9 @@ export function Entrega() {
   const retorno: Retorno = decisaoTomada?.usuarioId === usuario.id ? decisaoTomada.decisao : null
 
   return (
-    <PorConsulta consulta={consultaEntrega} estadoVazio={{ titulo: '', orientacao: '' }}>
+    <PorConsulta tituloDePagina consulta={consultaEntrega} estadoVazio={{ titulo: '', orientacao: '' }}>
       {(entrega) => (
-        <PorConsulta consulta={consultaProjeto} estadoVazio={{ titulo: '', orientacao: '' }}>
+        <PorConsulta tituloDePagina consulta={consultaProjeto} estadoVazio={{ titulo: '', orientacao: '' }}>
           {(projeto) => {
             const marco = projeto.marcos.find((m) => m.id === entrega.marcoId)
             const atrasada = estaAtrasada(entrega, HOJE_DEMO)

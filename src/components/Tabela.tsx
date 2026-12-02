@@ -5,7 +5,7 @@ import { Cartao } from './Cartao'
 /** Tabela densa dentro de um cartão. Rola na horizontal em telas estreitas. */
 export function Tabela({ legenda, children }: { legenda: string; children: ReactNode }) {
   return (
-    <Cartao className="overflow-x-auto">
+    <Cartao className="overflow-x-auto" role="region" aria-label={legenda} tabIndex={0}>
       <table className="w-full border-collapse text-[14px] leading-5">
         <caption className="sr-only">{legenda}</caption>
         {children}
