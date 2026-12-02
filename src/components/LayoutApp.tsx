@@ -1,12 +1,14 @@
-import logoNegativo from '@/assets/brand/rotta-logo-negativo.png'
+import logoNegativo from '@/assets/brand/rotta-logo-negativo.webp'
 import { SeletorPapel } from '@/features/sessao/SeletorPapel'
 import { useSessao } from '@/features/sessao/sessao'
 import { cn } from '@/lib/cn'
 import { useTema } from '@/lib/tema'
 import { FolderOpen, LayoutDashboard, LogOut, Moon, Sun, Users, type LucideIcon } from 'lucide-react'
+import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import type { Papel } from '@/domain/tipos'
 import { Botao } from './Botao'
+import { Carregando } from './EstadoTela'
 
 interface ItemMenu {
   para: string
@@ -74,7 +76,9 @@ export function LayoutApp() {
           </div>
         </header>
         <main className="min-w-0 flex-1 p-6 print:p-0">
-          <Outlet />
+          <Suspense fallback={<Carregando />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>
