@@ -35,3 +35,12 @@ export function prazoRelativo(prazo: DataISO, hoje: DataISO = HOJE_DEMO, atrasoR
   if (dias > 0) return `vence em ${plural(dias, 'dia', 'dias')}`
   return `${atrasoRotulo} há ${plural(-dias, 'dia', 'dias')}`
 }
+
+/** Soma meses a uma data, sem passar do último dia do mês de destino. */
+export function adicionarMeses(iso: DataISO, meses: number): DataISO {
+  const [a = 0, m = 1, d = 1] = iso.split('-').map(Number)
+  const alvo = new Date(Date.UTC(a, m - 1 + meses, 1))
+  const ultimo = new Date(Date.UTC(alvo.getUTCFullYear(), alvo.getUTCMonth() + 1, 0)).getUTCDate()
+  alvo.setUTCDate(Math.min(d, ultimo))
+  return alvo.toISOString().slice(0, 10)
+}
