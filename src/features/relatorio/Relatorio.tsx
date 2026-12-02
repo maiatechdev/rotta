@@ -82,7 +82,7 @@ function SecaoMarco({ marco }: { marco: MarcoDetalhe }) {
       <p className="m-0 mb-2 text-[13px] text-muted">
         Prazo do marco: <span className="numeros font-normal">{formatarData(marco.prazo)}</span>
       </p>
-      <div className="overflow-x-auto print:overflow-visible">
+      <div className="overflow-x-auto print:overflow-visible" role="region" aria-label={`Tabela de entregas do marco ${marco.ordem}`} tabIndex={0}>
       <table className="w-full min-w-[840px] table-fixed border-collapse text-[13px] leading-5 print:min-w-0">
         <caption className="sr-only">Entregas do marco {marco.ordem}</caption>
         <colgroup>
@@ -153,6 +153,7 @@ export function Relatorio() {
 
   return (
     <PorConsulta
+      tituloDePagina
       consulta={consulta}
       vazio={(p) => p.marcos.every((m) => m.entregas.length === 0)}
       estadoVazio={{
