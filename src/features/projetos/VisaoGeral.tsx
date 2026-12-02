@@ -1,47 +1,89 @@
 import { Abas } from '@/components/Abas'
-import { BarraProgresso } from '@/components/BarraProgresso'
 import { classesBotao } from '@/components/Botao'
 import { CabecalhoPagina } from '@/components/CabecalhoPagina'
-import { Cartao } from '@/components/Cartao'
+import { PainelEscuro } from '@/components/PainelEscuro'
 import { PorConsulta } from '@/components/EstadoTela'
+import { RotaDeMarcos } from '@/components/RotaDeMarcos'
+import { SegmentosChevron } from '@/components/SegmentosChevron'
 import { SeloEstado } from '@/components/SeloEstado'
 import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
 import { estaAtrasada } from '@/domain/estados'
 import type { Entrega, EventoHistorico, ProjetoResumo, VisaoGeral as VisaoGeralTipo } from '@/domain/tipos'
-import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
+import { diasEntre, formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
+import { ChevronRight, TriangleAlert } from 'lucide-react'
 import { PESSOAS } from '@/mocks/dados'
 import { Link, useSearchParams } from 'react-router-dom'
-import { useProjetos, useVisaoGeral } from './consultas'
+import { useProjeto, useProjetos, useVisaoGeral } from './consultas'
 
 const primeiroNome = (id: string) => PESSOAS.find((p) => p.id === id)?.nome.split(' ')[0] ?? id
 const caminhoEntrega = (e: Pick<Entrega, 'projetoId' | 'id'>) => `/projetos/${e.projetoId}/entregas/${e.id}`
 
-/** Faixa de destaque: o prazo da próxima prestação de contas. */
-function FaixaPrestacaoDeContas({ dados }: { dados: NonNullable<VisaoGeralTipo['proximaPrestacao']> }) {
+/** O prazo em três pedaços para o numeral ficar em destaque: "vence em", 61, "dias". */
+function PrazoEmDestaque({ data }: { data: string }) {
+  const dias = diasEntre(HOJE_DEMO, data)
+  if (dias === 0) return <span className="numero-display text-[56px]">hoje</span>
+  const n = Math.abs(dias)
   return (
-    <section
-      aria-labelledby="prestacao"
-      className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-md border border-line bg-azul-principal p-5 text-on-azul-principal"
-    >
-      <div className="min-w-0">
-        <h2 id="prestacao" className="text-2xl font-bold leading-8">
-          Prestação de contas {dados.financiador} {prazoRelativo(dados.data)}
-        </h2>
-        <p className="m-0 mt-1">
-          <span className="numeros">{formatarData(dados.data)}</span> · {dados.projetoNome} ·{' '}
-          <span className="numeros">
-            {dados.entregasAprovadas} de {dados.totalEntregas}
-          </span>{' '}
-          entregas aprovadas
-        </p>
+    <span className="flex items-baseline gap-3">
+      <span className="numero-display text-[72px]">{n}</span>
+      <span className="text-2xl font-bold">{n === 1 ? 'dia' : 'dias'}</span>
+    </span>
+  )
+}
+
+function RotaDoProjeto({ projetoId, prestacao }: { projetoId: string; prestacao: string }) {
+  const consulta = useProjeto(projetoId)
+  if (!consulta.data) return null
+  return (
+    <div className="mt-6">
+      <RotaDeMarcos marcos={consulta.data.marcos} inicio={consulta.data.inicio} hoje={HOJE_DEMO} prestacao={prestacao} compacta tom="painel" />
+    </div>
+  )
+}
+
+/** O momento focal da gestora: quanto falta para a prestação de contas e o que ainda não está pronto. */
+function FaixaPrestacaoDeContas({ dados, atrasadas }: { dados: NonNullable<VisaoGeralTipo['proximaPrestacao']>; atrasadas: number }) {
+  const dias = diasEntre(HOJE_DEMO, dados.data)
+  const verbo = dias === 0 ? 'vence' : dias > 0 ? 'vence em' : 'venceu há'
+  return (
+    <PainelEscuro aria-labelledby="prestacao" className="mb-8">
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+        <div className="min-w-0">
+          <h2 id="prestacao" className="m-0">
+            <span className="block text-xl font-medium">
+              Prestação de contas {dados.financiador} {verbo}
+            </span>
+            <span className="mt-1 block">
+              <PrazoEmDestaque data={dados.data} />
+            </span>
+          </h2>
+          <p className="m-0 mt-3 text-on-painel-muted">
+            <span className="numeros">{formatarData(dados.data)}</span> · {dados.projetoNome}
+          </p>
+          {atrasadas > 0 && (
+            <p className="m-0 mt-2 flex items-center gap-1.5 font-semibold">
+              <TriangleAlert aria-hidden size={16} strokeWidth={1.75} />
+              {atrasadas} {atrasadas === 1 ? 'entrega atrasada' : 'entregas atrasadas'} no portfólio
+            </p>
+          )}
+        </div>
+        <div className="flex min-w-[240px] flex-col items-start gap-3">
+          <div className="w-full">
+            <div className="numeros mb-1.5 text-[13px]">
+              {dados.entregasAprovadas} de {dados.totalEntregas} entregas aprovadas
+            </div>
+            <SegmentosChevron valor={dados.entregasAprovadas} total={dados.totalEntregas} rotulo="Entregas aprovadas do projeto" tom="painel" />
+          </div>
+          <Link
+            to={`/projetos/${dados.projetoId}/relatorio`}
+            className="inline-flex items-center rounded-md border border-on-painel px-4 py-2 font-semibold hover:bg-white/10"
+          >
+            Ver relatório do período
+          </Link>
+        </div>
       </div>
-      <Link
-        to={`/projetos/${dados.projetoId}/relatorio`}
-        className="inline-flex items-center rounded-md border border-on-azul-principal px-4 py-2 font-semibold hover:bg-white/10"
-      >
-        Ver relatório do período
-      </Link>
-    </section>
+      <RotaDoProjeto projetoId={dados.projetoId} prestacao={dados.data} />
+    </PainelEscuro>
   )
 }
 
@@ -119,10 +161,10 @@ function ProjetosAtivos() {
                   </Td>
                   <Td>{p.financiador}</Td>
                   <Td className="w-48">
-                    <div className="numeros mb-1 text-[13px] font-normal">
+                    <div className="numeros mb-1.5 text-[13px] font-normal">
                       {p.marcosConcluidos} de {p.totalMarcos} concluídos
                     </div>
-                    <BarraProgresso valor={p.marcosConcluidos} total={p.totalMarcos} rotulo={`Marcos concluídos de ${p.nome}`} />
+                    <SegmentosChevron valor={p.marcosConcluidos} total={p.totalMarcos} rotulo={`Marcos concluídos de ${p.nome}`} />
                   </Td>
                   <Td className="numeros whitespace-nowrap font-normal">
                     {p.proximoPrazo ? formatarData(p.proximoPrazo) : 'Sem prazo aberto'}
@@ -150,10 +192,11 @@ function Atividade({ eventos }: { eventos: EventoHistorico[] }) {
       {eventos.length === 0 ? (
         <p className="text-muted">Nada registrado ainda. Envios, aprovações e devoluções aparecem aqui.</p>
       ) : (
-        <Cartao>
-          <ul className="m-0 list-none p-0">
-            {eventos.map((ev) => (
-              <li key={ev.id} className="border-b border-line px-4 py-3 last:border-b-0">
+        <ul className="m-0 list-none p-0">
+          {eventos.map((ev) => (
+            <li key={ev.id} className="flex gap-2 border-b border-line py-3 last:border-b-0">
+              <ChevronRight aria-hidden size={16} strokeWidth={2} className="mt-1 shrink-0 text-muted" />
+              <div>
                 {ev.entregaId ? (
                   <Link to={`/projetos/${ev.projetoId}/entregas/${ev.entregaId}`} className="inline-block py-[3px] hover:underline">
                     {ev.texto}
@@ -164,10 +207,10 @@ function Atividade({ eventos }: { eventos: EventoHistorico[] }) {
                 <time dateTime={ev.em} className="numeros block text-xs font-normal text-muted">
                   {formatarData(ev.em)}
                 </time>
-              </li>
-            ))}
-          </ul>
-        </Cartao>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   )
@@ -204,9 +247,11 @@ export function VisaoGeral() {
             proxima.set('aba', valor)
             setBusca(proxima, { replace: true })
           }
+          const naAba = new Set((aba === 'atrasadas' ? dados.atrasos : dados.aguardando).map((i) => i.entrega.id))
+          const outrosPrazos = dados.proximosPrazos.filter((i) => !naAba.has(i.entrega.id))
           return (
             <>
-              {dados.proximaPrestacao && <FaixaPrestacaoDeContas dados={dados.proximaPrestacao} />}
+              {dados.proximaPrestacao && <FaixaPrestacaoDeContas dados={dados.proximaPrestacao} atrasadas={dados.atrasadas} />}
               <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-6 max-lg:grid-cols-1">
                 <div className="min-w-0">
                 <Abas
@@ -239,12 +284,12 @@ export function VisaoGeral() {
                     { valor: 'ativos', rotulo: `Projetos ativos (${dados.projetosAtivos})`, conteudo: <ProjetosAtivos /> },
                   ]}
                 />
-                {aba !== 'ativos' && dados.proximosPrazos.length > 0 && (
+                {aba !== 'ativos' && outrosPrazos.length > 0 && (
                   <section aria-labelledby="proximos" className="mt-8">
                     <h2 id="proximos" className="mb-2 text-xl font-medium">
                       Próximos prazos
                     </h2>
-                    <TabelaDeEntregas legenda="Entregas com os próximos prazos" itens={dados.proximosPrazos} vazio="" />
+                    <TabelaDeEntregas legenda="Entregas com os próximos prazos" itens={outrosPrazos} vazio="" />
                   </section>
                 )}
                 </div>

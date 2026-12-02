@@ -5,15 +5,6 @@ import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
 import { PESSOAS } from '@/mocks/dados'
 import { Link } from 'react-router-dom'
 
-/** Destaque único da tela da empresa: o triângulo da marca, só preenchimento. */
-function Chevron() {
-  return (
-    <svg aria-hidden viewBox="0 0 12 16" className="h-4 w-3 shrink-0 fill-acento">
-      <path d="M0 0 L12 8 L0 16 Z" />
-    </svg>
-  )
-}
-
 /** T7: o que depende da empresa vem antes de qualquer outra coisa. */
 export function AguardandoSuaAprovacao({ projeto }: { projeto: ProjetoDetalhe }) {
   const pendentes = projeto.marcos.flatMap((marco) =>
@@ -22,10 +13,9 @@ export function AguardandoSuaAprovacao({ projeto }: { projeto: ProjetoDetalhe })
 
   return (
     <section aria-labelledby="aguardando" className="mb-6">
-      <h2 id="aguardando" className="mb-2 flex items-center gap-2 text-xl font-medium">
-        <Chevron />
-        Aguardando sua aprovação
-        <span className="numeros text-muted">{pendentes.length}</span>
+      <h2 id="aguardando" className="mb-3 flex items-end gap-3 text-xl font-medium">
+        <span className="numero-display text-[56px] text-apoio">{pendentes.length}</span>
+        <span className="pb-1">{pendentes.length === 1 ? 'entrega aguardando' : 'entregas aguardando'} sua aprovação</span>
       </h2>
       {pendentes.length === 0 ? (
         <Cartao className="p-4 text-muted">

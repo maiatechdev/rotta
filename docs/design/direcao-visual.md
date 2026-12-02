@@ -10,6 +10,19 @@ Fonte da verdade: [design system](https://claude.ai/artifact/W9j5ErKDJmsR5aqeg4k
 | Temas | Claro (padrão) e escuro |
 | Stack | React. A menção a Angular no design system está desatualizada |
 
+## Assinatura "Rota" (decisão de 02/12/2026)
+
+O chevron deixa de ser só logo e vira a forma do produto: tudo que é progresso é desenhado como trilho com posição. A direção foi definida em um `shape` com pesquisa de referências (ver `referencias.md`) e aprovada pelo responsável do projeto.
+
+Regras que mudaram em relação à versão anterior desta direção:
+
+- **Laranja:** até dois pontos por tela, o chevron do item ativo no menu e o ponto focal da tela (marcador "hoje" da rota). Só preenchimento, nunca texto, nunca em área grande.
+- **Números de destaque:** podem usar tamanho de display (40 a 72 px), peso 700, algarismos tabulares (`.numero-display`).
+- **Painel escuro:** raio de 16 px, no máximo um por tela (`PainelEscuro`), com os chevrons da marca em tom muito baixo no canto superior direito, nunca atrás de texto de conteúdo.
+- **Menu lateral:** chevrons grandes e cortados em tom muito baixo na parte de baixo e rodapé com a próxima prestação de contas. O item ativo leva um chevron laranja cheio.
+
+Componentes da assinatura: `RotaDeMarcos` (largura dos marcos com peso mínimo, marcador "hoje", bandeira da prestação de contas), `SegmentosChevron` (progresso em chevrons), `EscalaTRL` (1 a 9, atual e meta), `PassosDoEstado` (ciclo da entrega, na vertical) e `PainelEscuro`.
+
 ## Cores
 
 Consumir sempre por variável CSS, definida em `src/styles/tokens.css`.
@@ -77,8 +90,8 @@ Montserrat em tudo.
 
 ## Elementos gráficos
 
-- Chevron com moderação: linha do tempo de marcos e tela de entrada.
-- No máximo um chevron laranja por composição.
+- Chevron como gramática de progresso: rota de marcos, segmentos, passos do assistente, menu e tela de entrada (ver "Assinatura Rota").
+- No máximo dois pontos laranja por composição.
 - Logo: não mudar cores, não girar, sem sombra. Área de respiro igual à altura do triângulo.
 - O logo negativo e os ícones do design system são recortes em baixa resolução. Servem para o protótipo; o produto final precisa de SVG.
 

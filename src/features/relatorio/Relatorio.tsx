@@ -1,3 +1,4 @@
+import logoPositivo from '@/assets/brand/rotta-logo-positivo.webp'
 import { Botao } from '@/components/Botao'
 import { CabecalhoPagina } from '@/components/CabecalhoPagina'
 import { PorConsulta } from '@/components/EstadoTela'
@@ -53,7 +54,7 @@ function Resumo({ projeto }: { projeto: ProjetoDetalhe }) {
   )
 }
 
-function Evidencias({ entrega }: { entrega: Entrega }) {
+function Evidencias({ entrega, codigos }: { entrega: Entrega; codigos: Map<string, string> }) {
   if (entrega.evidencias.length === 0) {
     return <span className="text-muted">Sem evidência registrada</span>
   }
@@ -61,6 +62,7 @@ function Evidencias({ entrega }: { entrega: Entrega }) {
     <ul className="m-0 list-none p-0">
       {entrega.evidencias.map((ev) => (
         <li key={ev.id}>
+          <span className="numeros mr-1 text-xs">{codigos.get(ev.id)}</span>
           {ev.nomeArquivo}{' '}
           <span className="numeros text-xs font-normal text-muted">
             {formatarTamanho(ev.tamanhoKb)} · enviada em {formatarData(ev.enviadaEm)}
@@ -75,7 +77,7 @@ function Aprovacao({ entrega }: { entrega: Entrega }) {
   if (entrega.aprovacao) {
     const atraso = diasAposOPrazo(entrega)
     return (
-      <>
+      <div className="border-t border-line-strong pt-1">
         Aprovada por {primeiroNome(entrega.aprovacao.porId)}
         <div className="numeros text-xs font-normal text-muted">{formatarData(entrega.aprovacao.em)}</div>
         {atraso > 0 && (
@@ -83,7 +85,7 @@ function Aprovacao({ entrega }: { entrega: Entrega }) {
             {atraso} {atraso === 1 ? 'dia' : 'dias'} após o prazo
           </div>
         )}
-      </>
+      </div>
     )
   }
   if (entrega.estado === 'Devolvida') {
@@ -103,7 +105,7 @@ function Aprovacao({ entrega }: { entrega: Entrega }) {
   return <span className="text-muted">{estaAtrasada(entrega, HOJE_DEMO) ? 'Pendente, prazo vencido' : 'Pendente'}</span>
 }
 
-function SecaoMarco({ marco }: { marco: MarcoDetalhe }) {
+function SecaoMarco({ marco, codigos }: { marco: MarcoDetalhe; codigos: Map<string, string> }) {
   return (
     <section aria-labelledby={`marco-${marco.id}`} className="break-inside-avoid-page">
       <h2 id={`marco-${marco.id}`} className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xl font-medium">
@@ -147,7 +149,7 @@ function SecaoMarco({ marco }: { marco: MarcoDetalhe }) {
                 </span>
               </td>
               <td className="py-2 pr-3">
-                <Evidencias entrega={entrega} />
+                <Evidencias entrega={entrega} codigos={codigos} />
               </td>
               <td className="py-2">
                 <Aprovacao entrega={entrega} />
@@ -195,6 +197,12 @@ export function Relatorio() {
     >
       {(projeto) => {
         const periodo = periodoDoRelatorio(projeto)
+        const codigos = new Map(
+          projeto.marcos
+            .flatMap((m) => m.entregas.flatMap((e) => e.evidencias))
+            .map((ev, i) => [ev.id, `E-${String(i + 1).padStart(2, '0')}`] as const),
+        )
+        const codigoDoProjeto = `${projeto.id.slice(0, 3).toUpperCase()}-${projeto.inicio.slice(0, 4)}`
         return (
           <>
             <div className="print:hidden">
@@ -223,7 +231,18 @@ export function Relatorio() {
               aria-label="Relatório do período"
               className="mx-auto flex max-w-[920px] flex-col gap-6 rounded-md border border-line bg-raised p-8 print:max-w-none print:border-0 print:p-0"
             >
-              <header>
+              <header className="border-b-2 border-ink pb-5">
+                <div className="mb-5 flex items-start justify-between gap-4">
+                  <img src={logoPositivo} alt="Rotta" className="h-10 w-auto" />
+                  <dl className="m-0 text-right text-[13px] leading-5">
+                    <dt className="sr-only">Código do projeto</dt>
+                    <dd className="numeros m-0">{codigoDoProjeto}</dd>
+                    <dt className="sr-only">Gerado em</dt>
+                    <dd className="m-0 text-muted">
+                      Gerado em <span className="numeros font-normal">{formatarData(HOJE_DEMO)}</span>
+                    </dd>
+                  </dl>
+                </div>
                 <p className="m-0 text-[13px] text-muted">Instituto de Tecnologia Exemplo · Relatório do período para {projeto.financiador}</p>
                 <h1 className="mt-1 text-[28px] leading-9">{projeto.nome}</h1>
                 <p className="m-0 mt-2">
@@ -231,13 +250,12 @@ export function Relatorio() {
                   <span className="numeros font-normal">
                     {formatarData(periodo.inicio)} a {formatarData(periodo.fim)}
                   </span>{' '}
-                  · TRL {projeto.trlAtual}, meta {projeto.trlMeta} · Gerado em{' '}
-                  <span className="numeros font-normal">{formatarData(HOJE_DEMO)}</span>
+                  · TRL {projeto.trlAtual}, meta {projeto.trlMeta}
                 </p>
               </header>
               <Resumo projeto={projeto} />
               {projeto.marcos.map((marco) => (
-                <SecaoMarco key={marco.id} marco={marco} />
+                <SecaoMarco key={marco.id} marco={marco} codigos={codigos} />
               ))}
               <Pendencias projeto={projeto} />
             </article>
