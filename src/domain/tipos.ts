@@ -105,6 +105,20 @@ export interface ProjetoResumo extends Projeto {
   proximoPrazo: DataISO | null
 }
 
+/** O que o assistente de novo projeto envia. */
+export interface NovoProjeto {
+  modelo: Exclude<Financiador, 'ANP'>
+  nome: string
+  inicio: DataISO
+  fim: DataISO
+  trlAtual: number
+  trlMeta: number
+  proximaPrestacaoContas: DataISO
+  marcos: Array<{ titulo: string; prazo: DataISO }>
+  empresaNome: string
+  emailConvite: string
+}
+
 export interface MarcoDetalhe extends Marco {
   estado: EstadoMarco
   entregas: Entrega[]

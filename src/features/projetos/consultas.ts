@@ -1,4 +1,4 @@
-import type { Entrega, Financiador, ProjetoDetalhe, ProjetoResumo, StatusProjeto, VisaoGeral } from '@/domain/tipos'
+import type { Entrega, Financiador, NovoProjeto, Projeto, ProjetoDetalhe, ProjetoResumo, StatusProjeto, VisaoGeral } from '@/domain/tipos'
 import { api } from '@/lib/api'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -14,6 +14,18 @@ export function useProjetos(filtros: { financiador?: Financiador; status?: Statu
   return useQuery({
     queryKey: ['projetos', filtros],
     queryFn: () => api.get<ProjetoResumo[]>(`/api/projetos${texto ? `?${texto}` : ''}`),
+  })
+}
+
+export function useCriarProjeto() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (dados: NovoProjeto) => api.post<Projeto>('/api/projetos', dados),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['projetos'] }),
+        queryClient.invalidateQueries({ queryKey: ['visao-geral'] }),
+      ]),
   })
 }
 
