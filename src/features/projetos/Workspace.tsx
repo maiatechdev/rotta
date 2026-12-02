@@ -7,12 +7,13 @@ import { SeloEstado } from '@/components/SeloEstado'
 import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
 import { classesBotao } from '@/components/Botao'
 import { estaAtrasada } from '@/domain/estados'
-import type { Entrega, EstadoEntrega, MarcoDetalhe, Pessoa, ProjetoDetalhe } from '@/domain/tipos'
+import type { Entrega, EstadoEntrega, MarcoDetalhe, Papel, Pessoa, ProjetoDetalhe } from '@/domain/tipos'
 import { useSessao } from '@/features/sessao/sessao'
 import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
 import { ROTULO_PAPEL } from '@/lib/papeis'
 import { PESSOAS } from '@/mocks/dados'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { AguardandoSuaAprovacao } from './AguardandoSuaAprovacao'
 import { useProjeto } from './consultas'
 
 const ABAS = ['marcos', 'entregas', 'participantes', 'historico'] as const
@@ -21,8 +22,15 @@ const COLUNAS: EstadoEntrega[] = ['Planejada', 'Em execução', 'Aguardando apro
 const nomeDe = (id: string) => PESSOAS.find((p) => p.id === id)?.nome.split(' ')[0] ?? id
 const caminhoEntrega = (e: Pick<Entrega, 'projetoId' | 'id'>) => `/projetos/${e.projetoId}/entregas/${e.id}`
 
-/** Marco que mais pede atenção: o que tem entrega atrasada, senão o primeiro em execução. */
-function marcoInicial(marcos: MarcoDetalhe[]): string {
+/**
+ * Marco que mais pede atenção. Para a empresa, o que tem entrega aguardando a aprovação dela;
+ * para os demais, o que tem entrega atrasada. Senão, o primeiro em execução.
+ */
+function marcoInicial(marcos: MarcoDetalhe[], papel: Papel): string {
+  if (papel === 'RepresentanteEmpresa') {
+    const aguardando = marcos.find((m) => m.entregas.some((e) => e.estado === 'Aguardando aprovação'))
+    if (aguardando) return aguardando.id
+  }
   const comAtraso = marcos.find((m) => m.entregas.some((e) => estaAtrasada(e, HOJE_DEMO)))
   return (comAtraso ?? marcos.find((m) => m.estado === 'Em execução') ?? marcos[0])?.id ?? ''
 }
@@ -88,7 +96,7 @@ function EntregasDoMarco({ marco, usuario }: { marco: MarcoDetalhe; usuario: Pes
 
 function AbaMarcos({ projeto, usuario }: { projeto: ProjetoDetalhe; usuario: Pessoa }) {
   const [busca, setBusca] = useSearchParams()
-  const marcoId = busca.get('marco') ?? marcoInicial(projeto.marcos)
+  const marcoId = busca.get('marco') ?? marcoInicial(projeto.marcos, usuario.papel)
   const marco = projeto.marcos.find((m) => m.id === marcoId) ?? projeto.marcos[0]
   if (!marco) return null
 
@@ -239,6 +247,7 @@ export function Workspace() {
           <p className="-mt-4 mb-6 text-[13px] text-muted">
             Participantes: {projeto.participantes.map((p) => p.nome.split(' ')[0]).join(', ')}
           </p>
+          {usuario.papel === 'RepresentanteEmpresa' && <AguardandoSuaAprovacao projeto={projeto} />}
           <Abas
             rotulo="Seções do projeto"
             valor={aba}
