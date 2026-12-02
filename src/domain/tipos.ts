@@ -68,6 +68,8 @@ export interface Entrega {
   estado: EstadoEntrega
   evidencias: Evidencia[]
   comentarios: Comentario[]
+  /** Quem aprovou e quando. Só existe com o estado Aprovada. */
+  aprovacao?: { porId: string; em: DataISO }
 }
 
 export interface Marco {
