@@ -1,16 +1,20 @@
 import { LayoutApp } from '@/components/LayoutApp'
+import { Carregando } from '@/components/EstadoTela'
 import { TelaPendente } from '@/components/TelaPendente'
-import { Entrega } from '@/features/entregas/Entrega'
-import { Organizacao } from '@/features/organizacao/Organizacao'
-import { Relatorio } from '@/features/relatorio/Relatorio'
-import { NovoProjeto } from '@/features/projetos/NovoProjeto'
-import { Projetos } from '@/features/projetos/Projetos'
-import { VisaoGeral } from '@/features/projetos/VisaoGeral'
-import { Workspace } from '@/features/projetos/Workspace'
-import { Entrar } from '@/features/sessao/Entrar'
 import { ExigeLogin, ExigePapel, paginaInicialDo, SessaoProvider, useSessao } from '@/features/sessao/sessao'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+
+// Cada tela vira um pacote próprio, baixado só quando alguém navega até ela.
+const Entrar = lazy(() => import('@/features/sessao/Entrar').then((m) => ({ default: m.Entrar })))
+const VisaoGeral = lazy(() => import('@/features/projetos/VisaoGeral').then((m) => ({ default: m.VisaoGeral })))
+const Projetos = lazy(() => import('@/features/projetos/Projetos').then((m) => ({ default: m.Projetos })))
+const NovoProjeto = lazy(() => import('@/features/projetos/NovoProjeto').then((m) => ({ default: m.NovoProjeto })))
+const Workspace = lazy(() => import('@/features/projetos/Workspace').then((m) => ({ default: m.Workspace })))
+const Entrega = lazy(() => import('@/features/entregas/Entrega').then((m) => ({ default: m.Entrega })))
+const Relatorio = lazy(() => import('@/features/relatorio/Relatorio').then((m) => ({ default: m.Relatorio })))
+const Organizacao = lazy(() => import('@/features/organizacao/Organizacao').then((m) => ({ default: m.Organizacao })))
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false, staleTime: 0 } },
@@ -27,7 +31,14 @@ export default function App() {
       <BrowserRouter>
         <SessaoProvider>
           <Routes>
-            <Route path="/entrar" element={<Entrar />} />
+            <Route
+              path="/entrar"
+              element={
+                <Suspense fallback={<Carregando />}>
+                  <Entrar />
+                </Suspense>
+              }
+            />
             <Route element={<ExigeLogin />}>
               <Route element={<LayoutApp />}>
                 <Route index element={<Inicio />} />
