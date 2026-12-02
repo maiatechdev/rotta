@@ -19,6 +19,7 @@ export type DataISO = string
 
 export interface Pessoa {
   id: string
+  email: string
   nome: string
   cargo: string
   papel: Papel
