@@ -1,5 +1,6 @@
 import { LayoutApp } from '@/components/LayoutApp'
 import { TelaPendente } from '@/components/TelaPendente'
+import { Workspace } from '@/features/projetos/Workspace'
 import { Entrar } from '@/features/sessao/Entrar'
 import { ExigeLogin, ExigePapel, paginaInicialDo, SessaoProvider, useSessao } from '@/features/sessao/sessao'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -31,7 +32,7 @@ export default function App() {
                   <Route path="organizacao" element={<TelaPendente titulo="Organização e pessoas" issue={10} />} />
                 </Route>
                 <Route path="projetos" element={<TelaPendente titulo="Projetos" issue={3} />} />
-                <Route path="projetos/:projetoId" element={<TelaPendente titulo="Workspace do projeto" issue={4} />} />
+                <Route path="projetos/:projetoId" element={<Workspace />} />
                 <Route path="projetos/:projetoId/entregas/:entregaId" element={<TelaPendente titulo="Entrega" issue={5} />} />
                 <Route path="*" element={<TelaPendente titulo="Página não encontrada" issue={11} />} />
               </Route>
