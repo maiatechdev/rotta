@@ -209,6 +209,15 @@ export const ENTREGAS: Entrega[] = [
   entrega('cmp-e8', 'cmp-m4', 'Relatório final do compósito', 'julia', '2026-12-18', 'Em execução'),
 ]
 
+// Aprovações do seed: quem aprovou é o representante da empresa do projeto.
+const DATA_APROVACAO: Record<string, string> = { 'bat-e1': '2026-11-19', 'cmp-e7': '2026-11-27' }
+for (const e of ENTREGAS) {
+  if (e.estado !== 'Aprovada') continue
+  const empresaId = PROJETOS.find((p) => p.id === e.projetoId)?.empresaId
+  const porId = PESSOAS.find((p) => p.empresaId === empresaId)?.id ?? 'carlos'
+  e.aprovacao = { porId, em: DATA_APROVACAO[e.id] ?? e.prazo }
+}
+
 export const HISTORICO: EventoHistorico[] = [
   { id: 'h1', projetoId: 'baterias', entregaId: 'bat-e3', texto: 'Carlos devolveu "Montagem da bancada de ensaio"', em: '2026-11-30' },
   { id: 'h2', projetoId: 'baterias', entregaId: 'bat-e2', texto: 'Júlia enviou "Plano de ensaios de bancada" para aprovação', em: '2026-11-28' },

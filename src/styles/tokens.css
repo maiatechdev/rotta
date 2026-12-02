@@ -61,3 +61,21 @@
   --atrasado: #f87171;
   color-scheme: dark;
 }
+
+/* Impressão e PDF: sempre no tema claro, qualquer que seja o tema da tela. */
+@media print {
+  :root:root:root {
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --ink: #0b1f44;
+    --ink-muted: #475569;
+    --line: #e2e8f0;
+    --line-strong: #718096;
+    --azul-apoio: #2563eb;
+    --on-azul-apoio: #ffffff;
+    --acento-ink: #b45309;
+    --aprovado: #15803d;
+    --atrasado: #b91c1c;
+    color-scheme: light;
+  }
+}

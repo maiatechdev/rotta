@@ -27,8 +27,8 @@ export function LayoutApp() {
   if (!usuario) return null
 
   return (
-    <div className="grid min-h-screen grid-cols-[224px_minmax(0,1fr)]">
-      <aside className="flex flex-col gap-6 border-r border-line bg-azul-principal p-4 text-on-azul-principal">
+    <div className="grid min-h-screen grid-cols-[224px_minmax(0,1fr)] print:block">
+      <aside className="flex flex-col gap-6 print:hidden border-r border-line bg-azul-principal p-4 text-on-azul-principal">
         <img src={logoNegativo} alt="Rotta" className="h-10 w-auto self-start mix-blend-lighten" />
         <nav aria-label="Principal">
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
@@ -53,7 +53,7 @@ export function LayoutApp() {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <div className="flex items-center justify-between gap-4 border-b border-line bg-raised px-6 py-2">
+        <div className="flex items-center justify-between gap-4 border-b border-line bg-raised px-6 py-2 print:hidden">
           <SeletorPapel />
           <div className="flex items-center gap-4">
           <div className="text-right leading-5">
@@ -73,7 +73,7 @@ export function LayoutApp() {
           </Botao>
           </div>
         </div>
-        <main className="min-w-0 flex-1 p-6">
+        <main className="min-w-0 flex-1 p-6 print:p-0">
           <Outlet />
         </main>
       </div>

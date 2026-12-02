@@ -167,6 +167,7 @@ export function decidirEntrega(
   comentario: string,
 ): Entrega {
   entrega.estado = decisao === 'aprovar' ? 'Aprovada' : 'Devolvida'
+  entrega.aprovacao = decisao === 'aprovar' ? { porId: autor.id, em: HOJE_DEMO } : undefined
   if (comentario) {
     entrega.comentarios.push({ id: novoId('c'), autorId: autor.id, texto: comentario, criadoEm: HOJE_DEMO })
   }

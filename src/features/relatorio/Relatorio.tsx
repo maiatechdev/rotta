@@ -1,0 +1,219 @@
+import { Botao } from '@/components/Botao'
+import { CabecalhoPagina } from '@/components/CabecalhoPagina'
+import { PorConsulta } from '@/components/EstadoTela'
+import { SeloEstado } from '@/components/SeloEstado'
+import { estaAtrasada } from '@/domain/estados'
+import type { Entrega, MarcoDetalhe, ProjetoDetalhe } from '@/domain/tipos'
+import { useProjeto } from '@/features/projetos/consultas'
+import { adicionarMeses, formatarData, HOJE_DEMO } from '@/lib/datas'
+import { formatarTamanho } from '@/lib/formato'
+import { PESSOAS } from '@/mocks/dados'
+import { Printer } from 'lucide-react'
+import { Link, useParams } from 'react-router-dom'
+
+const nomeDe = (id: string) => PESSOAS.find((p) => p.id === id)?.nome ?? id
+const primeiroNome = (id: string) => nomeDe(id).split(' ')[0]
+
+/** Prestação de contas semestral: o período termina na data da prestação e começa no máximo seis meses antes. */
+function periodoDoRelatorio(projeto: ProjetoDetalhe) {
+  const fim = projeto.proximaPrestacaoContas
+  const seisMeses = adicionarMeses(fim, -6)
+  return { inicio: seisMeses > projeto.inicio ? seisMeses : projeto.inicio, fim }
+}
+
+function Resumo({ projeto }: { projeto: ProjetoDetalhe }) {
+  const entregas = projeto.marcos.flatMap((m) => m.entregas)
+  const evidencias = entregas.reduce((total, e) => total + e.evidencias.length, 0)
+  const itens = [
+    { rotulo: 'Entregas aprovadas', valor: `${entregas.filter((e) => e.estado === 'Aprovada').length} de ${entregas.length}` },
+    { rotulo: 'Evidências registradas', valor: String(evidencias) },
+    { rotulo: 'Marcos concluídos', valor: `${projeto.marcosConcluidos} de ${projeto.totalMarcos}` },
+    { rotulo: 'Entregas atrasadas', valor: String(entregas.filter((e) => estaAtrasada(e, HOJE_DEMO)).length) },
+  ]
+  return (
+    <dl className="m-0 grid grid-cols-4 gap-4 border-y border-line py-4 max-md:grid-cols-2">
+      {itens.map((item) => (
+        <div key={item.rotulo}>
+          <dt className="text-xs text-muted">{item.rotulo}</dt>
+          <dd className="numeros m-0 text-xl">{item.valor}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function Evidencias({ entrega }: { entrega: Entrega }) {
+  if (entrega.evidencias.length === 0) {
+    return <span className="text-muted">Sem evidência registrada</span>
+  }
+  return (
+    <ul className="m-0 list-none p-0">
+      {entrega.evidencias.map((ev) => (
+        <li key={ev.id}>
+          {ev.nomeArquivo}{' '}
+          <span className="numeros text-xs font-normal text-muted">
+            {formatarTamanho(ev.tamanhoKb)} · enviada em {formatarData(ev.enviadaEm)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Aprovacao({ entrega }: { entrega: Entrega }) {
+  if (!entrega.aprovacao) {
+    return <span className="text-muted">{estaAtrasada(entrega, HOJE_DEMO) ? 'Pendente, prazo vencido' : 'Pendente'}</span>
+  }
+  return (
+    <>
+      {primeiroNome(entrega.aprovacao.porId)}
+      <div className="numeros text-xs font-normal text-muted">{formatarData(entrega.aprovacao.em)}</div>
+    </>
+  )
+}
+
+function SecaoMarco({ marco }: { marco: MarcoDetalhe }) {
+  return (
+    <section aria-labelledby={`marco-${marco.id}`} className="break-inside-avoid-page">
+      <h2 id={`marco-${marco.id}`} className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xl font-medium">
+        Marco {marco.ordem}: {marco.titulo}
+        <SeloEstado estado={marco.estado} />
+      </h2>
+      <p className="m-0 mb-2 text-[13px] text-muted">
+        Prazo do marco: <span className="numeros font-normal">{formatarData(marco.prazo)}</span>
+      </p>
+      <div className="overflow-x-auto print:overflow-visible">
+      <table className="w-full min-w-[840px] table-fixed border-collapse text-[13px] leading-5 print:min-w-0">
+        <caption className="sr-only">Entregas do marco {marco.ordem}</caption>
+        <colgroup>
+          <col className="w-[24%]" />
+          <col className="w-[11%]" />
+          <col className="w-[23%]" />
+          <col className="w-[26%]" />
+          <col className="w-[16%]" />
+        </colgroup>
+        <thead>
+          <tr className="border-b border-line-strong text-left text-xs text-muted">
+            <th scope="col" className="py-1.5 pr-3 font-semibold">Entrega</th>
+            <th scope="col" className="py-1.5 pr-3 font-semibold">Prazo</th>
+            <th scope="col" className="py-1.5 pr-3 font-semibold">Estado</th>
+            <th scope="col" className="py-1.5 pr-3 font-semibold">Evidências</th>
+            <th scope="col" className="py-1.5 font-semibold">Aprovação da empresa</th>
+          </tr>
+        </thead>
+        <tbody>
+          {marco.entregas.map((entrega) => (
+            <tr key={entrega.id} className="break-inside-avoid border-b border-line align-top">
+              <td className="py-2 pr-3 font-semibold">
+                {entrega.titulo}
+                <div className="text-xs font-normal text-muted">Responsável: {primeiroNome(entrega.responsavelId)}</div>
+              </td>
+              <td className="numeros whitespace-nowrap py-2 pr-3 font-normal">{formatarData(entrega.prazo)}</td>
+              <td className="py-2 pr-3">
+                <span className="inline-flex flex-wrap gap-1">
+                  <SeloEstado estado={entrega.estado} />
+                  {estaAtrasada(entrega, HOJE_DEMO) && <SeloEstado estado="Atrasada" />}
+                </span>
+              </td>
+              <td className="py-2 pr-3">
+                <Evidencias entrega={entrega} />
+              </td>
+              <td className="py-2">
+                <Aprovacao entrega={entrega} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      </div>
+    </section>
+  )
+}
+
+function Pendencias({ projeto }: { projeto: ProjetoDetalhe }) {
+  const abertas = projeto.marcos.flatMap((m) => m.entregas).filter((e) => e.estado !== 'Aprovada')
+  if (abertas.length === 0) return null
+  const semEvidencia = abertas.filter((e) => e.evidencias.length === 0).length
+  return (
+    <section aria-labelledby="pendencias">
+      <h2 id="pendencias" className="mb-1 text-xl font-medium">
+        Pendências para a prestação de contas
+      </h2>
+      <p className="m-0">
+        {abertas.length} {abertas.length === 1 ? 'entrega ainda não foi aprovada' : 'entregas ainda não foram aprovadas'}; {semEvidencia}{' '}
+        {semEvidencia === 1 ? 'está' : 'estão'} sem evidência registrada.
+      </p>
+    </section>
+  )
+}
+
+export function Relatorio() {
+  const { projetoId = '' } = useParams()
+  const consulta = useProjeto(projetoId)
+
+  return (
+    <PorConsulta
+      consulta={consulta}
+      vazio={(p) => p.marcos.every((m) => m.entregas.length === 0)}
+      estadoVazio={{
+        titulo: 'Sem entregas para o relatório',
+        orientacao: 'O relatório sai das entregas e evidências registradas. Registre as primeiras entregas do projeto.',
+      }}
+    >
+      {(projeto) => {
+        const periodo = periodoDoRelatorio(projeto)
+        return (
+          <>
+            <div className="print:hidden">
+              <nav aria-label="Onde você está" className="mb-2 text-[13px] text-muted">
+                <Link to="/projetos" className="hover:underline">
+                  Projetos
+                </Link>
+                {' / '}
+                <Link to={`/projetos/${projeto.id}`} className="hover:underline">
+                  {projeto.nome}
+                </Link>
+              </nav>
+              <CabecalhoPagina
+                titulo="Relatório do período"
+                descricao="Pré-visualização do que será enviado ao financiador."
+                acoes={
+                  <Botao variante="primario" onClick={() => window.print()}>
+                    <Printer aria-hidden size={18} strokeWidth={1.75} />
+                    Exportar PDF
+                  </Botao>
+                }
+              />
+              <p className="-mt-3 mb-4 text-[13px] text-muted">
+                Abre a impressão do navegador. Escolha "Salvar como PDF" como destino.
+              </p>
+            </div>
+
+            <article
+              aria-label="Relatório do período"
+              className="mx-auto flex max-w-[920px] flex-col gap-6 rounded-md border border-line bg-raised p-8 print:max-w-none print:border-0 print:p-0"
+            >
+              <header>
+                <p className="m-0 text-[13px] text-muted">Instituto de Tecnologia Exemplo · Relatório do período para {projeto.financiador}</p>
+                <h1 className="mt-1 text-[28px] leading-9">{projeto.nome}</h1>
+                <p className="m-0 mt-2">
+                  Empresa parceira: {projeto.empresaNome} · Período:{' '}
+                  <span className="numeros font-normal">
+                    {formatarData(periodo.inicio)} a {formatarData(periodo.fim)}
+                  </span>{' '}
+                  · TRL {projeto.trlAtual}, meta {projeto.trlMeta} · Gerado em{' '}
+                  <span className="numeros font-normal">{formatarData(HOJE_DEMO)}</span>
+                </p>
+              </header>
+              <Resumo projeto={projeto} />
+              {projeto.marcos.map((marco) => (
+                <SecaoMarco key={marco.id} marco={marco} />
+              ))}
+              <Pendencias projeto={projeto} />
+            </article>
+          </>
+        )
+      }}
+    </PorConsulta>
+  )
+}
