@@ -51,13 +51,13 @@ export function Entrar() {
 
   return (
     <div className="grid min-h-screen grid-cols-[minmax(280px,5fr)_7fr] max-md:grid-cols-1">
-      <div className="flex flex-col justify-between gap-12 bg-azul-principal p-10 text-on-azul-principal max-md:hidden">
+      <aside aria-label="Rotta" className="flex flex-col justify-between gap-12 bg-azul-principal p-10 text-on-azul-principal max-md:hidden">
         <img src={logoNegativo} alt="Rotta" className="h-14 w-auto self-start mix-blend-lighten" />
         <div className="flex flex-col gap-6">
           <Chevrons />
           <p className="max-w-xs text-xl font-medium leading-7">PD&I no rumo, do contrato à prestação de contas.</p>
         </div>
-      </div>
+      </aside>
 
       <main className="flex items-center justify-center p-6">
         <div className="flex w-full max-w-sm flex-col gap-8">

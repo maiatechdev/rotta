@@ -53,7 +53,7 @@ export function LayoutApp() {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <div className="flex items-center justify-between gap-4 border-b border-line bg-raised px-6 py-2 print:hidden">
+        <header className="flex items-center justify-between gap-4 border-b border-line bg-raised px-6 py-2 print:hidden">
           <SeletorPapel />
           <div className="flex items-center gap-4">
           <div className="text-right leading-5">
@@ -72,7 +72,7 @@ export function LayoutApp() {
             Sair
           </Botao>
           </div>
-        </div>
+        </header>
         <main className="min-w-0 flex-1 p-6 print:p-0">
           <Outlet />
         </main>

@@ -67,7 +67,7 @@ function TabelaDeEntregas({
         {itens.map(({ entrega, projetoNome }) => (
           <Linha key={entrega.id}>
             <Td>
-              <Link to={caminhoEntrega(entrega)} className="font-semibold text-apoio hover:underline">
+              <Link to={caminhoEntrega(entrega)} className="inline-block py-[3px] font-semibold text-apoio hover:underline">
                 {entrega.titulo}
               </Link>
               <div className="text-xs text-muted">{projetoNome}</div>
@@ -111,7 +111,7 @@ function ProjetosAtivos() {
               .map((p) => (
                 <Linha key={p.id}>
                   <Td>
-                    <Link to={`/projetos/${p.id}`} className="font-semibold text-apoio hover:underline">
+                    <Link to={`/projetos/${p.id}`} className="inline-block py-[3px] font-semibold text-apoio hover:underline">
                       {p.nome}
                     </Link>
                     <div className="text-xs text-muted">{p.empresaNome}</div>
@@ -154,7 +154,7 @@ function Atividade({ eventos }: { eventos: EventoHistorico[] }) {
             {eventos.map((ev) => (
               <li key={ev.id} className="border-b border-line px-4 py-3 last:border-b-0">
                 {ev.entregaId ? (
-                  <Link to={`/projetos/${ev.projetoId}/entregas/${ev.entregaId}`} className="hover:underline">
+                  <Link to={`/projetos/${ev.projetoId}/entregas/${ev.entregaId}`} className="inline-block py-[3px] hover:underline">
                     {ev.texto}
                   </Link>
                 ) : (
@@ -242,7 +242,7 @@ export function VisaoGeral() {
                     <h2 id="proximos" className="mb-2 text-xl font-medium">
                       Próximos prazos
                     </h2>
-                    <TabelaDeEntregas legenda="Próximos prazos" itens={dados.proximosPrazos} vazio="" />
+                    <TabelaDeEntregas legenda="Entregas com os próximos prazos" itens={dados.proximosPrazos} vazio="" />
                   </section>
                 )}
                 </div>
