@@ -23,6 +23,8 @@ Todos em `src/components/`. Cada componente novo entra aqui com o lugar onde é 
 
 O assistente de novo projeto (`NovoProjeto`) e seus modelos de financiador (`modelos.ts`) ficam em `src/features/projetos/`.
 
+`Selecao` também serve a formulários (sem a opção vazia). O painel de convite (`ConvidarPessoa`) fica em `src/features/organizacao/`.
+
 ## Específicos de uma tela
 
 `SeletorPapel` (modo demonstração), `AguardandoSuaAprovacao` (T7), `DecisaoDaEmpresa` (T5) e `RegistrarEvidencia` (T6) ficam em `src/features/`.
