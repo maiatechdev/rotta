@@ -10,9 +10,11 @@ import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
 import { formatarTamanho } from '@/lib/formato'
 import { PESSOAS } from '@/mocks/dados'
 import { CircleCheck, FileText } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Botao } from '@/components/Botao'
 import { DecisaoDaEmpresa } from './DecisaoDaEmpresa'
+import { RegistrarEvidencia } from './RegistrarEvidencia'
 
 const nomeDe = (id: string) => PESSOAS.find((p) => p.id === id)?.nome ?? id
 const primeiroNome = (id: string) => nomeDe(id).split(' ')[0]
@@ -91,15 +93,19 @@ function HistoricoDaEntrega({ projeto, entregaId }: { projeto: ProjetoDetalhe; e
   )
 }
 
-type Retorno = 'aprovar' | 'devolver' | null
+type Decisao = 'aprovar' | 'devolver' | 'evidencia'
+type Retorno = Decisao | null
 
 /** Aviso do que acabou de acontecer: a mudança precisa ser visível na hora. */
 function AvisoDeRetorno({ retorno, entrega, projeto }: { retorno: Retorno; entrega: EntregaTipo; projeto: ProjetoDetalhe }) {
   if (!retorno) return null
   const marco = projeto.marcos.find((m) => m.id === entrega.marcoId)
   const aprovadas = marco?.entregas.filter((e) => e.estado === 'Aprovada').length ?? 0
+  const empresa = projeto.participantes.find((p) => p.papel === 'RepresentanteEmpresa')
   const texto =
-    retorno === 'aprovar'
+    retorno === 'evidencia'
+      ? `Evidência enviada. A entrega agora está Aguardando aprovação e ${empresa?.nome.split(' ')[0] ?? 'a empresa parceira'} foi avisado.`
+      : retorno === 'aprovar'
       ? `Entrega aprovada. O marco ${marco?.ordem} tem ${aprovadas} de ${marco?.entregas.length} entregas aprovadas. A equipe do instituto foi avisada.`
       : `Entrega devolvida. ${primeiroNome(entrega.responsavelId)} foi avisado e pode registrar uma nova evidência.`
   return (
@@ -110,7 +116,17 @@ function AvisoDeRetorno({ retorno, entrega, projeto }: { retorno: Retorno; entre
   )
 }
 
-function Acoes({ entrega, usuario, onDecidida }: { entrega: EntregaTipo; usuario: Pessoa; onDecidida: (d: 'aprovar' | 'devolver') => void }) {
+function Acoes({
+  entrega,
+  usuario,
+  onDecidida,
+  onRegistrar,
+}: {
+  entrega: EntregaTipo
+  usuario: Pessoa
+  onDecidida: (d: 'aprovar' | 'devolver') => void
+  onRegistrar: (gatilho: HTMLElement) => void
+}) {
   const permitido = ACOES_POR_ESTADO[entrega.estado]
 
   if (usuario.papel === 'RepresentanteEmpresa') {
@@ -123,13 +139,20 @@ function Acoes({ entrega, usuario, onDecidida }: { entrega: EntregaTipo; usuario
     )
   }
   if (usuario.papel === 'Pesquisador') {
-    return (
+    return permitido.pesquisadorRegistra ? (
+      <>
+        <p className="m-0 text-muted">
+          {entrega.estado === 'Devolvida'
+            ? 'A empresa devolveu esta entrega. Leia o comentário e envie uma nova evidência.'
+            : 'Registre a evidência quando a entrega estiver pronta.'}
+        </p>
+        <Botao variante="primario" onClick={(e) => onRegistrar(e.currentTarget)}>
+          Registrar evidência
+        </Botao>
+      </>
+    ) : (
       <p className="m-0 text-muted">
-        {permitido.pesquisadorRegistra
-          ? 'Você pode registrar a evidência desta entrega.'
-          : entrega.estado === 'Aprovada'
-            ? 'Entrega aprovada pela empresa.'
-            : 'Aguardando a decisão da empresa parceira.'}
+        {entrega.estado === 'Aprovada' ? 'Entrega aprovada pela empresa.' : 'Aguardando a decisão da empresa parceira.'}
       </p>
     )
   }
@@ -141,7 +164,9 @@ export function Entrega() {
   const { usuario } = useSessao()
   const consultaEntrega = useEntrega(entregaId)
   const consultaProjeto = useProjeto(projetoId)
-  const [decisaoTomada, setDecisaoTomada] = useState<{ decisao: 'aprovar' | 'devolver'; usuarioId: string } | null>(null)
+  const [decisaoTomada, setDecisaoTomada] = useState<{ decisao: Decisao; usuarioId: string } | null>(null)
+  const [painelAberto, setPainelAberto] = useState(false)
+  const gatilho = useRef<HTMLElement | null>(null)
 
   if (!usuario) return null
   // O aviso vale só para quem tomou a decisão: trocar de papel na demonstração o esconde.
@@ -203,10 +228,25 @@ export function Entrega() {
                       <h2 id="acoes" className="text-xl font-medium">
                         Ações
                       </h2>
-                      <Acoes entrega={entrega} usuario={usuario} onDecidida={(decisao) => setDecisaoTomada({ decisao, usuarioId: usuario.id })} />
+                      <Acoes
+                        entrega={entrega}
+                        usuario={usuario}
+                        onDecidida={(decisao) => setDecisaoTomada({ decisao, usuarioId: usuario.id })}
+                        onRegistrar={(botao) => {
+                          gatilho.current = botao
+                          setPainelAberto(true)
+                        }}
+                      />
                     </Cartao>
                   </aside>
                 </div>
+                <RegistrarEvidencia
+                  entrega={entrega}
+                  aberto={painelAberto}
+                  onFechar={() => setPainelAberto(false)}
+                  onRegistrada={() => setDecisaoTomada({ decisao: 'evidencia', usuarioId: usuario.id })}
+                  devolverFoco={() => gatilho.current?.focus()}
+                />
               </>
             )
           }}

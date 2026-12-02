@@ -16,8 +16,8 @@ interface Props {
 
 /** A empresa aprova ou devolve com comentário. Devolver exige dizer o que mudar. */
 export function DecisaoDaEmpresa({ entregaId, onDecidida }: Props) {
-  const decidir = useDecidirEntrega(entregaId)
-  const { register, handleSubmit, setError, formState, reset } = useForm<Dados>({
+  const decidir = useDecidirEntrega(entregaId, onDecidida)
+  const { register, handleSubmit, setError, formState } = useForm<Dados>({
     resolver: zodResolver(esquema),
     defaultValues: { comentario: '' },
   })
@@ -29,15 +29,7 @@ export function DecisaoDaEmpresa({ entregaId, onDecidida }: Props) {
         setError('comentario', { message: 'Escreva o que precisa mudar para devolver a entrega.' })
         return
       }
-      decidir.mutate(
-        { decisao, comentario },
-        {
-          onSuccess: () => {
-            reset()
-            onDecidida(decisao)
-          },
-        },
-      )
+      decidir.mutate({ decisao, comentario })
     })
 
   return (
