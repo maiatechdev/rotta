@@ -1,0 +1,257 @@
+import { Abas } from '@/components/Abas'
+import { CabecalhoPagina } from '@/components/CabecalhoPagina'
+import { Cartao } from '@/components/Cartao'
+import { PorConsulta } from '@/components/EstadoTela'
+import { LinhaDoTempoMarcos } from '@/components/LinhaDoTempoMarcos'
+import { SeloEstado } from '@/components/SeloEstado'
+import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
+import { classesBotao } from '@/components/Botao'
+import { estaAtrasada } from '@/domain/estados'
+import type { Entrega, EstadoEntrega, MarcoDetalhe, Pessoa, ProjetoDetalhe } from '@/domain/tipos'
+import { useSessao } from '@/features/sessao/sessao'
+import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
+import { ROTULO_PAPEL } from '@/lib/papeis'
+import { PESSOAS } from '@/mocks/dados'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useProjeto } from './consultas'
+
+const ABAS = ['marcos', 'entregas', 'participantes', 'historico'] as const
+const COLUNAS: EstadoEntrega[] = ['Planejada', 'Em execução', 'Aguardando aprovação', 'Devolvida', 'Aprovada']
+
+const nomeDe = (id: string) => PESSOAS.find((p) => p.id === id)?.nome.split(' ')[0] ?? id
+const caminhoEntrega = (e: Pick<Entrega, 'projetoId' | 'id'>) => `/projetos/${e.projetoId}/entregas/${e.id}`
+
+/** Marco que mais pede atenção: o que tem entrega atrasada, senão o primeiro em execução. */
+function marcoInicial(marcos: MarcoDetalhe[]): string {
+  const comAtraso = marcos.find((m) => m.entregas.some((e) => estaAtrasada(e, HOJE_DEMO)))
+  return (comAtraso ?? marcos.find((m) => m.estado === 'Em execução') ?? marcos[0])?.id ?? ''
+}
+
+function SelosDaEntrega({ entrega }: { entrega: Entrega }) {
+  const atrasada = estaAtrasada(entrega, HOJE_DEMO)
+  return (
+    <span className="inline-flex flex-wrap gap-1">
+      <SeloEstado estado={entrega.estado} />
+      {atrasada && <SeloEstado estado="Atrasada" rotulo={prazoRelativo(entrega.prazo, HOJE_DEMO, 'Atrasada')} />}
+    </span>
+  )
+}
+
+function EntregasDoMarco({ marco, usuario }: { marco: MarcoDetalhe; usuario: Pessoa }) {
+  if (marco.entregas.length === 0) {
+    return (
+      <p className="text-muted">
+        Este marco ainda não tem entregas. Cadastre as entregas do plano de trabalho.
+      </p>
+    )
+  }
+  return (
+    <section aria-labelledby="entregas-do-marco">
+      <h2 id="entregas-do-marco" className="mb-2 text-xl font-medium">
+        Entregas do marco {marco.ordem}
+      </h2>
+      <Tabela legenda={`Entregas do marco ${marco.ordem}, ${marco.titulo}`}>
+        <Cabeca>
+          <Th>Entrega</Th>
+          <Th>Responsável</Th>
+          <Th>Prazo</Th>
+          <Th>Evidências</Th>
+          <Th>Estado</Th>
+        </Cabeca>
+        <tbody>
+          {marco.entregas.map((entrega) => (
+            <Linha key={entrega.id}>
+              <Td className="font-semibold">
+                <Link to={caminhoEntrega(entrega)} className="text-apoio hover:underline">
+                  {entrega.titulo}
+                </Link>
+              </Td>
+              <Td>
+                {nomeDe(entrega.responsavelId)}
+                {entrega.responsavelId === usuario.id && <span className="text-muted"> (você)</span>}
+              </Td>
+              <Td className="numeros whitespace-nowrap font-normal">
+                {formatarData(entrega.prazo)}
+                <div className="text-xs text-muted">{entrega.estado === 'Aprovada' ? 'concluída' : prazoRelativo(entrega.prazo, HOJE_DEMO, 'venceu')}</div>
+              </Td>
+              <Td className="numeros">{entrega.evidencias.length}</Td>
+              <Td>
+                <SelosDaEntrega entrega={entrega} />
+              </Td>
+            </Linha>
+          ))}
+        </tbody>
+      </Tabela>
+    </section>
+  )
+}
+
+function AbaMarcos({ projeto, usuario }: { projeto: ProjetoDetalhe; usuario: Pessoa }) {
+  const [busca, setBusca] = useSearchParams()
+  const marcoId = busca.get('marco') ?? marcoInicial(projeto.marcos)
+  const marco = projeto.marcos.find((m) => m.id === marcoId) ?? projeto.marcos[0]
+  if (!marco) return null
+
+  function selecionar(id: string) {
+    const proxima = new URLSearchParams(busca)
+    proxima.set('marco', id)
+    setBusca(proxima, { replace: true })
+  }
+
+  return (
+    <>
+      <LinhaDoTempoMarcos marcos={projeto.marcos} selecionadoId={marco.id} onSelecionar={selecionar} />
+      <EntregasDoMarco marco={marco} usuario={usuario} />
+    </>
+  )
+}
+
+function AbaEntregas({ projeto }: { projeto: ProjetoDetalhe }) {
+  const todas = projeto.marcos.flatMap((m) => m.entregas)
+  return (
+    <div className="overflow-x-auto">
+      <div className="grid min-w-[960px] grid-cols-5 gap-3">
+        {COLUNAS.map((estado) => {
+          const doEstado = todas.filter((e) => e.estado === estado)
+          return (
+            <section key={estado} aria-label={`${estado}, ${doEstado.length}`} className="flex flex-col gap-2">
+              <h2 className="flex items-center justify-between text-[13px] font-semibold">
+                {estado}
+                <span className="numeros text-muted">{doEstado.length}</span>
+              </h2>
+              {doEstado.length === 0 && <p className="text-[13px] text-muted">Nenhuma entrega.</p>}
+              {doEstado.map((entrega) => (
+                <Cartao key={entrega.id} className="flex flex-col gap-2 p-3">
+                  <Link to={caminhoEntrega(entrega)} className="text-[14px] font-semibold leading-5 text-apoio hover:underline">
+                    {entrega.titulo}
+                  </Link>
+                  <span className="text-xs text-muted">
+                    {nomeDe(entrega.responsavelId)} · {formatarData(entrega.prazo)}
+                  </span>
+                  {estaAtrasada(entrega, HOJE_DEMO) && (
+                    <SeloEstado estado="Atrasada" rotulo={prazoRelativo(entrega.prazo, HOJE_DEMO, 'Atrasada')} />
+                  )}
+                </Cartao>
+              ))}
+            </section>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function AbaParticipantes({ projeto }: { projeto: ProjetoDetalhe }) {
+  return (
+    <Tabela legenda="Participantes do projeto">
+      <Cabeca>
+        <Th>Nome</Th>
+        <Th>Cargo</Th>
+        <Th>Organização</Th>
+        <Th>Papel</Th>
+      </Cabeca>
+      <tbody>
+        {projeto.participantes.map((p) => (
+          <Linha key={p.id}>
+            <Td className="font-semibold">{p.nome}</Td>
+            <Td>{p.cargo}</Td>
+            <Td>{p.organizacao}</Td>
+            <Td>{ROTULO_PAPEL[p.papel]}</Td>
+          </Linha>
+        ))}
+      </tbody>
+    </Tabela>
+  )
+}
+
+function AbaHistorico({ projeto }: { projeto: ProjetoDetalhe }) {
+  if (projeto.historico.length === 0) {
+    return <p className="text-muted">Nada registrado ainda. As aprovações, devoluções e envios aparecem aqui.</p>
+  }
+  return (
+    <Cartao>
+      <ul className="m-0 list-none p-0">
+        {projeto.historico.map((evento) => (
+          <li key={evento.id} className="flex items-baseline justify-between gap-4 border-b border-line px-4 py-3 last:border-b-0">
+            <span>
+              {evento.entregaId ? (
+                <Link to={`/projetos/${projeto.id}/entregas/${evento.entregaId}`} className="hover:underline">
+                  {evento.texto}
+                </Link>
+              ) : (
+                evento.texto
+              )}
+            </span>
+            <time dateTime={evento.em} className="numeros shrink-0 text-[13px] font-normal text-muted">
+              {formatarData(evento.em)}
+            </time>
+          </li>
+        ))}
+      </ul>
+    </Cartao>
+  )
+}
+
+export function Workspace() {
+  const { projetoId = '' } = useParams()
+  const { usuario } = useSessao()
+  const [busca, setBusca] = useSearchParams()
+  const consulta = useProjeto(projetoId)
+  const aba = ABAS.find((a) => a === busca.get('aba')) ?? 'marcos'
+
+  function trocarAba(valor: string) {
+    const proxima = new URLSearchParams(busca)
+    proxima.set('aba', valor)
+    setBusca(proxima, { replace: true })
+  }
+
+  if (!usuario) return null
+
+  return (
+    <PorConsulta
+      consulta={consulta}
+      vazio={(p) => p.marcos.every((m) => m.entregas.length === 0)}
+      estadoVazio={{
+        titulo: 'Este projeto ainda não tem entregas',
+        orientacao: 'Cadastre as entregas do plano de trabalho para acompanhar os marcos.',
+      }}
+    >
+      {(projeto) => (
+        <>
+          <CabecalhoPagina
+            titulo={projeto.nome}
+            descricao={
+              <>
+                {projeto.financiador} · {projeto.empresaNome} · {formatarData(projeto.inicio)} a {formatarData(projeto.fim)} ·{' '}
+                <span className="numeros font-normal">
+                  TRL {projeto.trlAtual}, meta {projeto.trlMeta}
+                </span>
+              </>
+            }
+            acoes={
+              usuario.papel === 'GestorPMO' && (
+                <Link to={`/projetos/${projeto.id}/relatorio`} className={classesBotao('secundario')}>
+                  Relatório do período
+                </Link>
+              )
+            }
+          />
+          <p className="-mt-4 mb-6 text-[13px] text-muted">
+            Participantes: {projeto.participantes.map((p) => p.nome.split(' ')[0]).join(', ')}
+          </p>
+          <Abas
+            rotulo="Seções do projeto"
+            valor={aba}
+            onChange={trocarAba}
+            abas={[
+              { valor: 'marcos', rotulo: 'Marcos', conteudo: <AbaMarcos projeto={projeto} usuario={usuario} /> },
+              { valor: 'entregas', rotulo: 'Entregas', conteudo: <AbaEntregas projeto={projeto} /> },
+              { valor: 'participantes', rotulo: 'Participantes', conteudo: <AbaParticipantes projeto={projeto} /> },
+              { valor: 'historico', rotulo: 'Histórico', conteudo: <AbaHistorico projeto={projeto} /> },
+            ]}
+          />
+        </>
+      )}
+    </PorConsulta>
+  )
+}
