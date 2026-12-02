@@ -105,6 +105,8 @@ export function Organizacao() {
       )}
 
       <PorConsulta
+        recurso="as pessoas e os convites"
+        formatoCarregando="tabela"
         consulta={consulta}
         vazio={(o) => o.membros.length === 0}
         estadoVazio={{

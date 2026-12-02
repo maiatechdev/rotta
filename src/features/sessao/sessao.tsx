@@ -42,8 +42,9 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
         /* sem armazenamento: a sessão vale só até recarregar */
       }
       setUsuario(proximo)
-      // Cada papel enxerga dados diferentes: descarta o cache da troca anterior.
-      void queryClient.invalidateQueries()
+      // Cada papel enxerga dados diferentes: cancela o que está em voo e descarta o cache da troca
+      // anterior (um pedido feito para o papel antigo não pode responder ao novo).
+      void queryClient.resetQueries()
     },
     [queryClient],
   )

@@ -105,3 +105,7 @@ Aprovado. A interface usa só os tokens da direção Trajetória, o vocabulário
 ## Atualização (02/12/2026): P2 de desempenho tratados
 
 Telas separadas por rota, MSW em pacote à parte e logo em WebP de 420 px. Pacote principal de 1.061 kB para 429 kB (359,5 kB para 138 kB comprimido); logo de 234 kB para 6,7 kB. O SVG oficial do logo continua pendente. Axe segue com 0 violações nas 53 combinações.
+
+## Atualização (02/12/2026): critique e polish
+
+Critique dual-agent: 27/40 (Aceitável). Polish aplicou todos os P1 e P2: home por papel, menu em trilho abaixo de 1024 px, relatório com motivo da devolução e aprovação em atraso, erro e carregando por tela, contraste do selo a 768 px. Axe segue com 0 violações nas 53 combinações. Pendentes: P3 da Visão geral e confirmação ao aprovar.
