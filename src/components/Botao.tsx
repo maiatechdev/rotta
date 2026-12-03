@@ -1,5 +1,5 @@
 import { cn } from '@/lib/cn'
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 
 type Variante = 'primario' | 'secundario' | 'perigo' | 'texto'
 
@@ -19,7 +19,8 @@ export function classesBotao(variante: Variante = 'secundario', extra?: string):
   return cn(BASE, VARIANTES[variante], extra)
 }
 
-interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
+// `ComponentProps` inclui `ref`, usado para devolver o foco a quem abriu um painel.
+interface Props extends ComponentProps<'button'> {
   variante?: Variante
 }
 
