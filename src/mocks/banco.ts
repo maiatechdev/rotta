@@ -1,4 +1,4 @@
-import { estadoDoMarco, estaAtrasada } from '@/domain/estados'
+import { entraNoPeriodo, estadoDoMarco, estaAtrasada } from '@/domain/estados'
 import type {
   Entrega,
   EventoHistorico,
@@ -115,8 +115,8 @@ export function visaoGeral(usuario: Pessoa): VisaoGeral {
           projetoNome: proxima.nome,
           financiador: proxima.financiador,
           data: proxima.proximaPrestacaoContas,
-          entregasAprovadas: entregas.filter((e) => e.projetoId === proxima.id && e.estado === 'Aprovada').length,
-          totalEntregas: entregas.filter((e) => e.projetoId === proxima.id).length,
+          entregasAprovadas: entregas.filter((e) => e.projetoId === proxima.id && entraNoPeriodo(e, proxima.proximaPrestacaoContas) && e.estado === 'Aprovada').length,
+          totalEntregas: entregas.filter((e) => e.projetoId === proxima.id && entraNoPeriodo(e, proxima.proximaPrestacaoContas)).length,
         }
       : null,
     atrasos: entregas
@@ -155,8 +155,13 @@ function registrarEvento(entrega: Entrega, texto: string): EventoHistorico {
 /** Entregas abertas em que a pessoa é responsável, das mais urgentes às menos. */
 export function minhasEntregas(usuario: Pessoa): EntregaPessoal[] {
   const urgencia = (e: Entrega) => (estaAtrasada(e, HOJE_DEMO) ? 0 : e.estado === 'Devolvida' ? 1 : 2)
+  // Para a empresa, "minhas" são as que esperam a decisão dela.
+  const ehDaPessoa = (e: Entrega) =>
+    usuario.papel === 'RepresentanteEmpresa'
+      ? e.estado === 'Aguardando aprovação' && PROJETOS.some((pr) => pr.id === e.projetoId && projetoVisivel(pr, usuario))
+      : e.responsavelId === usuario.id && e.estado !== 'Aprovada'
   return estado.entregas
-    .filter((e) => e.responsavelId === usuario.id && e.estado !== 'Aprovada')
+    .filter(ehDaPessoa)
     .sort((a, b) => urgencia(a) - urgencia(b) || a.prazo.localeCompare(b.prazo))
     .map((e) => ({
       id: e.id,

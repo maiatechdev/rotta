@@ -218,6 +218,16 @@ for (const e of ENTREGAS) {
   e.aprovacao = { porId, em: DATA_APROVACAO[e.id] ?? e.prazo }
 }
 
+// Nada é aprovado sem prova: as aprovadas de exemplo que não traziam arquivo ganham um registro.
+for (const e of ENTREGAS) {
+  if (e.estado !== 'Aprovada' || e.evidencias.length > 0 || !e.aprovacao) continue
+  const antes = new Date(`${e.aprovacao.em}T00:00:00Z`)
+  antes.setUTCDate(antes.getUTCDate() - 2)
+  e.evidencias.push(
+    ev(`ev-${e.id}`, `${e.titulo} - registro.pdf`, 640, 'Registro da entrega enviado para aprovação.', e.responsavelId, antes.toISOString().slice(0, 10)),
+  )
+}
+
 // A entrega devolvida do exemplo guarda quem devolveu e por quê.
 for (const e of ENTREGAS) {
   const motivo = e.comentarios.at(-1)
