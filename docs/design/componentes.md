@@ -32,6 +32,7 @@ O assistente de novo projeto (`NovoProjeto`) e seus modelos de financiador (`mod
 ## Específicos de uma tela
 
 `SeletorPapel` (modo demonstração), `AguardandoSuaAprovacao` (T7), `DecisaoDaEmpresa` (T5) e `RegistrarEvidencia` (T6) ficam em `src/features/`.
+nTambém em `src/features/`: `VerEvidencia` e `NovoComentario` (entrega) e `NovaEntrega` (workspace). `NaoEncontrada` fica em `src/components/`.
 
 ## Pendências de design
 

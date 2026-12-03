@@ -1,10 +1,12 @@
 import { CabecalhoPagina } from '@/components/CabecalhoPagina'
 import { Cartao } from '@/components/Cartao'
 import { PassosDoEstado } from '@/components/PassosDoEstado'
+import { NovoComentario } from './NovoComentario'
+import { VerEvidencia } from './VerEvidencia'
 import { PorConsulta } from '@/components/EstadoTela'
 import { SeloEstado } from '@/components/SeloEstado'
 import { ACOES_POR_ESTADO, estaAtrasada } from '@/domain/estados'
-import type { Entrega as EntregaTipo, Pessoa, ProjetoDetalhe } from '@/domain/tipos'
+import type { Entrega as EntregaTipo, Evidencia, Pessoa, ProjetoDetalhe } from '@/domain/tipos'
 import { useEntrega, useProjeto } from '@/features/projetos/consultas'
 import { useSessao } from '@/features/sessao/sessao'
 import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
@@ -32,6 +34,8 @@ function Secao({ id, titulo, children }: { id: string; titulo: string; children:
 }
 
 function Evidencias({ entrega }: { entrega: EntregaTipo }) {
+  const [aberta, setAberta] = useState<Evidencia | null>(null)
+  const gatilho = useRef<HTMLElement | null>(null)
   if (entrega.evidencias.length === 0) {
     return <p className="text-muted">Nenhuma evidência ainda. O responsável registra a prova da entrega por aqui.</p>
   }
@@ -49,11 +53,32 @@ function Evidencias({ entrega }: { entrega: EntregaTipo }) {
               <p className="m-0 text-[13px] text-muted">
                 Enviada por {primeiroNome(ev.enviadaPor)} em {formatarData(ev.enviadaEm)}
               </p>
+              <Botao
+                variante="texto"
+                className="-ml-2"
+                aria-label={`Abrir ${ev.nomeArquivo}`}
+                onClick={(e) => {
+                  gatilho.current = e.currentTarget
+                  setAberta(ev)
+                }}
+              >
+                Abrir arquivo
+              </Botao>
             </div>
           </li>
         ))}
       </ul>
+      <VerEvidencia evidencia={aberta} onFechar={() => setAberta(null)} devolverFoco={() => gatilho.current?.focus()} />
     </Cartao>
+  )
+}
+
+function Conversa({ entrega }: { entrega: EntregaTipo }) {
+  return (
+    <>
+      <Comentarios entrega={entrega} />
+      <NovoComentario key={entrega.id} entregaId={entrega.id} />
+    </>
   )
 }
 
@@ -218,7 +243,7 @@ export function Entrega() {
                       <Evidencias entrega={entrega} />
                     </Secao>
                     <Secao id="comentarios" titulo="Comentários">
-                      <Comentarios entrega={entrega} />
+                      <Conversa entrega={entrega} />
                     </Secao>
                     <Secao id="historico" titulo="Histórico">
                       <HistoricoDaEntrega projeto={projeto} entregaId={entrega.id} />

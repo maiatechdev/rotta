@@ -1,8 +1,11 @@
 import { ACOES_POR_ESTADO } from '@/domain/estados'
-import type { Financiador, NovoConvite, NovoProjeto, StatusProjeto } from '@/domain/tipos'
+import type { Financiador, NovaEntrega, NovoConvite, NovoProjeto, StatusProjeto } from '@/domain/tipos'
 import { delay, http, HttpResponse } from 'msw'
 import {
+  comentar,
   convidar,
+  criarEntrega,
+  obterEvidencia,
   criarProjeto,
   obterOrganizacao,
   decidirEntrega,
@@ -15,6 +18,7 @@ import {
   visaoGeral,
 } from './banco'
 import { PESSOAS, SENHA_DEMO } from './dados'
+import { pdfDeDemonstracao } from './pdf'
 
 /** Atraso artificial para os estados de carregamento ficarem visíveis. */
 const ATRASO_MS = 450
@@ -180,6 +184,44 @@ export const handlers = [
       return HttpResponse.json({ mensagem: 'Não foi possível criar o projeto. Tente de novo em instantes.' }, { status: 500 })
     }
     return HttpResponse.json(criarProjeto(usuario, dados), { status: 201 })
+  }),
+
+  http.get('/api/evidencias/:id/arquivo', async ({ request, params }) => {
+    await delay(ATRASO_MS)
+    const usuario = usuarioDe(request)
+    if (!usuario) return naoAutenticado()
+    const achada = obterEvidencia(String(params.id), usuario)
+    if (!achada) return naoEncontrado()
+    const { entrega, evidencia } = achada
+    const autor = PESSOAS.find((p) => p.id === evidencia.enviadaPor)?.nome ?? ''
+    const pdf = pdfDeDemonstracao([
+      evidencia.nomeArquivo,
+      `Entrega: ${entrega.titulo}`,
+      `Enviada por ${autor} em ${evidencia.enviadaEm.split('-').reverse().join('/')}`,
+      evidencia.descricao,
+      'Documento fictício, gerado só para a demonstração.',
+    ])
+    return new HttpResponse(pdf, { headers: { 'Content-Type': 'application/pdf' } })
+  }),
+
+  http.post('/api/entregas/:id/comentarios', async ({ request, params }) => {
+    await delay(ATRASO_MS)
+    const usuario = usuarioDe(request)
+    if (!usuario) return naoAutenticado()
+    const entrega = obterEntrega(String(params.id), usuario)
+    if (!entrega) return naoEncontrado()
+    const { texto } = (await request.json()) as { texto: string }
+    if (!texto.trim()) return HttpResponse.json({ mensagem: 'Escreva o comentário antes de enviar.' }, { status: 422 })
+    return HttpResponse.json(comentar(entrega, usuario, texto.trim()), { status: 201 })
+  }),
+
+  http.post('/api/projetos/:id/entregas', async ({ request, params }) => {
+    await delay(ATRASO_MS)
+    const usuario = usuarioDe(request)
+    if (!usuario) return naoAutenticado()
+    if (usuario.papel !== 'GestorPMO') return semPermissao()
+    const nova = criarEntrega(String(params.id), usuario, (await request.json()) as NovaEntrega)
+    return nova ? HttpResponse.json(nova, { status: 201 }) : naoEncontrado()
   }),
 
   http.post('/api/entregas/:id/decisao', async ({ request, params }) => {

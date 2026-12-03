@@ -1,6 +1,6 @@
 import { LayoutApp } from '@/components/LayoutApp'
 import { Carregando } from '@/components/EstadoTela'
-import { TelaPendente } from '@/components/TelaPendente'
+import { NaoEncontrada } from '@/components/NaoEncontrada'
 import { ExigeLogin, ExigePapel, paginaInicialDo, SessaoProvider, useSessao } from '@/features/sessao/sessao'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
@@ -51,7 +51,7 @@ export default function App() {
                 <Route path="projetos" element={<Projetos />} />
                 <Route path="projetos/:projetoId" element={<Workspace />} />
                 <Route path="projetos/:projetoId/entregas/:entregaId" element={<Entrega />} />
-                <Route path="*" element={<TelaPendente titulo="Página não encontrada" issue={11} />} />
+                <Route path="*" element={<NaoEncontrada />} />
               </Route>
             </Route>
           </Routes>

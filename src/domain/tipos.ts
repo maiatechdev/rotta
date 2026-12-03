@@ -70,6 +70,8 @@ export interface Entrega {
   comentarios: Comentario[]
   /** Quem aprovou e quando. Só existe com o estado Aprovada. */
   aprovacao?: { porId: string; em: DataISO }
+  /** Última devolução da empresa. Só existe com o estado Devolvida. */
+  devolucao?: { porId: string; em: DataISO; motivo: string }
 }
 
 export interface Marco {
@@ -153,6 +155,14 @@ export interface EntregaPessoal {
   projetoId: string
   projetoNome: string
   estado: EstadoEntrega
+  prazo: DataISO
+}
+
+export interface NovaEntrega {
+  marcoId: string
+  titulo: string
+  descricao: string
+  responsavelId: string
   prazo: DataISO
 }
 
