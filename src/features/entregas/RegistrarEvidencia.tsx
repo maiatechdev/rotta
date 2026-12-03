@@ -8,6 +8,7 @@ import { useRegistrarEvidencia } from '@/features/projetos/consultas'
 import { ApiError } from '@/lib/api'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
+import { guardarArquivo } from './arquivos'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -57,7 +58,9 @@ export function RegistrarEvidencia({ entrega, aberto, onFechar, onRegistrada, de
     registrar.mutate(
       { nomeArquivo: dados.arquivo.name, tamanhoKb: Math.ceil(dados.arquivo.size / 1024), descricao: dados.descricao },
       {
-        onSuccess: () => {
+        onSuccess: (atualizada) => {
+          const enviada = atualizada.evidencias.at(-1)
+          if (enviada) guardarArquivo(enviada.id, dados.arquivo)
           reset()
           onFechar()
           onRegistrada()

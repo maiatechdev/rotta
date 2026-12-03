@@ -5,6 +5,7 @@ import type {
   Convite,
   EntregaPessoal,
   Financiador,
+  NovaEntrega,
   NovoConvite,
   Organizacao,
   NovoProjeto,
@@ -190,6 +191,42 @@ export function convidar(dados: NovoConvite): Convite | null {
   return convite
 }
 
+export function comentar(entrega: Entrega, autor: Pessoa, texto: string): Entrega {
+  entrega.comentarios.push({ id: novoId('c'), autorId: autor.id, texto, criadoEm: HOJE_DEMO })
+  registrarEvento(entrega, `${primeiroNome(autor)} comentou em "${entrega.titulo}"`)
+  return entrega
+}
+
+/** Devolve `null` quando o marco não é do projeto. Quem recebe a entrega passa a participar. */
+export function criarEntrega(projetoId: string, autor: Pessoa, dados: NovaEntrega): Entrega | null {
+  const projeto = PROJETOS.find((p) => p.id === projetoId)
+  if (!projeto || !MARCOS.some((m) => m.id === dados.marcoId && m.projetoId === projetoId)) return null
+  const nova: Entrega = {
+    id: novoId('ent'),
+    projetoId,
+    marcoId: dados.marcoId,
+    titulo: dados.titulo.trim(),
+    descricao: dados.descricao.trim(),
+    responsavelId: dados.responsavelId,
+    prazo: dados.prazo,
+    estado: 'Planejada',
+    evidencias: [],
+    comentarios: [],
+  }
+  estado.entregas.push(nova)
+  if (!projeto.participantesIds.includes(dados.responsavelId)) projeto.participantesIds.push(dados.responsavelId)
+  registrarEvento(nova, `${primeiroNome(autor)} cadastrou "${nova.titulo}"`)
+  return nova
+}
+
+export function obterEvidencia(id: string, usuario: Pessoa) {
+  for (const entrega of estado.entregas) {
+    const evidencia = entrega.evidencias.find((ev) => ev.id === id)
+    if (evidencia) return obterEntrega(entrega.id, usuario) ? { entrega, evidencia } : undefined
+  }
+  return undefined
+}
+
 export function criarProjeto(autor: Pessoa, dados: NovoProjeto): Projeto {
   const nomeEmpresa = dados.empresaNome.trim()
   let empresa = EMPRESAS.find((e) => e.nome.toLowerCase() === nomeEmpresa.toLowerCase())
@@ -231,6 +268,7 @@ export function registrarEvidencia(
     enviadaEm: HOJE_DEMO,
   })
   entrega.estado = 'Aguardando aprovação'
+  entrega.devolucao = undefined
   registrarEvento(entrega, `${primeiroNome(autor)} enviou "${entrega.titulo}" para aprovação`)
   return entrega
 }
@@ -243,6 +281,7 @@ export function decidirEntrega(
 ): Entrega {
   entrega.estado = decisao === 'aprovar' ? 'Aprovada' : 'Devolvida'
   entrega.aprovacao = decisao === 'aprovar' ? { porId: autor.id, em: HOJE_DEMO } : undefined
+  entrega.devolucao = decisao === 'devolver' ? { porId: autor.id, em: HOJE_DEMO, motivo: comentario } : undefined
   if (comentario) {
     entrega.comentarios.push({ id: novoId('c'), autorId: autor.id, texto: comentario, criadoEm: HOJE_DEMO })
   }

@@ -1,4 +1,5 @@
 import { Abas } from '@/components/Abas'
+import { Botao } from '@/components/Botao'
 import { Cartao } from '@/components/Cartao'
 import { PorConsulta } from '@/components/EstadoTela'
 import { EscalaTRL } from '@/components/EscalaTRL'
@@ -12,9 +13,12 @@ import { useSessao } from '@/features/sessao/sessao'
 import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
 import { ROTULO_PAPEL } from '@/lib/papeis'
 import { PESSOAS } from '@/mocks/dados'
+import { Plus } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { AguardandoSuaAprovacao } from './AguardandoSuaAprovacao'
 import { useProjeto } from './consultas'
+import { NovaEntrega } from './NovaEntrega'
 
 const ABAS = ['marcos', 'entregas', 'participantes', 'historico'] as const
 const COLUNAS: EstadoEntrega[] = ['Planejada', 'Em execução', 'Aguardando aprovação', 'Devolvida', 'Aprovada']
@@ -45,19 +49,33 @@ function SelosDaEntrega({ entrega }: { entrega: Entrega }) {
   )
 }
 
-function EntregasDoMarco({ marco, usuario }: { marco: MarcoDetalhe; usuario: Pessoa }) {
-  if (marco.entregas.length === 0) {
-    return (
-      <p className="text-muted">
-        Este marco ainda não tem entregas. Cadastre as entregas do plano de trabalho.
-      </p>
-    )
-  }
+function EntregasDoMarco({ projeto, marco, usuario }: { projeto: ProjetoDetalhe; marco: MarcoDetalhe; usuario: Pessoa }) {
+  const [criando, setCriando] = useState(false)
+  const gatilho = useRef<HTMLButtonElement>(null)
+  const gestora = usuario.papel === 'GestorPMO'
   return (
     <section aria-labelledby="entregas-do-marco">
-      <h2 id="entregas-do-marco" className="mb-2 text-xl font-medium">
-        Entregas do marco {marco.ordem}
-      </h2>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="entregas-do-marco" className="text-xl font-medium">
+          Entregas do marco {marco.ordem}
+        </h2>
+        {gestora && (
+          <Botao ref={gatilho} onClick={() => setCriando(true)}>
+            <Plus aria-hidden size={16} strokeWidth={1.75} />
+            Nova entrega
+          </Botao>
+        )}
+      </div>
+      {gestora && (
+        <NovaEntrega projeto={projeto} marco={marco} aberto={criando} onFechar={() => setCriando(false)} devolverFoco={() => gatilho.current?.focus()} />
+      )}
+      {marco.entregas.length === 0 ? (
+        <p className="text-muted">
+          {gestora
+            ? 'Este marco ainda não tem entregas. Use "Nova entrega" para cadastrar o que precisa ser produzido.'
+            : 'Este marco ainda não tem entregas. A gestão do PMO cadastra o que precisa ser produzido.'}
+        </p>
+      ) : (
       <Tabela legenda={`Entregas do marco ${marco.ordem}, ${marco.titulo}`}>
         <Cabeca>
           <Th>Entrega</Th>
@@ -90,6 +108,7 @@ function EntregasDoMarco({ marco, usuario }: { marco: MarcoDetalhe; usuario: Pes
           ))}
         </tbody>
       </Tabela>
+      )}
     </section>
   )
 }
@@ -118,7 +137,7 @@ function AbaMarcos({ projeto, usuario }: { projeto: ProjetoDetalhe; usuario: Pes
           onSelecionar={selecionar}
         />
       </div>
-      <EntregasDoMarco marco={marco} usuario={usuario} />
+      <EntregasDoMarco key={marco.id} projeto={projeto} marco={marco} usuario={usuario} />
     </>
   )
 }
@@ -229,10 +248,10 @@ export function Workspace() {
         recurso="o projeto"
       tituloDePagina
       consulta={consulta}
-      vazio={(p) => p.marcos.every((m) => m.entregas.length === 0)}
+      vazio={(p) => p.marcos.length === 0}
       estadoVazio={{
-        titulo: 'Este projeto ainda não tem entregas',
-        orientacao: 'Cadastre as entregas do plano de trabalho para acompanhar os marcos.',
+        titulo: 'Este projeto ainda não tem marcos',
+        orientacao: 'Os marcos do plano de trabalho são definidos na criação do projeto.',
       }}
     >
       {(projeto) => (

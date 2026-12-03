@@ -27,11 +27,6 @@ function diasAposOPrazo(entrega: Entrega): number {
   return entrega.aprovacao ? diasEntre(entrega.prazo, entrega.aprovacao.em) : 0
 }
 
-/** Último comentário da empresa, que explica a devolução. */
-function motivoDaDevolucao(entrega: Entrega) {
-  return [...entrega.comentarios].reverse().find((c) => c.autorId !== entrega.responsavelId)
-}
-
 function Resumo({ projeto }: { projeto: ProjetoDetalhe }) {
   const entregas = projeto.marcos.flatMap((m) => m.entregas)
   const evidencias = entregas.reduce((total, e) => total + e.evidencias.length, 0)
@@ -89,13 +84,13 @@ function Aprovacao({ entrega }: { entrega: Entrega }) {
     )
   }
   if (entrega.estado === 'Devolvida') {
-    const motivo = motivoDaDevolucao(entrega)
+    const devolucao = entrega.devolucao
     return (
       <>
         Devolvida
-        {motivo && (
+        {devolucao && (
           <div className="text-xs font-normal text-muted">
-            {primeiroNome(motivo.autorId)}, em {formatarData(motivo.criadoEm)}: {motivo.texto}
+            {primeiroNome(devolucao.porId)}, em {formatarData(devolucao.em)}: {devolucao.motivo}
           </div>
         )}
       </>
