@@ -8,7 +8,7 @@ Fonte da verdade: [design system](https://claude.ai/artifact/W9j5ErKDJmsR5aqeg4k
 | --- | --- |
 | Nome do estado de espera | **Aguardando aprovação** (o design system diz "Aguardando evidência") |
 | Temas | Claro (padrão) e escuro |
-| Stack | React. A menção a Angular no design system está desatualizada |
+| Stack | React. O design system foi corrigido em 03/12/2026 (citava Angular) |
 
 ## Assinatura "Rota" (decisão de 02/12/2026)
 
