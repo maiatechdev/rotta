@@ -3,6 +3,7 @@
 PD&I no rumo, do contrato à prestação de contas.
 
 Protótipo navegável da Rotta, com dados fictícios em memória e sem backend. Ele serve para validar as telas com o SENAI CIMATEC, fixar a direção visual e virar o front do MVP.
+n**No ar:** https://rotta-phi-inky.vercel.app (dados fictícios, sem login da Vercel). Cada envio para o `main` atualiza esse endereço.
 
 ## Como rodar
 
@@ -44,6 +45,11 @@ Acrescente `?estado=` à URL de qualquer tela com dados:
 | `?estado=erro` | A API simulada responde com erro |
 
 Exemplo: http://localhost:5173/projetos?estado=vazio
+
+## Publicação e mapa do código
+
+- Publicado na Vercel (projeto `rotta`, time `maiatech`). `vercel.json` reescreve as rotas para o `index.html`. Antes de enviar para o `main`, rode `npm run build`.
+- Mapa do código: `graphify update .` gera `graphify-out/` (fora do repositório).
 
 ## Estrutura
 
