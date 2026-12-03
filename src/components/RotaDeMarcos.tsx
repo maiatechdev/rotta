@@ -83,7 +83,7 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
         {mostrarBandeira && (
           <span
             aria-hidden
-            className={cn('pointer-events-none absolute -bottom-1 -top-1 z-10 w-0.5 -translate-x-1/2', painel ? 'bg-on-painel' : 'bg-ink')}
+            className={cn('pointer-events-none absolute -bottom-2 h-2 w-0.5 -translate-x-1/2', painel ? 'bg-on-painel' : 'bg-ink')}
             style={{ left: `${posicaoBandeira}%` }}
           />
         )}
@@ -162,11 +162,11 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
         </ol>
         </div>
 
-        <div className="relative mt-1 h-6">
+        <div className="relative mt-0 h-8">
           {mostrarBandeira && prestacao && (
             <div
               className={cn(
-                'absolute top-1 flex items-center gap-1 whitespace-nowrap text-xs',
+                'absolute top-2 flex items-center gap-1 whitespace-nowrap text-xs',
                 bandeiraNoFim && 'flex-row-reverse',
                 painel ? 'text-on-painel' : 'text-ink',
               )}
