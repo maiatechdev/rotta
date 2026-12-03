@@ -93,7 +93,7 @@ export function LayoutApp() {
             ))}
           </ul>
         </nav>
-        <div aria-hidden className="padrao-chevrons pointer-events-none absolute inset-x-0 bottom-0 h-1/2 [background-position:right_-24px_bottom] max-lg:hidden" />
+        <div aria-hidden className="padrao-chevrons pointer-events-none absolute inset-x-0 bottom-0 h-1/3 opacity-60 [background-position:right_-24px_bottom] max-lg:hidden" />
         {usuario.papel !== 'Pesquisador' && <ProximaPrestacao />}
       </aside>
 

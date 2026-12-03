@@ -8,7 +8,7 @@ import { SeloEstado } from './SeloEstado'
 const FORMA_CHEVRON = 'polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%)'
 const FORMA_PRIMEIRO = 'polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%)'
 /** Peso mínimo de um trecho (em dias): marcos curtos continuam legíveis, sem perder a noção de tempo. */
-const DIAS_MINIMOS = 90
+const DIAS_MINIMOS = 60
 
 interface Props {
   marcos: MarcoDetalhe[]
@@ -51,7 +51,7 @@ function posicaoDe(data: DataISO, trechos: Trecho[]): number {
 }
 
 /**
- * A rota do projeto: um chevron por marco, com largura proporcional ao tempo, o marcador
+ * A rota do projeto: um chevron por marco, com largura aproximada pelo tempo (há um mínimo legível), o marcador
  * "hoje" (o laranja da tela) e a bandeira da prestação de contas. O estado de cada marco é
  * sempre escrito, nunca só colorido.
  */
@@ -61,6 +61,9 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
   const painel = tom === 'painel'
   const mostrarHoje = hoje >= inicio && hoje <= ultimoPrazo
   const mostrarBandeira = prestacao !== undefined && prestacao >= inicio && prestacao <= ultimoPrazo
+  const posicaoBandeira = mostrarBandeira && prestacao ? posicaoDe(prestacao, trechos) : 0
+  // Perto do fim, o texto vai para a esquerda do traço; o ícone continua sobre ele.
+  const bandeiraNoFim = posicaoBandeira > 65
 
   return (
     <div className="overflow-x-auto">
@@ -76,6 +79,14 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
           )}
         </div>
 
+        <div className="relative">
+        {mostrarBandeira && (
+          <span
+            aria-hidden
+            className={cn('pointer-events-none absolute -bottom-1 -top-1 z-10 w-0.5 -translate-x-1/2', painel ? 'bg-on-painel' : 'bg-ink')}
+            style={{ left: `${posicaoBandeira}%` }}
+          />
+        )}
         <ol aria-label="Marcos do projeto" className="m-0 flex list-none gap-1 p-0">
           {trechos.map(({ marco, dias }, indice) => {
             const aprovadas = marco.entregas.filter((e) => e.estado === 'Aprovada').length
@@ -149,15 +160,26 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
             )
           })}
         </ol>
+        </div>
 
         <div className="relative mt-1 h-6">
           {mostrarBandeira && prestacao && (
             <div
-              className={cn('absolute top-0 flex items-center gap-1 whitespace-nowrap text-xs', painel ? 'text-on-painel' : 'text-ink')}
-              style={{ right: `${100 - posicaoDe(prestacao, trechos)}%`, transform: 'translateX(6px)' }}
+              className={cn(
+                'absolute top-1 flex items-center gap-1 whitespace-nowrap text-xs',
+                bandeiraNoFim && 'flex-row-reverse',
+                painel ? 'text-on-painel' : 'text-ink',
+              )}
+              style={
+                bandeiraNoFim
+                  ? { right: `${100 - posicaoBandeira}%`, transform: 'translateX(2px)' }
+                  : { left: `${posicaoBandeira}%`, transform: 'translateX(-2px)' }
+              }
             >
               <Flag aria-hidden size={13} strokeWidth={1.75} />
-              Prestação de contas, <span className="numeros">{formatarData(prestacao)}</span>
+              <span>
+                Prestação de contas, <span className="numeros">{formatarData(prestacao)}</span>
+              </span>
             </div>
           )}
         </div>

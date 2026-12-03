@@ -191,7 +191,8 @@ export function Entrega() {
   const consultaEntrega = useEntrega(entregaId)
   const consultaProjeto = useProjeto(projetoId)
   const [decisaoTomada, setDecisaoTomada] = useState<{ decisao: Decisao; usuarioId: string } | null>(null)
-  const [painelAberto, setPainelAberto] = useState(false)
+  // A lista do pesquisador abre a entrega já com o painel de registro (?registrar=1).
+  const [painelAberto, setPainelAberto] = useState(() => new URLSearchParams(window.location.search).get('registrar') === '1')
   const gatilho = useRef<HTMLElement | null>(null)
 
   if (!usuario) return null
@@ -272,7 +273,7 @@ export function Entrega() {
                 </div>
                 <RegistrarEvidencia
                   entrega={entrega}
-                  aberto={painelAberto}
+                  aberto={painelAberto && usuario.papel === 'Pesquisador' && ACOES_POR_ESTADO[entrega.estado].pesquisadorRegistra}
                   onFechar={() => setPainelAberto(false)}
                   onRegistrada={() => setDecisaoTomada({ decisao: 'evidencia', usuarioId: usuario.id })}
                   devolverFoco={() => gatilho.current?.focus()}

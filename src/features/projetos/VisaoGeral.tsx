@@ -70,7 +70,7 @@ function FaixaPrestacaoDeContas({ dados, atrasadas }: { dados: NonNullable<Visao
         <div className="flex min-w-[240px] flex-col items-start gap-3">
           <div className="w-full">
             <div className="numeros mb-1.5 text-[13px]">
-              {dados.entregasAprovadas} de {dados.totalEntregas} entregas aprovadas
+              {dados.entregasAprovadas} de {dados.totalEntregas} entregas do período aprovadas
             </div>
             <SegmentosChevron valor={dados.entregasAprovadas} total={dados.totalEntregas} rotulo="Entregas aprovadas do projeto" tom="painel" />
           </div>
