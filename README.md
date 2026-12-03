@@ -3,7 +3,7 @@
 PD&I no rumo, do contrato à prestação de contas.
 
 Protótipo navegável da Rotta, com dados fictícios em memória e sem backend. Ele serve para validar as telas com o SENAI CIMATEC, fixar a direção visual e virar o front do MVP.
-n**No ar:** https://rotta-phi-inky.vercel.app (dados fictícios, sem login da Vercel). Cada envio para o `main` atualiza esse endereço.
+**No ar:** https://rotta-phi-inky.vercel.app (dados fictícios, sem login da Vercel). Cada envio para o `main` atualiza esse endereço.
 
 ## Como rodar
 
