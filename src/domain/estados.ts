@@ -6,6 +6,11 @@ export function estaAtrasada(entrega: Pick<Entrega, 'estado' | 'prazo'>, hoje: D
   return entrega.estado !== 'Aprovada' && diasEntre(entrega.prazo, hoje) > 0
 }
 
+/** Entra na prestação de contas o que vence até o fim do período ou já tem evidência registrada. */
+export function entraNoPeriodo(entrega: Pick<Entrega, 'prazo' | 'evidencias'>, fimDoPeriodo: DataISO): boolean {
+  return entrega.prazo <= fimDoPeriodo || entrega.evidencias.length > 0
+}
+
 /** O estado de um marco é derivado das entregas. */
 export function estadoDoMarco(entregas: Array<Pick<Entrega, 'estado'>>): EstadoMarco {
   if (entregas.length > 0 && entregas.every((e) => e.estado === 'Aprovada')) return 'Concluído'

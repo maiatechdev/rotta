@@ -3,7 +3,7 @@ import { Botao } from '@/components/Botao'
 import { CabecalhoPagina } from '@/components/CabecalhoPagina'
 import { PorConsulta } from '@/components/EstadoTela'
 import { SeloEstado } from '@/components/SeloEstado'
-import { estaAtrasada } from '@/domain/estados'
+import { entraNoPeriodo, estadoDoMarco, estaAtrasada } from '@/domain/estados'
 import type { Entrega, MarcoDetalhe, ProjetoDetalhe } from '@/domain/tipos'
 import { useProjeto } from '@/features/projetos/consultas'
 import { adicionarMeses, diasEntre, formatarData, HOJE_DEMO } from '@/lib/datas'
@@ -33,7 +33,10 @@ function Resumo({ projeto }: { projeto: ProjetoDetalhe }) {
   const itens = [
     { rotulo: 'Entregas aprovadas', valor: `${entregas.filter((e) => e.estado === 'Aprovada').length} de ${entregas.length}` },
     { rotulo: 'Evidências registradas', valor: String(evidencias) },
-    { rotulo: 'Marcos concluídos', valor: `${projeto.marcosConcluidos} de ${projeto.totalMarcos}` },
+    {
+      rotulo: 'Marcos concluídos',
+      valor: `${projeto.marcos.filter((m) => estadoDoMarco(m.entregas) === 'Concluído').length} de ${projeto.marcos.length}`,
+    },
     { rotulo: 'Entregas atrasadas', valor: String(entregas.filter((e) => estaAtrasada(e, HOJE_DEMO)).length) },
     { rotulo: 'Aprovadas após o prazo', valor: String(entregas.filter((e) => diasAposOPrazo(e) > 0).length) },
   ]
@@ -168,9 +171,33 @@ function Pendencias({ projeto }: { projeto: ProjetoDetalhe }) {
         Pendências para a prestação de contas
       </h2>
       <p className="m-0">
-        {abertas.length} {abertas.length === 1 ? 'entrega ainda não foi aprovada' : 'entregas ainda não foram aprovadas'}; {semEvidencia}{' '}
-        {semEvidencia === 1 ? 'está' : 'estão'} sem evidência registrada.
+        {abertas.length} {abertas.length === 1 ? 'entrega ainda não foi aprovada' : 'entregas ainda não foram aprovadas'}
+        {semEvidencia > 0 && `; ${semEvidencia} ${semEvidencia === 1 ? 'está' : 'estão'} sem evidência registrada`}.
       </p>
+    </section>
+  )
+}
+
+/** O que ainda não entra neste período aparece à parte, sem contar como pendência. */
+function ProximosPeriodos({ marcos }: { marcos: MarcoDetalhe[] }) {
+  if (marcos.length === 0) return null
+  return (
+    <section aria-labelledby="proximos-periodos" className="break-inside-avoid-page">
+      <h2 id="proximos-periodos" className="mb-1 text-xl font-medium">
+        Próximos períodos
+      </h2>
+      <ul className="m-0 list-none p-0 text-[13px]">
+        {marcos.flatMap((m) =>
+          m.entregas.map((e) => (
+            <li key={e.id} className="flex flex-wrap justify-between gap-x-4 border-b border-line py-1.5">
+              <span>
+                Marco {m.ordem}: {e.titulo}
+              </span>
+              <span className="numeros font-normal text-muted">prazo {formatarData(e.prazo)}</span>
+            </li>
+          )),
+        )}
+      </ul>
     </section>
   )
 }
@@ -192,6 +219,11 @@ export function Relatorio() {
     >
       {(projeto) => {
         const periodo = periodoDoRelatorio(projeto)
+        const separar = (dentro: boolean) =>
+          projeto.marcos
+            .map((m) => ({ ...m, entregas: m.entregas.filter((e) => entraNoPeriodo(e, periodo.fim) === dentro) }))
+            .filter((m) => m.entregas.length > 0)
+        const doPeriodo = { ...projeto, marcos: separar(true) }
         const codigos = new Map(
           projeto.marcos
             .flatMap((m) => m.entregas.flatMap((e) => e.evidencias))
@@ -248,11 +280,12 @@ export function Relatorio() {
                   · TRL {projeto.trlAtual}, meta {projeto.trlMeta}
                 </p>
               </header>
-              <Resumo projeto={projeto} />
-              {projeto.marcos.map((marco) => (
+              <Resumo projeto={doPeriodo} />
+              {doPeriodo.marcos.map((marco) => (
                 <SecaoMarco key={marco.id} marco={marco} codigos={codigos} />
               ))}
-              <Pendencias projeto={projeto} />
+              <Pendencias projeto={doPeriodo} />
+              <ProximosPeriodos marcos={separar(false)} />
             </article>
           </>
         )
