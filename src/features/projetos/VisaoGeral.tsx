@@ -42,7 +42,15 @@ function RotaDoProjeto({ projetoId, prestacao }: { projetoId: string; prestacao:
 }
 
 /** O momento focal da gestora: quanto falta para a prestação de contas e o que ainda não está pronto. */
-function FaixaPrestacaoDeContas({ dados, atrasadas }: { dados: NonNullable<VisaoGeralTipo['proximaPrestacao']>; atrasadas: number }) {
+function FaixaPrestacaoDeContas({
+  dados,
+  atrasadas,
+  primeiraAtrasada,
+}: {
+  dados: NonNullable<VisaoGeralTipo['proximaPrestacao']>
+  atrasadas: number
+  primeiraAtrasada?: Entrega
+}) {
   const dias = diasEntre(HOJE_DEMO, dados.data)
   const verbo = dias === 0 ? 'vence' : dias > 0 ? 'vence em' : 'venceu há'
   return (
@@ -61,9 +69,14 @@ function FaixaPrestacaoDeContas({ dados, atrasadas }: { dados: NonNullable<Visao
             <span className="numeros">{formatarData(dados.data)}</span> · {dados.projetoNome}
           </p>
           {atrasadas > 0 && (
-            <p className="m-0 mt-2 flex items-center gap-1.5 font-semibold">
+            <p className="m-0 mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
               <TriangleAlert aria-hidden size={16} strokeWidth={1.75} />
               {atrasadas} {atrasadas === 1 ? 'entrega atrasada' : 'entregas atrasadas'} no portfólio
+              {primeiraAtrasada && (
+                <Link to={caminhoEntrega(primeiraAtrasada)} className="inline-block py-[3px] underline">
+                  {atrasadas === 1 ? primeiraAtrasada.titulo : 'Abrir a mais antiga'}
+                </Link>
+              )}
             </p>
           )}
         </div>
@@ -251,7 +264,7 @@ export function VisaoGeral() {
           const outrosPrazos = dados.proximosPrazos.filter((i) => !naAba.has(i.entrega.id))
           return (
             <>
-              {dados.proximaPrestacao && <FaixaPrestacaoDeContas dados={dados.proximaPrestacao} atrasadas={dados.atrasadas} />}
+              {dados.proximaPrestacao && <FaixaPrestacaoDeContas dados={dados.proximaPrestacao} atrasadas={dados.atrasadas} primeiraAtrasada={dados.atrasos[0]?.entrega} />}
               <div className="grid grid-cols-[minmax(0,1fr)_300px] items-start gap-6 max-lg:grid-cols-1">
                 <div className="min-w-0">
                 <Abas

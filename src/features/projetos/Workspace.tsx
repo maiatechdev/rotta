@@ -30,13 +30,16 @@ const caminhoEntrega = (e: Pick<Entrega, 'projetoId' | 'id'>) => `/projetos/${e.
  * Marco que mais pede atenção. Para a empresa, o que tem entrega aguardando a aprovação dela;
  * para os demais, o que tem entrega atrasada. Senão, o primeiro em execução.
  */
-function marcoInicial(marcos: MarcoDetalhe[], papel: Papel): string {
+function marcoInicial(marcos: MarcoDetalhe[], papel: Papel, historico: ProjetoDetalhe['historico']): string {
   if (papel === 'RepresentanteEmpresa') {
     const aguardando = marcos.find((m) => m.entregas.some((e) => e.estado === 'Aguardando aprovação'))
     if (aguardando) return aguardando.id
   }
   const comAtraso = marcos.find((m) => m.entregas.some((e) => estaAtrasada(e, HOJE_DEMO)))
-  return (comAtraso ?? marcos.find((m) => m.estado === 'Em execução') ?? marcos[0])?.id ?? ''
+  // Sem atraso, abre onde algo acabou de acontecer: depois de uma aprovação, é o marco que avançou.
+  const ultimaEntrega = historico.find((h) => h.entregaId)?.entregaId
+  const comNovidade = marcos.find((m) => m.entregas.some((e) => e.id === ultimaEntrega))
+  return (comAtraso ?? comNovidade ?? marcos.find((m) => m.estado === 'Em execução') ?? marcos[0])?.id ?? ''
 }
 
 function SelosDaEntrega({ entrega }: { entrega: Entrega }) {
@@ -115,7 +118,7 @@ function EntregasDoMarco({ projeto, marco, usuario }: { projeto: ProjetoDetalhe;
 
 function AbaMarcos({ projeto, usuario }: { projeto: ProjetoDetalhe; usuario: Pessoa }) {
   const [busca, setBusca] = useSearchParams()
-  const marcoId = busca.get('marco') ?? marcoInicial(projeto.marcos, usuario.papel)
+  const marcoId = busca.get('marco') ?? marcoInicial(projeto.marcos, usuario.papel, projeto.historico)
   const marco = projeto.marcos.find((m) => m.id === marcoId) ?? projeto.marcos[0]
   if (!marco) return null
 
