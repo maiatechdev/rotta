@@ -34,7 +34,7 @@ function Resumo({ projeto }: { projeto: ProjetoDetalhe }) {
     { rotulo: 'Entregas aprovadas', valor: `${entregas.filter((e) => e.estado === 'Aprovada').length} de ${entregas.length}` },
     { rotulo: 'Evidências registradas', valor: String(evidencias) },
     {
-      rotulo: 'Marcos concluídos no período',
+      rotulo: 'Marcos concluídos',
       valor: `${projeto.marcos.filter((m) => estadoDoMarco(m.entregas) === 'Concluído').length} de ${projeto.marcos.length}`,
     },
     { rotulo: 'Entregas atrasadas', valor: String(entregas.filter((e) => estaAtrasada(e, HOJE_DEMO)).length) },
@@ -171,8 +171,8 @@ function Pendencias({ projeto }: { projeto: ProjetoDetalhe }) {
         Pendências para a prestação de contas
       </h2>
       <p className="m-0">
-        {abertas.length} {abertas.length === 1 ? 'entrega ainda não foi aprovada' : 'entregas ainda não foram aprovadas'}; {semEvidencia}{' '}
-        {semEvidencia === 1 ? 'está' : 'estão'} sem evidência registrada.
+        {abertas.length} {abertas.length === 1 ? 'entrega ainda não foi aprovada' : 'entregas ainda não foram aprovadas'}
+        {semEvidencia > 0 && `; ${semEvidencia} ${semEvidencia === 1 ? 'está' : 'estão'} sem evidência registrada`}.
       </p>
     </section>
   )

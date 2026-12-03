@@ -54,6 +54,11 @@ const esquema = z
     d.marcos.forEach((m, i) => {
       if (m.prazo && d.inicio && d.fim && (m.prazo < d.inicio || m.prazo > d.fim)) {
         ctx.addIssue({ code: 'custom', path: ['marcos', i, 'prazo'], message: 'O prazo precisa estar dentro do período do projeto.' })
+        return
+      }
+      const anterior = d.marcos[i - 1]?.prazo
+      if (m.prazo && anterior && m.prazo < anterior) {
+        ctx.addIssue({ code: 'custom', path: ['marcos', i, 'prazo'], message: `O prazo não pode ser antes do marco ${i}.` })
       }
     })
   })
@@ -115,10 +120,16 @@ function RotaSugerida({ modelo }: { modelo: Modelo }) {
 
 /** Pré-visualização da rota enquanto os marcos são editados. Só aparece com datas válidas e em ordem. */
 function RotaPrevia({ marcos, inicio, prestacao }: { marcos: Array<{ titulo: string; prazo: string }>; inicio: string; prestacao: string }) {
-  const validos = marcos.filter((m) => m.prazo && m.prazo > inicio)
-  const emOrdem = validos.every((m, i) => i === 0 || m.prazo >= (validos[i - 1]?.prazo ?? ''))
-  if (!inicio || validos.length === 0 || !emOrdem) return null
-  const lista = validos.map((m, i) => ({ id: String(i), projetoId: '', ordem: i + 1, titulo: m.titulo || `Marco ${i + 1}`, prazo: m.prazo, estado: 'Planejado' as const, entregas: [] }))
+  if (!inicio || marcos.length === 0) return null
+  const emOrdem = marcos.every((m, i) => m.prazo > inicio && (i === 0 || m.prazo >= (marcos[i - 1]?.prazo ?? '')))
+  if (!emOrdem) {
+    return (
+      <p role="status" className="m-0 text-[13px] text-muted">
+        A rota aparece quando todos os marcos tiverem prazo, depois do início do projeto e em ordem.
+      </p>
+    )
+  }
+  const lista = marcos.map((m, i) => ({ id: String(i), projetoId: '', ordem: i + 1, titulo: m.titulo || `Marco ${i + 1}`, prazo: m.prazo, estado: 'Planejado' as const, entregas: [] }))
   return (
     <div>
       <h3 className="mb-2 text-[15px] font-semibold">Rota do projeto</h3>
