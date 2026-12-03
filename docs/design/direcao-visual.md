@@ -18,8 +18,8 @@ Regras que mudaram em relação à versão anterior desta direção:
 
 - **Laranja:** até dois pontos por tela, o chevron do item ativo no menu e o ponto focal da tela (marcador "hoje" da rota). Só preenchimento, nunca texto, nunca em área grande.
 - **Números de destaque:** podem usar tamanho de display (40 a 72 px), peso 700, algarismos tabulares (`.numero-display`).
-- **Painel escuro:** raio de 16 px, no máximo um por tela (`PainelEscuro`), com os chevrons da marca em tom muito baixo no canto superior direito, nunca atrás de texto de conteúdo.
-- **Menu lateral:** chevrons grandes e cortados em tom muito baixo na parte de baixo e rodapé com a próxima prestação de contas. O item ativo leva um chevron laranja cheio.
+- **Painel escuro:** raio de 16 px, no máximo um por tela (`PainelEscuro`), sem textura de fundo (o critique apontou que competia com os dados).
+- **Menu lateral:** é o único lugar com textura de marca: chevrons cortados, discretos, no terço de baixo e rodapé com a próxima prestação de contas. O item ativo leva um chevron laranja cheio.
 
 Componentes da assinatura: `RotaDeMarcos` (largura dos marcos com peso mínimo, marcador "hoje", bandeira da prestação de contas), `SegmentosChevron` (progresso em chevrons), `EscalaTRL` (1 a 9, atual e meta), `PassosDoEstado` (ciclo da entrega, na vertical) e `PainelEscuro`.
 
