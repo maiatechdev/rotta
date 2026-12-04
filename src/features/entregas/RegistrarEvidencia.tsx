@@ -1,4 +1,6 @@
 import { BarraProgresso } from '@/components/BarraProgresso'
+import { TextoSecundario } from '@/components/TextoSecundario'
+import { MensagemErro } from '@/components/MensagemErro'
 import { Botao } from '@/components/Botao'
 import { CampoTexto } from '@/components/CampoTexto'
 import { CampoUpload } from '@/components/CampoUpload'
@@ -113,18 +115,18 @@ export function RegistrarEvidencia({ entrega, aberto, onFechar, onRegistrada, de
             erro={formState.errors.descricao?.message}
             {...register('descricao')}
           />
-          <p className="numeros text-right text-xs font-normal text-muted">{descricao.length} de 280</p>
+          <TextoSecundario as="p" numeros alinhar="fim">{descricao.length} de 280</TextoSecundario>
         </div>
         {progresso !== null && (
           <div role="status" className="flex flex-col gap-1">
-            <span className="text-[13px] text-muted">Enviando arquivo</span>
+            <TextoSecundario as="span" tamanho="pequeno">Enviando arquivo</TextoSecundario>
             <BarraProgresso valor={progresso} total={100} rotulo="Progresso do envio" />
           </div>
         )}
         {registrar.isError && (
-          <p role="alert" className="text-[13px] text-atrasado">
+          <MensagemErro anunciar>
             {registrar.error instanceof ApiError ? registrar.error.message : 'Não foi possível registrar a evidência. Tente de novo.'}
-          </p>
+          </MensagemErro>
         )}
         <div className="mt-auto flex flex-col gap-2">
           <Botao type="submit" variante="primario" disabled={ocupado}>

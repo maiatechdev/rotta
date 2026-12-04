@@ -12,6 +12,8 @@ import { NavLink, Outlet } from 'react-router-dom'
 import type { Papel } from '@/domain/tipos'
 import { Botao } from './Botao'
 import { Carregando } from './EstadoTela'
+import { MarcaChevron } from './MarcaChevron'
+import { NumeroDestaque } from './NumeroDestaque'
 
 interface ItemMenu {
   para: string
@@ -26,15 +28,6 @@ const MENU: ItemMenu[] = [
   { para: '/organizacao', rotulo: 'Organização', Icone: Users, papeis: ['GestorPMO'] },
 ]
 
-/** Chevron cheio do item ativo: o laranja do menu, só preenchimento. */
-function ChevronAtivo() {
-  return (
-    <svg aria-hidden viewBox="0 0 12 16" className="ml-auto h-4 w-3 shrink-0 fill-acento max-lg:hidden">
-      <path d="M0 0 L12 8 L0 16 Z" />
-    </svg>
-  )
-}
-
 /** Rodapé do menu: a prestação de contas mais próxima, sempre à vista para quem acompanha o prazo. */
 function ProximaPrestacao() {
   const consulta = useProjetos()
@@ -46,9 +39,8 @@ function ProximaPrestacao() {
   return (
     <div className="relative mt-auto max-lg:hidden">
       <p className="m-0 text-xs text-on-azul-principal/80">Próxima prestação de contas</p>
-      <p className="m-0 mt-1 flex items-baseline gap-2">
-        <span className="numero-display text-[40px]">{dias}</span>
-        <span className="font-semibold">{dias === 1 ? 'dia' : 'dias'}</span>
+      <p className="m-0 mt-1">
+        <NumeroDestaque valor={dias} unidade={dias === 1 ? 'dia' : 'dias'} tamanho="medio" />
       </p>
       <p className="m-0 mt-1 text-xs text-on-azul-principal/80">
         {proxima.financiador} · <span className="numeros font-normal">{formatarData(proxima.proximaPrestacaoContas)}</span>
@@ -85,7 +77,7 @@ export function LayoutApp() {
                     <>
                       <Icone aria-hidden size={18} strokeWidth={1.75} />
                       <span className="max-lg:sr-only">{rotulo}</span>
-                      {isActive && <ChevronAtivo />}
+                      {isActive && <MarcaChevron className="ml-auto max-lg:hidden" />}
                     </>
                   )}
                 </NavLink>
@@ -102,7 +94,7 @@ export function LayoutApp() {
           <SeletorPapel />
           <div className="flex items-center gap-4">
           <div className="text-right leading-5">
-            <div className="whitespace-nowrap text-[13px] font-semibold">{usuario.nome}</div>
+            <div className="whitespace-nowrap text-pequeno font-semibold">{usuario.nome}</div>
             <div className="whitespace-nowrap text-xs text-muted">{usuario.cargo}</div>
           </div>
           <Botao

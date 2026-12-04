@@ -107,3 +107,8 @@ export function PorConsulta<T>({ consulta, vazio, estadoVazio, tituloDePagina, r
   if (vazio?.(consulta.data)) return <Vazio comoTitulo={tituloDePagina} {...estadoVazio} />
   return <>{children(consulta.data)}</>
 }
+
+/** Seção sem itens: uma frase que diz por que está vazia e o que fazer. Para a tela inteira, ver `Vazio`. */
+export function VazioSecao({ children }: { children: ReactNode }) {
+  return <p className="text-muted">{children}</p>
+}

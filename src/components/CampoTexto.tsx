@@ -14,7 +14,7 @@ export function CampoTexto({ rotulo, erro, ajuda, className, ref, ...resto }: Pr
   const descricao = [ajuda ? `${id}-ajuda` : null, erro ? `${id}-erro` : null].filter(Boolean).join(' ')
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-[13px] font-semibold">
+      <label htmlFor={id} className="text-pequeno font-semibold">
         {rotulo}
       </label>
       <textarea
@@ -24,7 +24,7 @@ export function CampoTexto({ rotulo, erro, ajuda, className, ref, ...resto }: Pr
         aria-invalid={erro ? true : undefined}
         aria-describedby={descricao || undefined}
         className={cn(
-          'resize-y rounded-md border bg-raised px-3 py-2 text-[15px] text-ink placeholder:text-muted',
+          'resize-y rounded-md border bg-raised px-3 py-2 text-corpo text-ink placeholder:text-muted',
           erro ? 'border-atrasado' : 'border-line-strong',
           className,
         )}
@@ -36,7 +36,7 @@ export function CampoTexto({ rotulo, erro, ajuda, className, ref, ...resto }: Pr
         </p>
       )}
       {erro && (
-        <p id={`${id}-erro`} className="text-[13px] text-atrasado">
+        <p id={`${id}-erro`} className="text-pequeno text-atrasado">
           {erro}
         </p>
       )}

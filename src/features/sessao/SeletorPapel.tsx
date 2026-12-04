@@ -15,13 +15,13 @@ export function SeletorPapel() {
 
   return (
     <div className="flex items-center gap-2 rounded-md border border-dashed border-line-strong px-3 py-1">
-      <span id="rotulo-demo" className="text-xs font-semibold text-muted">
+      <span id="rotulo-demo" className="text-rotulo font-semibold leading-4 text-muted">
         Modo demonstração
       </span>
       <Select.Root value={usuario.id} onValueChange={trocar}>
         <Select.Trigger
           aria-labelledby="rotulo-demo"
-          className="inline-flex items-center gap-2 rounded-md px-2 py-1 text-[13px] font-semibold hover:bg-surface"
+          className="inline-flex items-center gap-2 rounded-md px-2 py-1 text-pequeno font-semibold hover:bg-surface"
         >
           <Select.Value />
           <Select.Icon>
@@ -40,7 +40,7 @@ export function SeletorPapel() {
                 <Select.Item
                   key={pessoa.id}
                   value={pessoa.id}
-                  className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-2 text-[13px] outline-none data-highlighted:bg-surface"
+                  className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-2 text-pequeno outline-none data-highlighted:bg-surface"
                 >
                   <span className="w-4">
                     <Select.ItemIndicator>

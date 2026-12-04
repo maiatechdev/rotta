@@ -57,7 +57,8 @@
   }
 }
 
-:root[data-tema='escuro'] {
+:root[data-tema='escuro'],
+[data-tema='escuro'] {
   --surface: #0b1f44;
   --surface-raised: #13294f;
   --ink: #f5f7fa;
@@ -96,4 +97,28 @@
     --painel-linha: #2c4373;
     color-scheme: light;
   }
+}
+
+/* Região forçada no tema claro, mesmo com o sistema no escuro (rota /kit). */
+:root [data-tema='claro'] {
+  --azul-principal: #0b1f44;
+  --on-azul-principal: #ffffff;
+  --surface: #f5f7fa;
+  --surface-raised: #ffffff;
+  --ink: #0b1f44;
+  --ink-muted: #475569;
+  --cinza-escuro: #334155;
+  --line: #e2e8f0;
+  --line-strong: #718096;
+  --azul-apoio: #2563eb;
+  --on-azul-apoio: #ffffff;
+  --acento: #f57c00;
+  --acento-ink: #b45309;
+  --aprovado: #15803d;
+  --atrasado: #b91c1c;
+  --painel: #0b1f44;
+  --on-painel: #ffffff;
+  --on-painel-muted: #c7d2e5;
+  --painel-linha: #2c4373;
+  color-scheme: light;
 }

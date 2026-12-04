@@ -24,13 +24,13 @@ export function CampoUpload({ rotulo, arquivo, onChange, erro }: Props) {
 
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[13px] font-semibold">{rotulo}</span>
+      <span className="text-pequeno font-semibold">{rotulo}</span>
       {arquivo ? (
         <div className="flex items-center gap-3 rounded-md border border-line-strong bg-surface p-3">
           <FileText aria-hidden size={20} strokeWidth={1.5} className="shrink-0 text-muted" />
           <div className="min-w-0 flex-1">
             <div className="truncate font-semibold">{arquivo.name}</div>
-            <div className="numeros text-[13px] font-normal text-muted">{formatarTamanho(Math.ceil(arquivo.size / 1024))}</div>
+            <div className="numeros text-pequeno font-normal text-muted">{formatarTamanho(Math.ceil(arquivo.size / 1024))}</div>
           </div>
           <button
             type="button"
@@ -70,7 +70,7 @@ export function CampoUpload({ rotulo, arquivo, onChange, erro }: Props) {
         </label>
       )}
       {erro && (
-        <p id={`${id}-erro`} role="alert" className="text-[13px] text-atrasado">
+        <p id={`${id}-erro`} role="alert" className="text-pequeno text-atrasado">
           {erro}
         </p>
       )}

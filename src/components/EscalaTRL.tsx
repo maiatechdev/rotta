@@ -40,7 +40,7 @@ export function EscalaTRL({ atual, meta, tom = 'padrao', className }: Props) {
           )
         })}
       </span>
-      <span aria-hidden className="numeros text-[13px]">
+      <span aria-hidden className="numeros text-pequeno">
         TRL {atual}
         <span className={cn('font-normal', painel ? 'text-on-painel-muted' : 'text-muted')}> de {meta}</span>
       </span>

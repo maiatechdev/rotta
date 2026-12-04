@@ -1,4 +1,5 @@
 import { Botao } from '@/components/Botao'
+import { MensagemErro } from '@/components/MensagemErro'
 import { Campo } from '@/components/Campo'
 import { CampoTexto } from '@/components/CampoTexto'
 import { PainelLateral } from '@/components/PainelLateral'
@@ -77,9 +78,9 @@ export function NovaEntrega({ projeto, marco, aberto, onFechar, devolverFoco }: 
         />
         <Campo rotulo="Prazo" type="date" erro={errors.prazo?.message} {...register('prazo')} />
         {criar.isError && (
-          <p role="alert" className="m-0 text-[13px] text-atrasado">
+          <MensagemErro anunciar>
             {criar.error.message}
-          </p>
+          </MensagemErro>
         )}
         <div className="mt-auto flex items-center gap-3">
           <Botao type="submit" variante="primario" disabled={criar.isPending}>

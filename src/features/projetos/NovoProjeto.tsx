@@ -1,15 +1,23 @@
-import { Botao } from '@/components/Botao'
+import { Botao, classesBotao } from '@/components/Botao'
 import { Campo } from '@/components/Campo'
 import { CabecalhoPagina } from '@/components/CabecalhoPagina'
 import { Cartao } from '@/components/Cartao'
+import { CartaoOpcao } from '@/components/CartaoOpcao'
+import { GrupoCampos } from '@/components/GrupoCampos'
+import { ListaDefinicao } from '@/components/ListaDefinicao'
+import { MensagemErro } from '@/components/MensagemErro'
+import { Passos } from '@/components/Passos'
+import { SegmentosChevron } from '@/components/SegmentosChevron'
+import { TextoSecundario } from '@/components/TextoSecundario'
+import { TituloSecao } from '@/components/TituloSecao'
+import { Trilha } from '@/components/Trilha'
 import { RotaDeMarcos } from '@/components/RotaDeMarcos'
 import { Erro } from '@/components/EstadoTela'
 import type { NovoProjeto as DadosNovoProjeto } from '@/domain/tipos'
-import { cn } from '@/lib/cn'
 import { formatarData, HOJE_DEMO } from '@/lib/datas'
 import { EMPRESAS } from '@/mocks/dados'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useFieldArray, useForm, type FieldPath } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
@@ -68,71 +76,23 @@ type Dados = z.infer<typeof esquema>
 const PASSOS = ['Modelo', 'Dados e marcos', 'Empresa parceira'] as const
 const CAMPOS_DO_PASSO_2: FieldPath<Dados>[] = ['nome', 'inicio', 'fim', 'trlAtual', 'trlMeta', 'proximaPrestacaoContas', 'marcos']
 
-const FORMA_CHEVRON = 'polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%)'
-const FORMA_PRIMEIRO = 'polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%)'
-
-/** Passos em chevron: o atual em azul, os concluídos com marca de verificação, os próximos em contorno. */
-function Passos({ atual }: { atual: number }) {
-  return (
-    <ol aria-label="Passos do assistente" className="m-0 mb-6 flex max-w-[920px] list-none gap-1 p-0 text-[14px]">
-      {PASSOS.map((nome, i) => {
-        const feito = i < atual
-        const agora = i === atual
-        return (
-          <li key={nome} aria-current={agora ? 'step' : undefined} className="min-w-0 flex-1">
-            <span
-              style={{ clipPath: i === 0 ? FORMA_PRIMEIRO : FORMA_CHEVRON }}
-              className={cn(
-                'flex h-11 items-center gap-2 pr-5 font-semibold',
-                i === 0 ? 'pl-4' : 'pl-7',
-                agora ? 'bg-apoio text-on-apoio' : feito ? 'bg-raised text-ink' : 'bg-line text-muted',
-              )}
-            >
-              {feito ? <Check aria-hidden size={16} strokeWidth={2.5} className="shrink-0 text-aprovado" /> : <span className="numeros shrink-0">{i + 1}</span>}
-              <span className="truncate">
-                <span className="sr-only">Passo {i + 1} de 3: </span>
-                {nome}
-                {feito && <span className="sr-only"> (concluído)</span>}
-              </span>
-            </span>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
-
-/** Rota sugerida pelo modelo: um chevron por marco, largura proporcional ao prazo. */
-function RotaSugerida({ modelo }: { modelo: Modelo }) {
-  const marcos = MODELOS[modelo].marcos
-  return (
-    <span aria-hidden className="flex gap-0.5">
-      {marcos.map(([titulo, mes], i) => (
-        <span
-          key={titulo}
-          style={{ flex: `${mes - (marcos[i - 1]?.[1] ?? 0)} 1 0`, clipPath: i === 0 ? 'polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%)' : 'polygon(0 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 0 100%, 6px 50%)' }}
-          className="h-3 bg-apoio"
-        />
-      ))}
-    </span>
-  )
-}
-
 /** Pré-visualização da rota enquanto os marcos são editados. Só aparece com datas válidas e em ordem. */
 function RotaPrevia({ marcos, inicio, prestacao }: { marcos: Array<{ titulo: string; prazo: string }>; inicio: string; prestacao: string }) {
   if (!inicio || marcos.length === 0) return null
   const emOrdem = marcos.every((m, i) => m.prazo > inicio && (i === 0 || m.prazo >= (marcos[i - 1]?.prazo ?? '')))
   if (!emOrdem) {
     return (
-      <p role="status" className="m-0 text-[13px] text-muted">
-        A rota aparece quando todos os marcos tiverem prazo, depois do início do projeto e em ordem.
-      </p>
+      <TextoSecundario as="p" tamanho="pequeno">
+        <span role="status">A rota aparece quando todos os marcos tiverem prazo, depois do início do projeto e em ordem.</span>
+      </TextoSecundario>
     )
   }
   const lista = marcos.map((m, i) => ({ id: String(i), projetoId: '', ordem: i + 1, titulo: m.titulo || `Marco ${i + 1}`, prazo: m.prazo, estado: 'Planejado' as const, entregas: [] }))
   return (
     <div>
-      <h3 className="mb-2 text-[15px] font-semibold">Rota do projeto</h3>
+      <TituloSecao nivel={3} tamanho="subsecao" espaco="medio">
+        Rota do projeto
+      </TituloSecao>
       <RotaDeMarcos marcos={lista} inicio={inicio} hoje={HOJE_DEMO} prestacao={prestacao || undefined} compacta />
     </div>
   )
@@ -197,14 +157,15 @@ export function NovoProjeto() {
 
   return (
     <>
-      <nav aria-label="Onde você está" className="mb-2 text-[13px] text-muted">
-        <Link to="/projetos" className="hover:underline">
-          Projetos
-        </Link>
-        {' / Novo projeto'}
-      </nav>
+      <Trilha itens={[{ rotulo: 'Projetos', para: '/projetos' }, { rotulo: 'Novo projeto' }]} />
       <CabecalhoPagina titulo="Novo projeto" descricao="Três passos: modelo do financiador, dados e marcos, empresa parceira." />
-      <Passos atual={passo} />
+      <div className="mb-6 max-w-[920px]">
+        <Passos
+          orientacao="horizontal"
+          rotulo="Passos do assistente"
+          passos={PASSOS.map((rotulo, i) => ({ rotulo, estado: i < passo ? 'feito' : i === passo ? 'atual' : 'futuro' }))}
+        />
+      </div>
 
       <form
         noValidate
@@ -217,39 +178,39 @@ export function NovoProjeto() {
       >
         {passo === 0 && (
           <section aria-labelledby="passo-titulo">
-            <h2 id="passo-titulo" ref={titulo} tabIndex={-1} className="mb-1 text-xl font-medium">
+            <TituloSecao id="passo-titulo" ref={titulo} tabIndex={-1} espaco="curto">
               Modelo do financiador
-            </h2>
-            <p className="mb-4 text-muted">O modelo preenche marcos e prazos sugeridos. Você pode editar tudo no passo seguinte.</p>
-            <fieldset className="m-0 grid grid-cols-2 gap-4 border-0 p-0 max-md:grid-cols-1">
-              <legend className="sr-only">Modelo do financiador</legend>
-              {(Object.keys(MODELOS) as Modelo[]).map((chave) => (
-                <label
-                  key={chave}
-                  className="flex cursor-pointer flex-col gap-2 rounded-md border border-line-strong bg-raised p-4 has-[:checked]:border-apoio has-[:checked]:outline has-[:checked]:outline-2 has-[:checked]:outline-apoio has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
-                >
-                  <span className="flex items-center gap-2 text-[17px] font-semibold">
-                    <input type="radio" value={chave} className="size-4 accent-[var(--azul-apoio)]" {...register('modelo')} />
-                    {MODELOS[chave].titulo}
-                  </span>
-                  <span className="text-muted">{MODELOS[chave].descricao}</span>
-                  <RotaSugerida modelo={chave} />
-                  <span className="numeros text-xs font-normal text-muted">
-                    {MODELOS[chave].marcos.length} marcos sugeridos em 12 meses
-                  </span>
-                </label>
-              ))}
-            </fieldset>
+            </TituloSecao>
+            <TextoSecundario as="p" tamanho="corpo" className="mb-4">
+              O modelo preenche marcos e prazos sugeridos. Você pode editar tudo no passo seguinte.
+            </TextoSecundario>
+            <GrupoCampos legenda="Modelo do financiador" className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
+              {(Object.keys(MODELOS) as Modelo[]).map((chave) => {
+                const marcos = MODELOS[chave].marcos
+                return (
+                  <CartaoOpcao key={chave} titulo={MODELOS[chave].titulo} descricao={MODELOS[chave].descricao} value={chave} {...register('modelo')}>
+                    <SegmentosChevron
+                      decorativo
+                      valor={marcos.length}
+                      total={marcos.length}
+                      rotulo="Rota sugerida"
+                      pesos={marcos.map(([, mes], i) => mes - (marcos[i - 1]?.[1] ?? 0))}
+                    />
+                    <TextoSecundario numeros>{marcos.length} marcos sugeridos em 12 meses</TextoSecundario>
+                  </CartaoOpcao>
+                )
+              })}
+            </GrupoCampos>
           </section>
         )}
 
         {passo === 1 && (
           <section aria-labelledby="passo-titulo" className="grid gap-6">
             <div>
-              <h2 id="passo-titulo" ref={titulo} tabIndex={-1} className="mb-1 text-xl font-medium">
+              <TituloSecao id="passo-titulo" ref={titulo} tabIndex={-1} espaco="curto">
                 Dados e marcos
-              </h2>
-              <p className="text-muted">Modelo {MODELOS[modelo].titulo}. Ajuste os valores sugeridos.</p>
+              </TituloSecao>
+              <TextoSecundario as="p" tamanho="corpo">Modelo {MODELOS[modelo].titulo}. Ajuste os valores sugeridos.</TextoSecundario>
             </div>
             <Campo rotulo="Nome do projeto" erro={errors.nome?.message} autoComplete="off" {...register('nome')} />
             <div className="grid grid-cols-3 gap-4 max-md:grid-cols-1">
@@ -264,8 +225,7 @@ export function NovoProjeto() {
 
             <RotaPrevia marcos={resumo.marcos} inicio={resumo.inicio} prestacao={resumo.proximaPrestacaoContas} />
 
-            <fieldset className="m-0 grid gap-3 border-0 p-0">
-              <legend className="mb-1 text-[15px] font-semibold">Marcos</legend>
+            <GrupoCampos legenda="Marcos" legendaVisivel className="grid gap-3">
               {fields.map((campo, i) => (
                 <div key={campo.id} className="grid grid-cols-[minmax(0,1fr)_180px_auto] items-start gap-3 max-md:grid-cols-1">
                   <Campo rotulo={`Título do marco ${i + 1}`} erro={errors.marcos?.[i]?.titulo?.message} autoComplete="off" {...register(`marcos.${i}.titulo`)} />
@@ -276,26 +236,30 @@ export function NovoProjeto() {
                   </Botao>
                 </div>
               ))}
-              {typeof errors.marcos?.message === 'string' && <p className="text-[13px] text-atrasado">{errors.marcos.message}</p>}
-              {errors.marcos?.root?.message && <p className="text-[13px] text-atrasado">{errors.marcos.root.message}</p>}
+              {typeof errors.marcos?.message === 'string' && <MensagemErro>{errors.marcos.message}</MensagemErro>}
+              {errors.marcos?.root?.message && <MensagemErro>{errors.marcos.root.message}</MensagemErro>}
               <div>
                 <Botao disabled={fields.length >= MAX_MARCOS} onClick={adicionarMarco}>
                   <Plus aria-hidden size={16} strokeWidth={1.75} />
                   Adicionar marco
                 </Botao>
-                {fields.length >= MAX_MARCOS && <span className="ml-3 text-[13px] text-muted">Limite de {MAX_MARCOS} marcos.</span>}
+                {fields.length >= MAX_MARCOS && (
+                  <TextoSecundario as="span" tamanho="pequeno" className="ml-3">
+                    Limite de {MAX_MARCOS} marcos.
+                  </TextoSecundario>
+                )}
               </div>
-            </fieldset>
+            </GrupoCampos>
           </section>
         )}
 
         {passo === 2 && (
           <section aria-labelledby="passo-titulo" className="grid gap-6">
             <div>
-              <h2 id="passo-titulo" ref={titulo} tabIndex={-1} className="mb-1 text-xl font-medium">
+              <TituloSecao id="passo-titulo" ref={titulo} tabIndex={-1} espaco="curto">
                 Empresa parceira
-              </h2>
-              <p className="text-muted">A empresa recebe um convite por e-mail e passa a acompanhar o projeto e aprovar entregas.</p>
+              </TituloSecao>
+              <TextoSecundario as="p" tamanho="corpo">A empresa recebe um convite por e-mail e passa a acompanhar o projeto e aprovar entregas.</TextoSecundario>
             </div>
             <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
               <div>
@@ -309,24 +273,19 @@ export function NovoProjeto() {
               <Campo rotulo="E-mail do representante" type="email" erro={errors.emailConvite?.message} autoComplete="off" {...register('emailConvite')} />
             </div>
 
-            <Cartao className="p-4">
-              <h3 className="mb-2 text-[17px] font-semibold">Resumo</h3>
-              <dl className="m-0 grid grid-cols-[160px_minmax(0,1fr)] gap-x-4 gap-y-1 text-[14px] max-md:grid-cols-1">
-                <dt className="text-muted">Projeto</dt>
-                <dd className="m-0">{resumo.nome || 'Sem nome'}</dd>
-                <dt className="text-muted">Financiador</dt>
-                <dd className="m-0">{MODELOS[modelo].titulo}</dd>
-                <dt className="text-muted">Período</dt>
-                <dd className="numeros m-0 font-normal">
-                  {resumo.inicio && resumo.fim ? `${formatarData(resumo.inicio)} a ${formatarData(resumo.fim)}` : ''}
-                </dd>
-                <dt className="text-muted">TRL</dt>
-                <dd className="numeros m-0 font-normal">
-                  {resumo.trlAtual} para {resumo.trlMeta}
-                </dd>
-                <dt className="text-muted">Marcos</dt>
-                <dd className="m-0">{resumo.marcos.length}</dd>
-              </dl>
+            <Cartao preenchimento="medio">
+              <TituloSecao nivel={3} tamanho="subsecao" espaco="medio">
+                Resumo
+              </TituloSecao>
+              <ListaDefinicao
+                itens={[
+                  { termo: 'Projeto', valor: resumo.nome || 'Sem nome' },
+                  { termo: 'Financiador', valor: MODELOS[modelo].titulo },
+                  { termo: 'Período', valor: resumo.inicio && resumo.fim ? `${formatarData(resumo.inicio)} a ${formatarData(resumo.fim)}` : '', numerico: true },
+                  { termo: 'TRL', valor: `${resumo.trlAtual} para ${resumo.trlMeta}`, numerico: true },
+                  { termo: 'Marcos', valor: resumo.marcos.length },
+                ]}
+              />
             </Cartao>
 
             {criar.isError && <Erro mensagem={criar.error.message} />}
@@ -348,7 +307,7 @@ export function NovoProjeto() {
               {criar.isPending ? 'Criando projeto' : 'Criar projeto'}
             </Botao>
           )}
-          <Link to="/projetos" className="px-2 font-semibold">
+          <Link to="/projetos" className={classesBotao('texto')}>
             Cancelar
           </Link>
         </div>

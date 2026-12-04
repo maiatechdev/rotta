@@ -26,3 +26,19 @@ export const ACOES_POR_ESTADO: Record<EstadoEntrega, { pesquisadorRegistra: bool
   'Aguardando aprovação': { pesquisadorRegistra: false, empresaDecide: true },
   Aprovada: { pesquisadorRegistra: false, empresaDecide: false },
 }
+
+const PASSOS_DA_ENTREGA = ['Planejada', 'Em execução', 'Aguardando aprovação', 'Aprovada'] as const
+
+/**
+ * O ciclo da entrega como passos. A Devolvida volta ao passo Em execução, com o desvio escrito:
+ * o ciclo não é estritamente linear.
+ */
+export function passosDaEntrega(estado: EstadoEntrega): Array<{ rotulo: string; estado: 'feito' | 'atual' | 'futuro'; desvio?: string }> {
+  const concluida = estado === 'Aprovada'
+  const atual = estado === 'Devolvida' ? 1 : PASSOS_DA_ENTREGA.indexOf(estado)
+  return PASSOS_DA_ENTREGA.map((rotulo, i) => ({
+    rotulo,
+    estado: concluida || i < atual ? 'feito' : i === atual ? 'atual' : 'futuro',
+    desvio: i === atual && estado === 'Devolvida' ? 'Devolvida pela empresa. Volta para Em execução até um novo envio.' : undefined,
+  }))
+}

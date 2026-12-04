@@ -4,10 +4,9 @@ import { diasEntre, formatarData } from '@/lib/datas'
 import { Check, Flag } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { BarraProgresso } from './BarraProgresso'
+import { formaChevron, TRIANGULO_ABAIXO } from './formas'
 import { SeloEstado } from './SeloEstado'
 
-const FORMA_CHEVRON = 'polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%)'
-const FORMA_PRIMEIRO = 'polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%)'
 /** Peso mínimo de um trecho (em dias): marcos curtos continuam legíveis, sem perder a noção de tempo. */
 const DIAS_MINIMOS = 90
 /** Largura do trecho mais curto: abaixo disso palavras e datas quebrariam. A rota rola em vez de espremer. */
@@ -98,7 +97,7 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
                   : { left: `${posicaoHoje}%`, transform: posicaoHoje < 2 ? undefined : 'translateX(-6px)' }
               }
             >
-              <span aria-hidden style={{ clipPath: 'polygon(0 0, 100% 0, 50% 100%)' }} className="mt-0.5 block h-3 w-3 bg-acento" />
+              <span aria-hidden style={{ clipPath: TRIANGULO_ABAIXO }} className="mt-0.5 block h-3 w-3 bg-acento" />
               <span className={cn('numeros text-xs', painel ? 'text-on-painel' : 'text-ink')}>
                 hoje, {formatarData(hoje).slice(0, 5)}
               </span>
@@ -124,7 +123,7 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
                 <span className={cn('text-xs', selecionado ? 'text-on-apoio' : painel ? 'text-on-painel-muted' : 'text-muted')}>
                   Marco {marco.ordem} · {formatarData(marco.prazo)}
                 </span>
-                <span className={cn('font-semibold leading-5', compacta && 'text-[13px]')}>{marco.titulo}</span>
+                <span className={cn('font-semibold leading-5', compacta && 'text-pequeno')}>{marco.titulo}</span>
                 {compacta ? (
                   <span className="mt-0.5 flex flex-col gap-0.5 text-xs">
                     <span className="flex items-center gap-1">
@@ -142,18 +141,15 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
                     <span className={cn('text-xs', selecionado ? 'text-on-apoio' : 'text-muted')}>
                       {aprovadas} de {marco.entregas.length} aprovadas
                     </span>
-                    {selecionado ? (
-                      <div aria-hidden className="mt-1 h-1 w-full rounded-sm bg-on-apoio/30">
-                        <div
-                          className="h-1 rounded-sm bg-on-apoio"
-                          style={{ width: `${marco.entregas.length ? (aprovadas / marco.entregas.length) * 100 : 0}%` }}
-                        />
-                      </div>
-                    ) : (
-                      <div className="mt-1">
-                        <BarraProgresso valor={aprovadas} total={marco.entregas.length} rotulo={`Entregas aprovadas do marco ${marco.ordem}`} />
-                      </div>
-                    )}
+                    <div className="mt-1">
+                      <BarraProgresso
+                        valor={aprovadas}
+                        total={marco.entregas.length}
+                        rotulo={`Entregas aprovadas do marco ${marco.ordem}`}
+                        tom={selecionado ? 'sobreApoio' : 'padrao'}
+                        decorativa={selecionado}
+                      />
+                    </div>
                     <span className="mt-1 self-start">
                       <span className={selecionado ? 'inline-flex rounded-sm bg-raised' : undefined}>
                         <SeloEstado estado={marco.estado} />
@@ -172,7 +168,7 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
                   ? 'bg-on-painel/10 text-on-painel'
                   : 'bg-raised text-ink',
             )
-            const estilo = { clipPath: indice === 0 ? FORMA_PRIMEIRO : FORMA_CHEVRON }
+            const estilo = { clipPath: formaChevron(14, indice === 0) }
             return (
               <li key={marco.id} style={{ flex: `${dias} 1 0` }} className="min-w-0">
                 {onSelecionar ? (

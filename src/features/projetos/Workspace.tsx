@@ -1,30 +1,31 @@
 import { Abas } from '@/components/Abas'
-import { Botao } from '@/components/Botao'
-import { Cartao } from '@/components/Cartao'
-import { PorConsulta } from '@/components/EstadoTela'
-import { EscalaTRL } from '@/components/EscalaTRL'
-import { PainelEscuro } from '@/components/PainelEscuro'
+import { Botao, classesBotao } from '@/components/Botao'
+import { CabecalhoProjeto } from '@/components/CabecalhoProjeto'
+import { CartaoEntrega } from '@/components/CartaoEntrega'
+import { PorConsulta, VazioSecao } from '@/components/EstadoTela'
+import { ItemLista, Lista } from '@/components/Lista'
+import { ListaAprovacoes } from '@/components/ListaAprovacoes'
+import { LinkTexto } from '@/components/LinkTexto'
 import { RotaDeMarcos } from '@/components/RotaDeMarcos'
-import { SeloEstado } from '@/components/SeloEstado'
 import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
+import { TabelaEntregas } from '@/components/TabelaEntregas'
+import { TextoSecundario } from '@/components/TextoSecundario'
+import { TituloSecao } from '@/components/TituloSecao'
 import { estaAtrasada } from '@/domain/estados'
-import type { Entrega, EstadoEntrega, MarcoDetalhe, Papel, Pessoa, ProjetoDetalhe } from '@/domain/tipos'
+import type { EstadoEntrega, MarcoDetalhe, Papel, Pessoa, ProjetoDetalhe } from '@/domain/tipos'
 import { useSessao } from '@/features/sessao/sessao'
 import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
 import { ROTULO_PAPEL } from '@/lib/papeis'
-import { PESSOAS } from '@/mocks/dados'
+import { primeiroNome } from '@/lib/pessoas'
+import { caminhoEntrega, caminhoProjeto } from '@/lib/rotas'
 import { Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { AguardandoSuaAprovacao } from './AguardandoSuaAprovacao'
 import { useProjeto } from './consultas'
 import { NovaEntrega } from './NovaEntrega'
 
 const ABAS = ['marcos', 'entregas', 'participantes', 'historico'] as const
 const COLUNAS: EstadoEntrega[] = ['Planejada', 'Em execução', 'Aguardando aprovação', 'Devolvida', 'Aprovada']
-
-const nomeDe = (id: string) => PESSOAS.find((p) => p.id === id)?.nome.split(' ')[0] ?? id
-const caminhoEntrega = (e: Pick<Entrega, 'projetoId' | 'id'>) => `/projetos/${e.projetoId}/entregas/${e.id}`
 
 /**
  * Marco que mais pede atenção. Para a empresa, o que tem entrega aguardando a aprovação dela;
@@ -42,75 +43,40 @@ function marcoInicial(marcos: MarcoDetalhe[], papel: Papel, historico: ProjetoDe
   return (comAtraso ?? comNovidade ?? marcos.find((m) => m.estado === 'Em execução') ?? marcos[0])?.id ?? ''
 }
 
-function SelosDaEntrega({ entrega }: { entrega: Entrega }) {
-  const atrasada = estaAtrasada(entrega, HOJE_DEMO)
-  return (
-    <span className="inline-flex flex-wrap gap-1">
-      <SeloEstado estado={entrega.estado} />
-      {atrasada && <SeloEstado estado="Atrasada" rotulo={prazoRelativo(entrega.prazo, HOJE_DEMO, 'Atrasada')} />}
-    </span>
-  )
-}
-
 function EntregasDoMarco({ projeto, marco, usuario }: { projeto: ProjetoDetalhe; marco: MarcoDetalhe; usuario: Pessoa }) {
   const [criando, setCriando] = useState(false)
   const gatilho = useRef<HTMLButtonElement>(null)
   const gestora = usuario.papel === 'GestorPMO'
   return (
     <section aria-labelledby="entregas-do-marco">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="entregas-do-marco" className="text-xl font-medium">
-          Entregas do marco {marco.ordem}
-        </h2>
-        {gestora && (
-          <Botao ref={gatilho} onClick={() => setCriando(true)}>
-            <Plus aria-hidden size={16} strokeWidth={1.75} />
-            Nova entrega
-          </Botao>
-        )}
-      </div>
-      {gestora && (
-        <NovaEntrega projeto={projeto} marco={marco} aberto={criando} onFechar={() => setCriando(false)} devolverFoco={() => gatilho.current?.focus()} />
-      )}
+      <TituloSecao
+        id="entregas-do-marco"
+        espaco="medio"
+        acoes={
+          gestora && (
+            <Botao ref={gatilho} onClick={() => setCriando(true)}>
+              <Plus aria-hidden size={16} strokeWidth={1.75} />
+              Nova entrega
+            </Botao>
+          )
+        }
+      >
+        Entregas do marco {marco.ordem}
+      </TituloSecao>
+      {gestora && <NovaEntrega projeto={projeto} marco={marco} aberto={criando} onFechar={() => setCriando(false)} devolverFoco={() => gatilho.current?.focus()} />}
       {marco.entregas.length === 0 ? (
-        <p className="text-muted">
+        <VazioSecao>
           {gestora
             ? 'Este marco ainda não tem entregas. Use "Nova entrega" para cadastrar o que precisa ser produzido.'
             : 'Este marco ainda não tem entregas. A gestão do PMO cadastra o que precisa ser produzido.'}
-        </p>
+        </VazioSecao>
       ) : (
-      <Tabela legenda={`Entregas do marco ${marco.ordem}, ${marco.titulo}`}>
-        <Cabeca>
-          <Th>Entrega</Th>
-          <Th>Responsável</Th>
-          <Th>Prazo</Th>
-          <Th>Evidências</Th>
-          <Th>Estado</Th>
-        </Cabeca>
-        <tbody>
-          {marco.entregas.map((entrega) => (
-            <Linha key={entrega.id}>
-              <Td className="font-semibold">
-                <Link to={caminhoEntrega(entrega)} className="inline-block py-[3px] text-apoio hover:underline">
-                  {entrega.titulo}
-                </Link>
-              </Td>
-              <Td>
-                {nomeDe(entrega.responsavelId)}
-                {entrega.responsavelId === usuario.id && <span className="text-muted"> (você)</span>}
-              </Td>
-              <Td className="numeros whitespace-nowrap font-normal">
-                {formatarData(entrega.prazo)}
-                <div className="text-xs text-muted">{entrega.estado === 'Aprovada' ? 'concluída' : prazoRelativo(entrega.prazo, HOJE_DEMO, 'venceu')}</div>
-              </Td>
-              <Td className="numeros">{entrega.evidencias.length}</Td>
-              <Td>
-                <SelosDaEntrega entrega={entrega} />
-              </Td>
-            </Linha>
-          ))}
-        </tbody>
-      </Tabela>
+        <TabelaEntregas
+          legenda={`Entregas do marco ${marco.ordem}, ${marco.titulo}`}
+          itens={marco.entregas.map((e) => ({ ...e, evidencias: e.evidencias.length }))}
+          colunas={['responsavel', 'prazo', 'evidencias', 'estado']}
+          usuarioId={usuario.id}
+        />
       )}
     </section>
   )
@@ -154,23 +120,12 @@ function AbaEntregas({ projeto }: { projeto: ProjetoDetalhe }) {
           const doEstado = todas.filter((e) => e.estado === estado)
           return (
             <section key={estado} aria-label={`${estado}, ${doEstado.length}`} className="flex flex-col gap-2">
-              <h2 className="flex items-center justify-between text-[13px] font-semibold">
+              <TituloSecao tamanho="coluna" contagem={doEstado.length}>
                 {estado}
-                <span className="numeros text-muted">{doEstado.length}</span>
-              </h2>
-              {doEstado.length === 0 && <p className="text-[13px] text-muted">Nenhuma entrega.</p>}
+              </TituloSecao>
+              {doEstado.length === 0 && <TextoSecundario as="p" tamanho="pequeno">Nenhuma entrega.</TextoSecundario>}
               {doEstado.map((entrega) => (
-                <Cartao key={entrega.id} className="flex flex-col gap-2 p-3">
-                  <Link to={caminhoEntrega(entrega)} className="inline-block py-[3px] text-[14px] font-semibold leading-5 text-apoio hover:underline">
-                    {entrega.titulo}
-                  </Link>
-                  <span className="text-xs text-muted">
-                    {nomeDe(entrega.responsavelId)} · {formatarData(entrega.prazo)}
-                  </span>
-                  {estaAtrasada(entrega, HOJE_DEMO) && (
-                    <SeloEstado estado="Atrasada" rotulo={prazoRelativo(entrega.prazo, HOJE_DEMO, 'Atrasada')} />
-                  )}
-                </Cartao>
+                <CartaoEntrega key={entrega.id} entrega={entrega} responsavel={primeiroNome(entrega.responsavelId)} />
               ))}
             </section>
           )
@@ -192,7 +147,7 @@ function AbaParticipantes({ projeto }: { projeto: ProjetoDetalhe }) {
       <tbody>
         {projeto.participantes.map((p) => (
           <Linha key={p.id}>
-            <Td className="font-semibold">{p.nome}</Td>
+            <Td forte>{p.nome}</Td>
             <Td>{p.cargo}</Td>
             <Td>{p.organizacao}</Td>
             <Td>{ROTULO_PAPEL[p.papel]}</Td>
@@ -205,29 +160,46 @@ function AbaParticipantes({ projeto }: { projeto: ProjetoDetalhe }) {
 
 function AbaHistorico({ projeto }: { projeto: ProjetoDetalhe }) {
   if (projeto.historico.length === 0) {
-    return <p className="text-muted">Nada registrado ainda. As aprovações, devoluções e envios aparecem aqui.</p>
+    return <VazioSecao>Nada registrado ainda. As aprovações, devoluções e envios aparecem aqui.</VazioSecao>
   }
   return (
-    <Cartao>
-      <ul className="m-0 list-none p-0">
-        {projeto.historico.map((evento) => (
-          <li key={evento.id} className="flex items-baseline justify-between gap-4 border-b border-line px-4 py-3 last:border-b-0">
-            <span>
-              {evento.entregaId ? (
-                <Link to={`/projetos/${projeto.id}/entregas/${evento.entregaId}`} className="inline-block py-[3px] hover:underline">
-                  {evento.texto}
-                </Link>
-              ) : (
-                evento.texto
-              )}
-            </span>
-            <time dateTime={evento.em} className="numeros shrink-0 text-[13px] font-normal text-muted">
-              {formatarData(evento.em)}
-            </time>
-          </li>
-        ))}
-      </ul>
-    </Cartao>
+    <Lista variante="cartao">
+      {projeto.historico.map((evento) => (
+        <ItemLista key={evento.id} disposicao="linha">
+          <span>
+            {evento.entregaId ? (
+              <LinkTexto to={caminhoEntrega({ projetoId: projeto.id, id: evento.entregaId })} tom="herdado">
+                {evento.texto}
+              </LinkTexto>
+            ) : (
+              evento.texto
+            )}
+          </span>
+          <TextoSecundario as="span" tamanho="pequeno" numeros className="shrink-0">
+            <time dateTime={evento.em}>{formatarData(evento.em)}</time>
+          </TextoSecundario>
+        </ItemLista>
+      ))}
+    </Lista>
+  )
+}
+
+function AprovacoesDoProjeto({ projeto }: { projeto: ProjetoDetalhe }) {
+  const itens = projeto.marcos.flatMap((marco) =>
+    marco.entregas
+      .filter((e) => e.estado === 'Aguardando aprovação')
+      .map((entrega) => {
+        const ultima = entrega.evidencias.at(-1)
+        return {
+          ...entrega,
+          contexto: `Marco ${marco.ordem} · ${primeiroNome(entrega.responsavelId)} enviou ${ultima ? formatarData(ultima.enviadaEm) : 'a evidência'} · prazo ${formatarData(entrega.prazo)} (${prazoRelativo(entrega.prazo, HOJE_DEMO, 'venceu')})`,
+        }
+      }),
+  )
+  return (
+    <div className="mb-6">
+      <ListaAprovacoes id="aguardando" itens={itens} />
+    </div>
   )
 }
 
@@ -248,7 +220,7 @@ export function Workspace() {
 
   return (
     <PorConsulta
-        recurso="o projeto"
+      recurso="o projeto"
       tituloDePagina
       consulta={consulta}
       vazio={(p) => p.marcos.length === 0}
@@ -259,33 +231,17 @@ export function Workspace() {
     >
       {(projeto) => (
         <>
-          <PainelEscuro aria-labelledby="titulo-projeto" className="mb-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0 max-w-[720px]">
-                <h1 id="titulo-projeto" className="text-[32px] leading-10">
-                  {projeto.nome}
-                </h1>
-                <p className="m-0 mt-2 text-on-painel-muted">
-                  {projeto.financiador} · {projeto.empresaNome} · <span className="numeros font-normal">{formatarData(projeto.inicio)} a {formatarData(projeto.fim)}</span>
-                </p>
-                <div className="mt-4">
-                  <EscalaTRL atual={projeto.trlAtual} meta={projeto.trlMeta} tom="painel" />
-                </div>
-                <p className="m-0 mt-4 text-[13px] text-on-painel-muted">
-                  Participantes: {projeto.participantes.map((p) => p.nome.split(' ')[0]).join(', ')}
-                </p>
-              </div>
-              {usuario.papel === 'GestorPMO' && (
-                <Link
-                  to={`/projetos/${projeto.id}/relatorio`}
-                  className="inline-flex items-center rounded-md border border-on-painel px-4 py-2 font-semibold hover:bg-white/10"
-                >
+          <CabecalhoProjeto
+            projeto={projeto}
+            acoes={
+              usuario.papel === 'GestorPMO' && (
+                <Link to={`${caminhoProjeto(projeto.id)}/relatorio`} className={classesBotao('painel')}>
                   Relatório do período
                 </Link>
-              )}
-            </div>
-          </PainelEscuro>
-          {usuario.papel === 'RepresentanteEmpresa' && <AguardandoSuaAprovacao projeto={projeto} />}
+              )
+            }
+          />
+          {usuario.papel === 'RepresentanteEmpresa' && <AprovacoesDoProjeto projeto={projeto} />}
           <Abas
             rotulo="Seções do projeto"
             valor={aba}

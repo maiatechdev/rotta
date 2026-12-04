@@ -1,6 +1,11 @@
-import logoNegativo from '@/assets/brand/rotta-logo-negativo.webp'
+import { TituloPagina } from '@/components/TituloPagina'
 import { Botao } from '@/components/Botao'
 import { Campo } from '@/components/Campo'
+import { Divisoria } from '@/components/Divisoria'
+import { MensagemErro } from '@/components/MensagemErro'
+import { PainelMarca } from '@/components/PainelMarca'
+import { TextoSecundario } from '@/components/TextoSecundario'
+import { TituloSecao } from '@/components/TituloSecao'
 import { ApiError, api } from '@/lib/api'
 import { PESSOAS } from '@/mocks/dados'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -17,19 +22,6 @@ const esquema = z.object({
 type Dados = z.infer<typeof esquema>
 
 const ATALHOS = ['marina', 'rafael', 'carlos'].map((id) => PESSOAS.find((p) => p.id === id)!)
-
-/** Chevrons da marca em escala de cartaz: entram em sequência uma vez, com um único laranja. */
-function Chevrons() {
-  const base = 'motion-safe:animate-[entra_700ms_cubic-bezier(0.16,1,0.3,1)_both]'
-  return (
-    <svg aria-hidden viewBox="0 0 240 96" className="h-auto w-full max-w-[400px]" fill="none" strokeWidth="8" strokeLinecap="square">
-      <path className={base} style={{ animationDelay: '0ms' }} d="M16 16 L48 48 L16 80" stroke="var(--on-azul-principal)" strokeOpacity="0.35" />
-      <path className={base} style={{ animationDelay: '120ms' }} d="M72 16 L104 48 L72 80" stroke="var(--on-azul-principal)" strokeOpacity="0.55" />
-      <path className={base} style={{ animationDelay: '240ms' }} d="M128 16 L160 48 L128 80" stroke="var(--on-azul-principal)" strokeOpacity="0.8" />
-      <path className={base} style={{ animationDelay: '360ms' }} d="M184 16 L216 48 L184 80" stroke="var(--acento)" />
-    </svg>
-  )
-}
 
 export function Entrar() {
   const { usuario, entrar } = useSessao()
@@ -52,13 +44,7 @@ export function Entrar() {
 
   return (
     <div className="grid min-h-screen grid-cols-[minmax(280px,5fr)_7fr] max-md:grid-cols-1">
-      <aside aria-label="Rotta" className="flex flex-col justify-between gap-12 bg-azul-principal p-10 text-on-azul-principal max-md:hidden">
-        <img src={logoNegativo} alt="Rotta" className="h-14 w-auto self-start mix-blend-lighten" />
-        <div className="flex flex-col gap-6">
-          <Chevrons />
-          <p className="m-0 max-w-sm text-[34px] font-bold leading-[42px]">PD&I no rumo, do contrato à prestação de contas.</p>
-        </div>
-      </aside>
+      <PainelMarca />
 
       <main className="flex items-center justify-center p-6">
         <div className="flex w-full max-w-sm flex-col gap-8">
@@ -68,7 +54,7 @@ export function Entrar() {
             aria-label="Entrar na Rotta"
             className="flex flex-col gap-4"
           >
-            <h1 className="text-[28px] leading-9">Entrar</h1>
+            <TituloPagina>Entrar</TituloPagina>
             <Campo
               rotulo="E-mail"
               type="email"
@@ -85,19 +71,18 @@ export function Entrar() {
               {...register('senha')}
             />
             {login.isError && (
-              <p role="alert" className="text-[13px] text-atrasado">
-                {login.error instanceof ApiError ? login.error.message : 'Não foi possível entrar. Tente de novo.'}
-              </p>
+              <MensagemErro anunciar>{login.error instanceof ApiError ? login.error.message : 'Não foi possível entrar. Tente de novo.'}</MensagemErro>
             )}
             <Botao type="submit" variante="primario" disabled={login.isPending}>
               {login.isPending ? 'Entrando' : 'Entrar'}
             </Botao>
           </form>
 
-          <section aria-labelledby="atalhos" className="flex flex-col gap-2 border-t border-line pt-6">
-            <h2 id="atalhos" className="text-[13px] font-semibold text-muted">
+          <Divisoria />
+          <section aria-labelledby="atalhos" className="flex flex-col gap-2">
+            <TituloSecao id="atalhos" tamanho="rotulo">
               Atalhos da demonstração
-            </h2>
+            </TituloSecao>
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {ATALHOS.map((pessoa) => (
                 <li key={pessoa.id}>
@@ -109,7 +94,9 @@ export function Entrar() {
                     }}
                   >
                     <span>Entrar como {pessoa.nome.split(' ')[0]}</span>
-                    <span className="text-[13px] font-normal text-muted">{pessoa.cargo}</span>
+                    <TextoSecundario as="span" tamanho="pequeno">
+                      {pessoa.cargo}
+                    </TextoSecundario>
                   </Botao>
                 </li>
               ))}

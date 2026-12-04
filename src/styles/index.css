@@ -21,6 +21,13 @@
   --color-on-painel-muted: var(--on-painel-muted);
   --color-painel-linha: var(--painel-linha);
 
+  --text-rotulo: 12px;
+  --text-pequeno: 13px;
+  --text-corpo: 15px;
+  --text-subtitulo: 20px;
+  --text-titulo: 28px;
+  --text-display: 48px;
+
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 16px;

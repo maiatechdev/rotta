@@ -1,4 +1,6 @@
+import { PreVisualizacao } from '@/components/PreVisualizacao'
 import { Botao } from '@/components/Botao'
+import { TextoSecundario } from '@/components/TextoSecundario'
 import { Carregando, Erro } from '@/components/EstadoTela'
 import { PainelLateral } from '@/components/PainelLateral'
 import type { Evidencia } from '@/domain/tipos'
@@ -51,14 +53,9 @@ export function VerEvidencia({ evidencia, onFechar, devolverFoco }: Props) {
     >
       {consulta.isPending && <Carregando rotulo="Carregando o arquivo" />}
       {consulta.isError && <Erro mensagem="Não foi possível abrir o arquivo. Tente de novo." onTentarDeNovo={() => void consulta.refetch()} />}
-      {url && tipo === 'application/pdf' && (
-        <iframe title={`Pré-visualização de ${evidencia?.nomeArquivo}`} src={url} className="min-h-0 w-full flex-1 rounded-md border border-line" />
-      )}
-      {url && tipo.startsWith('image/') && (
-        <img src={url} alt={evidencia?.descricao || evidencia?.nomeArquivo} className="min-h-0 max-w-full flex-1 object-contain" />
-      )}
+      {url && <PreVisualizacao url={url} tipo={tipo} nome={evidencia?.nomeArquivo ?? 'arquivo'} descricao={evidencia?.descricao} />}
       {url && tipo !== 'application/pdf' && !tipo.startsWith('image/') && (
-        <p className="m-0 flex-1 text-muted">Este tipo de arquivo não tem pré-visualização. Baixe para abrir.</p>
+        <TextoSecundario as="p" tamanho="corpo" className="flex-1">Este tipo de arquivo não tem pré-visualização. Baixe para abrir.</TextoSecundario>
       )}
       {consulta.data && evidencia && (
         <div>

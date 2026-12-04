@@ -13,7 +13,7 @@ export function Campo({ rotulo, erro, className, ref, ...resto }: Props) {
   const idErro = `${id}-erro`
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-[13px] font-semibold">
+      <label htmlFor={id} className="text-pequeno font-semibold">
         {rotulo}
       </label>
       <input
@@ -22,14 +22,14 @@ export function Campo({ rotulo, erro, className, ref, ...resto }: Props) {
         aria-invalid={erro ? true : undefined}
         aria-describedby={erro ? idErro : undefined}
         className={cn(
-          'rounded-md border bg-raised px-3 py-2 text-[15px] text-ink placeholder:text-muted',
+          'rounded-md border bg-raised px-3 py-2 text-corpo text-ink placeholder:text-muted',
           erro ? 'border-atrasado' : 'border-line-strong',
           className,
         )}
         {...resto}
       />
       {erro && (
-        <p id={idErro} className="text-[13px] text-atrasado">
+        <p id={idErro} className="text-pequeno text-atrasado">
           {erro}
         </p>
       )}
