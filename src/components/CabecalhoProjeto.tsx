@@ -1,8 +1,10 @@
-import type { ProjetoDetalhe } from '@/domain/tipos'
+import type { Papel, ProjetoDetalhe } from '@/domain/tipos'
 import { formatarData } from '@/lib/datas'
 import type { ReactNode } from 'react'
 import { EscalaTRL } from './EscalaTRL'
-import { PainelEscuro } from './PainelEscuro'
+import { GrupoAvatares } from './GrupoAvatares'
+import { TextoSecundario } from './TextoSecundario'
+import { TituloPagina } from './TituloPagina'
 
 interface Props {
   projeto: ProjetoDetalhe
@@ -10,30 +12,34 @@ interface Props {
   acoes?: ReactNode
 }
 
-/** Cabeçalho da página do projeto: nome, financiador, empresa, período, TRL e participantes. */
+const ROTULO_PAPEL: Record<Papel, string> = {
+  GestorPMO: 'Gestora do PMO',
+  Pesquisador: 'Pesquisador',
+  RepresentanteEmpresa: 'Empresa parceira',
+}
+
+/**
+ * Cabeçalho da página do projeto, claro e compacto: título, uma linha de dados e, na mesma faixa,
+ * TRL e participantes. A linha do tempo de marcos, logo abaixo, é a protagonista da página.
+ */
 export function CabecalhoProjeto({ projeto, acoes }: Props) {
   return (
-    <PainelEscuro aria-labelledby="titulo-projeto" className="mb-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 max-w-[720px]">
-          <h1 id="titulo-projeto" className="text-[32px] leading-10">
-            {projeto.nome}
-          </h1>
-          <p className="m-0 mt-2 text-on-painel-muted">
-            {projeto.financiador} · {projeto.empresaNome} ·{' '}
-            <span className="numeros font-normal">
-              {formatarData(projeto.inicio)} a {formatarData(projeto.fim)}
-            </span>
-          </p>
-          <div className="mt-4">
-            <EscalaTRL atual={projeto.trlAtual} meta={projeto.trlMeta} tom="painel" />
-          </div>
-          <p className="m-0 mt-4 text-pequeno text-on-painel-muted">
-            Participantes: {projeto.participantes.map((p) => p.nome.split(' ')[0]).join(', ')}
-          </p>
-        </div>
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b border-line pb-4">
+      <div className="min-w-0 max-w-[720px]">
+        <TituloPagina>{projeto.nome}</TituloPagina>
+        <TextoSecundario as="p" tamanho="corpo" className="mt-1">
+          {projeto.financiador} · {projeto.empresaNome} ·{' '}
+          {formatarData(projeto.inicio)} a {formatarData(projeto.fim)}
+        </TextoSecundario>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <EscalaTRL atual={projeto.trlAtual} meta={projeto.trlMeta} />
+        <GrupoAvatares
+          rotulo="Participantes do projeto"
+          pessoas={projeto.participantes.map((p) => ({ id: p.id, nome: p.nome, papel: p.papel, rotuloPapel: ROTULO_PAPEL[p.papel] }))}
+        />
         {acoes}
       </div>
-    </PainelEscuro>
+    </header>
   )
 }

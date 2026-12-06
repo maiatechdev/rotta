@@ -2,9 +2,7 @@ import iconeNegativo from '@/assets/brand/rotta-icone-negativo.webp'
 import logoNegativo from '@/assets/brand/rotta-logo-negativo.webp'
 import { SeletorPapel } from '@/features/sessao/SeletorPapel'
 import { useSessao } from '@/features/sessao/sessao'
-import { useProjetos } from '@/features/projetos/consultas'
 import { cn } from '@/lib/cn'
-import { diasEntre, formatarData, HOJE_DEMO } from '@/lib/datas'
 import { useTema } from '@/lib/tema'
 import { FolderOpen, LayoutDashboard, LogOut, Moon, Sun, Users, type LucideIcon } from 'lucide-react'
 import { Suspense } from 'react'
@@ -13,7 +11,6 @@ import type { Papel } from '@/domain/tipos'
 import { Botao } from './Botao'
 import { Carregando } from './EstadoTela'
 import { MarcaChevron } from './MarcaChevron'
-import { NumeroDestaque } from './NumeroDestaque'
 
 interface ItemMenu {
   para: string
@@ -28,27 +25,6 @@ const MENU: ItemMenu[] = [
   { para: '/organizacao', rotulo: 'Organização', Icone: Users, papeis: ['GestorPMO'] },
 ]
 
-/** Rodapé do menu: a prestação de contas mais próxima, sempre à vista para quem acompanha o prazo. */
-function ProximaPrestacao() {
-  const consulta = useProjetos()
-  const proxima = (consulta.data ?? [])
-    .filter((p) => p.status !== 'Concluído' && p.proximaPrestacaoContas >= HOJE_DEMO)
-    .sort((a, b) => a.proximaPrestacaoContas.localeCompare(b.proximaPrestacaoContas))[0]
-  if (!proxima) return null
-  const dias = diasEntre(HOJE_DEMO, proxima.proximaPrestacaoContas)
-  return (
-    <div className="relative mt-auto max-lg:hidden">
-      <p className="m-0 text-xs text-on-azul-principal/80">Próxima prestação de contas</p>
-      <p className="m-0 mt-1">
-        <NumeroDestaque valor={dias} unidade={dias === 1 ? 'dia' : 'dias'} tamanho="medio" />
-      </p>
-      <p className="m-0 mt-1 text-xs text-on-azul-principal/80">
-        {proxima.financiador} · <span className="numeros font-normal">{formatarData(proxima.proximaPrestacaoContas)}</span>
-      </p>
-    </div>
-  )
-}
-
 export function LayoutApp() {
   const { usuario, sair } = useSessao()
   const { tema, alternar } = useTema()
@@ -56,7 +32,7 @@ export function LayoutApp() {
 
   return (
     <div className="grid min-h-screen grid-cols-[64px_minmax(0,1fr)] lg:grid-cols-[224px_minmax(0,1fr)] print:block">
-      <aside className="relative flex flex-col gap-6 overflow-hidden border-r border-line bg-azul-principal p-2 text-on-azul-principal print:hidden lg:p-4">
+      <aside className="flex flex-col gap-6 border-r border-line bg-azul-principal p-2 text-on-azul-principal print:hidden lg:p-4">
         <img src={logoNegativo} alt="Rotta" className="hidden h-10 w-auto self-start mix-blend-lighten lg:block" />
         <img src={iconeNegativo} alt="Rotta" className="h-8 w-auto self-center mix-blend-lighten lg:hidden" />
         <nav aria-label="Principal">
@@ -85,8 +61,6 @@ export function LayoutApp() {
             ))}
           </ul>
         </nav>
-        <div aria-hidden className="padrao-chevrons pointer-events-none absolute inset-x-0 bottom-0 h-1/3 opacity-60 [background-position:right_-24px_bottom] max-lg:hidden" />
-        {usuario.papel !== 'Pesquisador' && <ProximaPrestacao />}
       </aside>
 
       <div className="flex min-w-0 flex-col">

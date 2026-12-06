@@ -33,7 +33,7 @@ import { ListaDefinicao } from '@/components/ListaDefinicao'
 import { LinkTexto } from '@/components/LinkTexto'
 import { MarcaChevron } from '@/components/MarcaChevron'
 import { MensagemErro } from '@/components/MensagemErro'
-import { NumeroDestaque, TituloNumerico } from '@/components/NumeroDestaque'
+import { TituloNumerico } from '@/components/NumeroDestaque'
 import { PainelLateral } from '@/components/PainelLateral'
 import { Passos } from '@/components/Passos'
 import { PilhaSelos } from '@/components/PilhaSelos'
@@ -266,10 +266,6 @@ export function Kit() {
           entregas para fazer agora
         </TituloNumerico>
       </Item>
-      <Item id="numero" nome="NumeroDestaque" arquivo="NumeroDestaque.tsx" nivel="Molécula">
-        <NumeroDestaque valor={61} unidade="dias" tamanho="medio" />
-        <NumeroDestaque valor={61} unidade="dias" tamanho="capa" />
-      </Item>
       <Item id="aviso" nome="Aviso" arquivo="Aviso.tsx" nivel="Molécula">
         <Aviso>Evidência enviada. A entrega agora está Aguardando aprovação e Carlos foi avisado.</Aviso>
       </Item>
@@ -418,8 +414,6 @@ export function Kit() {
             projetoNome={projeto.nome}
             entregasAprovadas={1}
             totalEntregas={4}
-            atrasadas={1}
-            primeiraAtrasada={{ titulo: 'Base de dados de ciclos de carga', caminho: '/kit' }}
             caminhoRelatorio="/kit"
           />
         </div>

@@ -23,23 +23,23 @@ Cores e raios em `src/styles/tokens.css`. Escala de tipografia em `src/styles/in
 | `text-pequeno` | 13 px | Notas, rótulos de campo, trilha |
 | `text-rotulo` | 12 px | Segunda linha de célula, rótulo de indicador |
 
-Tamanhos fora da escala existem só dentro de componentes, com motivo no próprio arquivo: tabela (14 px), título do cartão de opção (17 px), números de destaque (40, 56 e 72 px), título do cabeçalho do projeto (32 px) e posicionamento da tela de entrada (34 px).
+Tamanhos fora da escala existem só dentro de componentes, com motivo no próprio arquivo: tabela (14 px), título do cartão de opção (17 px), número do título numérico (56 px) e posicionamento da tela de entrada (34 px).
 
 ## Átomos
 
 | Componente | Arquivo | Para que serve | Usado em |
 | --- | --- | --- | --- |
-| `Botao`, `classesBotao` | `Botao.tsx` | Variantes primário, secundário, perigo, texto e painel (contorno sobre fundo escuro). `classesBotao` aplica o estilo a um `Link` | Todas |
+| `Botao`, `classesBotao` | `Botao.tsx` | Variantes primário, secundário, perigo e texto. `classesBotao` aplica o estilo a um `Link` | Todas |
 | `SeloEstado` | `SeloEstado.tsx` | Estado de entrega, marco ou projeto, sempre com ícone e texto | Por meio de `SeloEntrega`, `PilhaSelos`, relatório |
 | `LinkTexto` | `LinkTexto.tsx` | Link de navegação em texto, com alvo de 24 px | T2, T3, T4, listas |
 | `TextoSecundario` | `TextoSecundario.tsx` | Segunda linha de célula, nota, data de evento. Tons secundário, principal e atrasado; alinhamento no fim para contadores | Todas |
 | `TituloPagina` | `TituloPagina.tsx` | O h1 da página | `CabecalhoPagina`, T1 |
 | `MensagemErro` | `MensagemErro.tsx` | Erro em texto, anunciado quando vem de uma ação | T1, T5, T6, T9, painel de nova entrega |
 | `DataPrazo` | `DataPrazo.tsx` | Data com prazo relativo ("vence em 6 dias", "atrasada há 3 dias") | T2, T3, T4, T5, T8 |
-| `Avatar` | `Avatar.tsx` | Iniciais em quadrado; instituto em azul, empresa em contorno | T10, `GrupoAvatares` |
+| `Avatar` | `Avatar.tsx` | Iniciais em quadrado; instituto em azul de apoio (visível nos dois temas), empresa em contorno | T4, T10, `GrupoAvatares` |
 | `BarraProgresso` | `BarraProgresso.tsx` | Progresso contínuo; tom sobre fundo azul; decorativa quando o número está escrito | `RotaDeMarcos`, T6 |
 | `SegmentosChevron` | `SegmentosChevron.tsx` | Progresso em chevrons para contagens pequenas; aceita pesos | T2, T3, T9 |
-| `EscalaTRL` | `EscalaTRL.tsx` | TRL de 1 a 9 com atual e meta | T3, T4 |
+| `EscalaTRL` | `EscalaTRL.tsx` | TRL de 1 a 9 com atual e meta: "TRL 3, meta 6" | T3, T4 |
 | `MarcaChevron` | `MarcaChevron.tsx` | O chevron da marca como desenho (item ativo do menu) | `LayoutApp` |
 | `Divisoria` | `Divisoria.tsx` | Linha fina entre dois blocos | T1 |
 | `Campo`, `CampoTexto`, `Selecao`, `CampoUpload` | `Campo.tsx`, `CampoTexto.tsx`, `Selecao.tsx`, `CampoUpload.tsx` | Campos com rótulo visível, ajuda e erro ligados | T1, T3, T5, T6, T9, T10 |
@@ -49,20 +49,20 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 
 | Componente | Arquivo | Para que serve | Usado em |
 | --- | --- | --- | --- |
-| `SeloEntrega` | `SeloEntrega.tsx` | **A única regra de selo de entrega.** Hoje mostra estado e atraso; muda só aqui | T2, T3, T4, T5, T8 |
+| `SeloEntrega` | `SeloEntrega.tsx` | **A única regra de selo de entrega:** um selo só. Atrasada vence o estado, menos em Aguardando aprovação | T2, T3, T4, T5, T8 |
 | `PilhaSelos` | `PilhaSelos.tsx` | Selos de um projeto, um abaixo do outro | T3 |
 | `TituloSecao` | `TituloSecao.tsx` | Título de seção, subseção, rótulo ou coluna; contagem, ações e complemento | Todas |
 | `Secao` | `Secao.tsx` | Bloco com título, sem caixa | T5 |
 | `Trilha` | `Trilha.tsx` | "Projetos / projeto" | T5, T8, T9 |
-| `TituloNumerico`, `NumeroDestaque` | `NumeroDestaque.tsx` | Contagem como título; número de destaque com unidade | T3, T4, `FaixaPrestacao`, `LayoutApp` |
+| `TituloNumerico` | `NumeroDestaque.tsx` | Contagem como título | T3, T7 |
 | `Aviso` | `Aviso.tsx` | Retorno de uma ação que deu certo (`role="status"`) | T3, T5, T10 |
 | `Lista`, `ItemLista` | `Lista.tsx` | Listas em cartão, abertas, densas ou simples | T2, T4, T5, T8 |
-| `ItemEvidencia` | `ItemEvidencia.tsx` | Arquivo de evidência com a ação de abrir | T5 |
+| `ItemEvidencia` | `ItemEvidencia.tsx` | Arquivo de evidência: nome como link e botão "Abrir" | T5 |
 | `PreVisualizacao` | `PreVisualizacao.tsx` | PDF em quadro com borda fina ou imagem, no painel da evidência | T5 (`VerEvidencia`) |
 | `ItemComentario` | `ItemComentario.tsx` | Comentário com autor e data | T5 |
-| `ItemAtividade` | `ItemAtividade.tsx` | Evento da atividade recente | T2 |
+| `ItemAtividade` | `ItemAtividade.tsx` | Evento da atividade recente, sem ícone; o texto é link quando há entrega | T2 |
 | `IdentidadePessoa` | `IdentidadePessoa.tsx` | Avatar, nome e detalhe | T10 |
-| `GrupoAvatares` | `GrupoAvatares.tsx` | Participantes em avatares, nome e papel no tooltip | Pronto para a Etapa 3 (T4) |
+| `GrupoAvatares` | `GrupoAvatares.tsx` | Participantes em avatares, nome e papel no tooltip | `CabecalhoProjeto` (T4, T7) |
 | `Passos` | `Passos.tsx` | Passos horizontais (assistente) ou verticais (ciclo da entrega). Substitui `PassosDoEstado` | T5, T9 |
 | `Cartao` | `Cartao.tsx` | Superfície com borda fina, com ou sem preenchimento | T5, T9 |
 | `CartaoOpcao` | `CartaoOpcao.tsx` | Escolha única em cartão, com rádio nativo | T9 |
@@ -80,18 +80,17 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 
 | Componente | Arquivo | Para que serve | Usado em |
 | --- | --- | --- | --- |
-| `LayoutApp` | `LayoutApp.tsx` | Menu lateral, barra superior, tema | Todas após o login |
+| `LayoutApp` | `LayoutApp.tsx` | Menu lateral liso (sem textura nem contagem de prazo), barra superior, tema | Todas após o login |
 | `Tabela`, `Cabeca`, `Th`, `Linha`, `Td` | `Tabela.tsx` | Tabela padrão (cartão) ou documento (relatório). `Td` tem `forte`, `numerico` e `semQuebra` | T2, T3, T4, T8, T10 |
 | `TabelaEntregas` | `TabelaEntregas.tsx` | A única tabela de entregas, com colunas configuráveis | T2, T3, T4 |
 | `ListaAprovacoes` | `ListaAprovacoes.tsx` | O que espera a decisão da empresa | T3 (Carlos), T7 |
 | `RotaDeMarcos` | `RotaDeMarcos.tsx` | Marcos no tempo, "hoje" e prestação de contas | T2, T4, T9 |
 | `CabecalhoPagina` | `CabecalhoPagina.tsx` | Título, descrição e ações da página | Todas |
-| `CabecalhoProjeto` | `CabecalhoProjeto.tsx` | Cabeçalho do projeto. Na Etapa 3, a curadoria troca o desenho só aqui | T4, T7 |
-| `FaixaPrestacao` | `FaixaPrestacao.tsx` | Destaque da prestação de contas da gestora. Na Etapa 3, muda só aqui | T2 |
+| `CabecalhoProjeto` | `CabecalhoProjeto.tsx` | Cabeçalho claro e compacto: título, dados, TRL e participantes | T4, T7 |
+| `FaixaPrestacao` | `FaixaPrestacao.tsx` | Cabeçalho de seção claro da prestação de contas, com a linha de marcos | T2 |
 | `PainelMarca` | `PainelMarca.tsx` | Lado da marca da tela de entrada | T1 |
 | `FolhaDocumento`, `CabecalhoDocumento` | `FolhaDocumento.tsx`, `CabecalhoDocumento.tsx` | A folha do relatório e o cabeçalho do documento | T8 |
 | `NaoEncontrada` | `NaoEncontrada.tsx` | Página 404 | Rota desconhecida |
-| `PainelEscuro` | `PainelEscuro.tsx` | Painel escuro de destaque. Sai na Etapa 3 (guardrail de AI slop) | `CabecalhoProjeto`, `FaixaPrestacao` |
 
 ## Específicos de uma funcionalidade
 
@@ -109,6 +108,10 @@ Em `src/features/`: `SeletorPapel` (modo demonstração), `DecisaoDaEmpresa`, `R
 ## Removidos na Etapa 2 (03/12/2026)
 
 `PassosDoEstado` (virou `Passos`), `AguardandoSuaAprovacao` (virou `ListaAprovacoes`), `TabelaDeEntregas`, `TabelaPessoal` e a tabela de entregas do marco (viraram `TabelaEntregas`), `Monograma` (virou `Avatar`), `Secao` interno da Entrega, as cópias de `nomeDe`, `primeiroNome` e `caminhoEntrega`.
+
+## Removidos na Etapa 3 (06/12/2026)
+
+`PainelEscuro`, `NumeroDestaque` (o número de capa), a variante `painel` de `Botao`, `EscalaTRL`, `SegmentosChevron` e `RotaDeMarcos`, o rodapé de prestação de contas do menu e a classe `padrao-chevrons`. Saíram pela curadoria de 03/12: não usar de novo.
 
 ## Pendências de design
 

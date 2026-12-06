@@ -43,12 +43,12 @@ A Rotta é uma ferramenta séria de gestão. Movimento existe só para dar retor
 
 Itens encontrados nas telas atuais. Corrigir antes da banca:
 
-- [ ] **Menu lateral:** padrão de chevrons decorativos no fundo, em todas as telas. Remover.
-- [ ] **Menu lateral:** bloco "Próxima prestação de contas 61 dias" repete o destaque da Visão geral e aparece até para o Carlos (empresa), que não presta contas ao financiador. Remover do menu, ou mostrar só para a gestora e fora da Visão geral.
-- [ ] **T2 Visão geral:** painel escuro gigante com "61 dias" em tamanho de capa. Reduzir para um cabeçalho de seção claro, com o número em tamanho de título, mantendo a linha de marcos.
-- [ ] **T2 Visão geral:** linha de entrega atrasada com dois selos ("Em execução" e "Atrasada há 4 dias"). Mostrar só "Atrasada há 4 dias".
-- [ ] **T2 Visão geral:** itens de "Atividade recente" com chevron na frente, sem serem links. Trocar por avatar com iniciais ou tornar o item clicável para a entrega.
-- [ ] **T4 Workspace:** cabeçalho do projeto em painel escuro ocupando um terço da tela. Trocar por cabeçalho claro e compacto (título, uma linha de metadados, TRL e avatares na mesma faixa), deixando a linha do tempo de marcos como protagonista.
-- [ ] **T4 Workspace:** "Participantes: Marina, Rafael, Júlia, Carlos" em texto corrido. Trocar por avatares.
-- [ ] **T4 Workspace:** "TRL 3 de 6" lê como se a escala fosse até 6. Usar "TRL 3, meta 6" com a escala de 1 a 9.
-- [ ] **T5 Entrega:** evidência sem ação visível para abrir ou baixar. Mostrar o nome do arquivo como link e um botão "Abrir".
+- [x] **Menu lateral:** padrão de chevrons decorativos no fundo, em todas as telas. Remover. Feito em 06/12: removido de `LayoutApp` e a classe `padrao-chevrons` saiu do CSS.
+- [x] **Menu lateral:** bloco "Próxima prestação de contas 61 dias" repete o destaque da Visão geral e aparece até para o Carlos (empresa), que não presta contas ao financiador. Remover do menu, ou mostrar só para a gestora e fora da Visão geral. Feito em 06/12: o bloco saiu do menu (`LayoutApp`). A contagem fica só na Visão geral da gestora.
+- [x] **T2 Visão geral:** painel escuro gigante com "61 dias" em tamanho de capa. Reduzir para um cabeçalho de seção claro, com o número em tamanho de título, mantendo a linha de marcos. Feito em 06/12: `FaixaPrestacao` virou cabeçalho de seção claro, com "61 dias" em tamanho de título e a linha de marcos logo abaixo. A frase de atraso repetida saiu (a aba Atrasadas já mostra).
+- [x] **T2 Visão geral:** linha de entrega atrasada com dois selos ("Em execução" e "Atrasada há 4 dias"). Mostrar só "Atrasada há 4 dias". Feito em 06/12: `SeloEntrega` mostra um selo só em todas as telas. Atrasada vence o estado, menos em Aguardando aprovação.
+- [x] **T2 Visão geral:** itens de "Atividade recente" com chevron na frente, sem serem links. Trocar por avatar com iniciais ou tornar o item clicável para a entrega. Feito em 06/12: o chevron saiu de `ItemAtividade`. Quando o evento é de uma entrega, o texto é link para ela.
+- [x] **T4 Workspace:** cabeçalho do projeto em painel escuro ocupando um terço da tela. Trocar por cabeçalho claro e compacto (título, uma linha de metadados, TRL e avatares na mesma faixa), deixando a linha do tempo de marcos como protagonista. Feito em 06/12: `CabecalhoProjeto` claro e compacto. `PainelEscuro` foi removido do kit.
+- [x] **T4 Workspace:** "Participantes: Marina, Rafael, Júlia, Carlos" em texto corrido. Trocar por avatares. Feito em 06/12: `GrupoAvatares`, com nome e papel no tooltip e no leitor de tela.
+- [x] **T4 Workspace:** "TRL 3 de 6" lê como se a escala fosse até 6. Usar "TRL 3, meta 6" com a escala de 1 a 9. Feito em 06/12: `EscalaTRL` diz "TRL 3, meta 6" (vale também para Projetos).
+- [x] **T5 Entrega:** evidência sem ação visível para abrir ou baixar. Mostrar o nome do arquivo como link e um botão "Abrir". Feito em 06/12: em `ItemEvidencia`, o nome do arquivo é link e há o botão "Abrir".

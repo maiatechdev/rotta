@@ -22,7 +22,7 @@ import { useProjeto, useProjetos, useVisaoGeral } from './consultas'
 function RotaDoProjeto({ projetoId, prestacao }: { projetoId: string; prestacao: string }) {
   const consulta = useProjeto(projetoId)
   if (!consulta.data) return null
-  return <RotaDeMarcos marcos={consulta.data.marcos} inicio={consulta.data.inicio} hoje={HOJE_DEMO} prestacao={prestacao} compacta tom="painel" />
+  return <RotaDeMarcos marcos={consulta.data.marcos} inicio={consulta.data.inicio} hoje={HOJE_DEMO} prestacao={prestacao} compacta />
 }
 
 const comProjeto = (itens: Array<{ entrega: Entrega; projetoNome: string }>): ItemEntrega[] =>
@@ -133,7 +133,6 @@ export function VisaoGeral() {
           const naAba = new Set((aba === 'atrasadas' ? dados.atrasos : dados.aguardando).map((i) => i.entrega.id))
           const outrosPrazos = dados.proximosPrazos.filter((i) => !naAba.has(i.entrega.id))
           const prestacao = dados.proximaPrestacao
-          const primeira = dados.atrasos[0]?.entrega
           return (
             <>
               {prestacao && (
@@ -143,8 +142,6 @@ export function VisaoGeral() {
                   projetoNome={prestacao.projetoNome}
                   entregasAprovadas={prestacao.entregasAprovadas}
                   totalEntregas={prestacao.totalEntregas}
-                  atrasadas={dados.atrasadas}
-                  primeiraAtrasada={primeira && { titulo: primeira.titulo, caminho: caminhoEntrega(primeira) }}
                   caminhoRelatorio={`${caminhoProjeto(prestacao.projetoId)}/relatorio`}
                   rota={<RotaDoProjeto projetoId={prestacao.projetoId} prestacao={prestacao.data} />}
                 />

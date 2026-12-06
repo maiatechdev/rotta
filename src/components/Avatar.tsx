@@ -3,7 +3,7 @@ import { iniciais } from '@/lib/pessoas'
 
 interface Props {
   nome: string
-  /** Instituto em azul de marca; empresa parceira em contorno. A diferença também está no texto ao lado ou no tooltip. */
+  /** Instituto em azul de apoio (visível nos dois temas); empresa parceira em contorno. A diferença também está no texto ao lado ou no tooltip. */
   organizacao: 'instituto' | 'empresa'
   tamanho?: 'pequeno' | 'medio'
   /**
@@ -23,7 +23,7 @@ export function Avatar({ nome, organizacao, tamanho = 'medio', rotulado = false 
       className={cn(
         'flex shrink-0 items-center justify-center rounded-md font-semibold',
         tamanho === 'medio' ? 'size-9 text-pequeno' : 'size-7 text-xs',
-        organizacao === 'instituto' ? 'bg-azul-principal text-on-azul-principal' : 'border border-line-strong bg-raised text-ink',
+        organizacao === 'instituto' ? 'bg-apoio text-on-apoio' : 'border border-line-strong bg-raised text-ink',
       )}
     >
       {iniciais(nome)}

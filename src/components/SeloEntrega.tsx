@@ -12,8 +12,9 @@ interface Props {
 }
 
 /**
- * O estado de uma entrega em selo. Esta é a única regra de selo de entrega do produto:
- * qualquer mudança (por exemplo, um selo só) acontece aqui e vale para todas as telas.
+ * O estado de uma entrega em um selo só. Esta é a única regra de selo de entrega do produto.
+ * Regra (curadoria de 03/12/2026): atrasada vence o estado, menos quando a entrega já espera a
+ * aprovação da empresa, porque aí a próxima ação é de outra pessoa. O prazo fica escrito ao lado.
  */
 export function SeloEntrega({ entrega, rotuloAtraso = 'relativo', soAtraso = false }: Props) {
   const atrasada = estaAtrasada(entrega, HOJE_DEMO)
@@ -21,10 +22,6 @@ export function SeloEntrega({ entrega, rotuloAtraso = 'relativo', soAtraso = fal
     <SeloEstado estado="Atrasada" rotulo={rotuloAtraso === 'relativo' ? prazoRelativo(entrega.prazo, HOJE_DEMO, 'Atrasada') : undefined} />
   )
   if (soAtraso) return seloAtraso || null
-  return (
-    <span className="inline-flex flex-wrap gap-1">
-      <SeloEstado estado={entrega.estado} />
-      {seloAtraso}
-    </span>
-  )
+  if (seloAtraso && entrega.estado !== 'Aguardando aprovação') return seloAtraso
+  return <SeloEstado estado={entrega.estado} />
 }

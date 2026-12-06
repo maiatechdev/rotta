@@ -16,10 +16,6 @@
   --color-acento-ink: var(--acento-ink);
   --color-aprovado: var(--aprovado);
   --color-atrasado: var(--atrasado);
-  --color-painel: var(--painel);
-  --color-on-painel: var(--on-painel);
-  --color-on-painel-muted: var(--on-painel-muted);
-  --color-painel-linha: var(--painel-linha);
 
   --text-rotulo: 12px;
   --text-pequeno: 13px;
@@ -85,12 +81,6 @@
 }
 
 /* Chevrons de marca em tom muito baixo, só como textura de painel escuro. */
-.padrao-chevrons {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='96' fill='none'%3E%3Cpath d='M14 8 L46 48 L14 88' stroke='white' stroke-opacity='0.08' stroke-width='10' stroke-linecap='square'/%3E%3C/svg%3E");
-  background-size: 64px 96px;
-  background-position: right center;
-}
-
 .numero-display {
   font-variant-numeric: tabular-nums;
   font-weight: 700;

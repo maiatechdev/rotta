@@ -235,7 +235,7 @@ export function Workspace() {
             projeto={projeto}
             acoes={
               usuario.papel === 'GestorPMO' && (
-                <Link to={`${caminhoProjeto(projeto.id)}/relatorio`} className={classesBotao('painel')}>
+                <Link to={`${caminhoProjeto(projeto.id)}/relatorio`} className={classesBotao('secundario')}>
                   Relatório do período
                 </Link>
               )

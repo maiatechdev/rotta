@@ -1,5 +1,4 @@
 import { formatarData } from '@/lib/datas'
-import { ChevronRight } from 'lucide-react'
 import { LinkTexto } from './LinkTexto'
 import { ItemLista } from './Lista'
 import { TextoSecundario } from './TextoSecundario'
@@ -11,23 +10,20 @@ interface Props {
   para?: string
 }
 
-/** Um evento da atividade recente: o que aconteceu e quando. */
+/** Um evento da atividade recente: o que aconteceu e quando. Sem ícone: quando há entrega, o texto é o link. */
 export function ItemAtividade({ texto, data, para }: Props) {
   return (
-    <ItemLista disposicao="icone">
-      <ChevronRight aria-hidden size={16} strokeWidth={2} className="mt-1 shrink-0 text-muted" />
-      <div>
-        {para ? (
-          <LinkTexto to={para} tom="herdado">
-            {texto}
-          </LinkTexto>
-        ) : (
-          texto
-        )}
-        <TextoSecundario numeros>
-          <time dateTime={data}>{formatarData(data)}</time>
-        </TextoSecundario>
-      </div>
+    <ItemLista>
+      {para ? (
+        <LinkTexto to={para} tom="herdado">
+          {texto}
+        </LinkTexto>
+      ) : (
+        <div>{texto}</div>
+      )}
+      <TextoSecundario numeros>
+        <time dateTime={data}>{formatarData(data)}</time>
+      </TextoSecundario>
     </ItemLista>
   )
 }

@@ -3,13 +3,11 @@ import { cn } from '@/lib/cn'
 interface Props {
   atual: number
   meta: number
-  tom?: 'padrao' | 'painel'
   className?: string
 }
 
 /** Escala de maturidade de 1 a 9: células cheias até o nível atual e contorno na meta. */
-export function EscalaTRL({ atual, meta, tom = 'padrao', className }: Props) {
-  const painel = tom === 'painel'
+export function EscalaTRL({ atual, meta, className }: Props) {
   return (
     <div
       role="img"
@@ -24,17 +22,7 @@ export function EscalaTRL({ atual, meta, tom = 'padrao', className }: Props) {
               key={nivel}
               className={cn(
                 'h-2.5 w-2.5 rounded-sm border',
-                nivel <= atual
-                  ? painel
-                    ? 'border-on-painel bg-on-painel'
-                    : 'border-apoio bg-apoio'
-                  : nivel === meta
-                    ? painel
-                      ? 'border-on-painel bg-transparent'
-                      : 'border-apoio bg-transparent'
-                    : painel
-                      ? 'border-on-painel/25 bg-on-painel/25'
-                      : 'border-line bg-line',
+                nivel <= atual ? 'border-apoio bg-apoio' : nivel === meta ? 'border-apoio bg-transparent' : 'border-line bg-line',
               )}
             />
           )
@@ -42,7 +30,7 @@ export function EscalaTRL({ atual, meta, tom = 'padrao', className }: Props) {
       </span>
       <span aria-hidden className="numeros text-pequeno">
         TRL {atual}
-        <span className={cn('font-normal', painel ? 'text-on-painel-muted' : 'text-muted')}> de {meta}</span>
+        <span className={'font-normal text-muted'}>, meta {meta}</span>
       </span>
     </div>
   )

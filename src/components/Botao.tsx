@@ -1,7 +1,7 @@
 import { cn } from '@/lib/cn'
 import type { ComponentProps } from 'react'
 
-type Variante = 'primario' | 'secundario' | 'perigo' | 'texto' | 'painel'
+type Variante = 'primario' | 'secundario' | 'perigo' | 'texto'
 
 const BASE =
   'inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-corpo font-semibold ' +
@@ -12,8 +12,6 @@ const VARIANTES: Record<Variante, string> = {
   secundario: 'border border-line-strong bg-raised text-ink hover:bg-surface',
   perigo: 'border border-atrasado bg-raised text-atrasado hover:bg-surface',
   texto: 'px-2 text-apoio hover:underline',
-  /** Contorno claro sobre o painel escuro. */
-  painel: 'border border-on-painel text-on-painel hover:bg-on-painel/10',
 }
 
 /** Classes do botão, para aplicar também em `<Link>`. */

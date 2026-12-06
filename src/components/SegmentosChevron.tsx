@@ -6,8 +6,6 @@ interface Props {
   total: number
   /** Nome lido por leitores de tela, por exemplo "Entregas aprovadas". */
   rotulo: string
-  /** `painel` ajusta as cores para o fundo escuro. */
-  tom?: 'padrao' | 'painel'
   /** Largura relativa de cada segmento (por exemplo, meses de cada marco). Sem isso, todos iguais. */
   pesos?: number[]
   /** Só desenho, sem papel de progresso: quando a informação já está escrita ao lado. */
@@ -16,9 +14,9 @@ interface Props {
 }
 
 /** Progresso em segmentos de chevron, para contagens pequenas (marcos, entregas do período). */
-export function SegmentosChevron({ valor, total, rotulo, tom = 'padrao', pesos, decorativo = false, className }: Props) {
-  const cheio = tom === 'painel' ? 'bg-on-painel' : 'bg-apoio'
-  const vazio = tom === 'painel' ? 'bg-on-painel/25' : 'bg-line'
+export function SegmentosChevron({ valor, total, rotulo, pesos, decorativo = false, className }: Props) {
+  const cheio = 'bg-apoio'
+  const vazio = 'bg-line'
   return (
     <div
       role={decorativo ? undefined : 'progressbar'}

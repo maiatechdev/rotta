@@ -22,7 +22,6 @@ interface Props {
   onSelecionar?: (id: string) => void
   /** Versão baixa, sem progresso por marco, para painéis. */
   compacta?: boolean
-  tom?: 'padrao' | 'painel'
 }
 
 interface Trecho {
@@ -57,10 +56,9 @@ function posicaoDe(data: DataISO, trechos: Trecho[]): number {
  * "hoje" (o laranja da tela) e a bandeira da prestação de contas. O estado de cada marco é
  * sempre escrito, nunca só colorido.
  */
-export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, onSelecionar, compacta, tom = 'padrao' }: Props) {
+export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, onSelecionar, compacta }: Props) {
   const trechos = trechosDe(marcos, inicio)
   const ultimoPrazo = marcos.at(-1)?.prazo ?? inicio
-  const painel = tom === 'painel'
   const mostrarHoje = hoje >= inicio && hoje <= ultimoPrazo
   const posicaoHoje = mostrarHoje ? posicaoDe(hoje, trechos) : 0
   // A largura total garante o mínimo no trecho mais curto sem distorcer a proporção entre eles.
@@ -98,7 +96,7 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
               }
             >
               <span aria-hidden style={{ clipPath: TRIANGULO_ABAIXO }} className="mt-0.5 block h-3 w-3 bg-acento" />
-              <span className={cn('numeros text-xs', painel ? 'text-on-painel' : 'text-ink')}>
+              <span className={cn('numeros text-xs', 'text-ink')}>
                 hoje, {formatarData(hoje).slice(0, 5)}
               </span>
             </div>
@@ -109,7 +107,7 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
         {mostrarBandeira && (
           <span
             aria-hidden
-            className={cn('pointer-events-none absolute -bottom-2 h-2 w-0.5 -translate-x-1/2', painel ? 'bg-on-painel' : 'bg-ink')}
+            className={cn('pointer-events-none absolute -bottom-2 h-2 w-0.5 -translate-x-1/2', 'bg-ink')}
             style={{ left: `${posicaoBandeira}%` }}
           />
         )}
@@ -120,7 +118,7 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
             const concluido = marco.estado === 'Concluído'
             const conteudo = (
               <>
-                <span className={cn('text-xs', selecionado ? 'text-on-apoio' : painel ? 'text-on-painel-muted' : 'text-muted')}>
+                <span className={cn('text-xs', selecionado ? 'text-on-apoio' : 'text-muted')}>
                   Marco {marco.ordem} · {formatarData(marco.prazo)}
                 </span>
                 <span className={cn('font-semibold leading-5', compacta && 'text-pequeno')}>{marco.titulo}</span>
@@ -164,9 +162,7 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
               indice === 0 ? 'pl-4' : 'pl-7',
               selecionado
                 ? 'bg-apoio text-on-apoio'
-                : painel
-                  ? 'bg-on-painel/10 text-on-painel'
-                  : 'bg-raised text-ink',
+                : 'bg-raised text-ink',
             )
             const estilo = { clipPath: formaChevron(14, indice === 0) }
             return (
@@ -198,7 +194,7 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
               className={cn(
                 'absolute top-2 flex items-center gap-1 whitespace-nowrap text-xs',
                 bandeiraNoFim && 'flex-row-reverse',
-                painel ? 'text-on-painel' : 'text-ink',
+                'text-ink',
               )}
               style={
                 bandeiraNoFim
