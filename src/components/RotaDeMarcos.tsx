@@ -162,7 +162,7 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
               'flex h-full w-full flex-col gap-1 py-3 pr-6 text-left',
               indice === 0 ? 'pl-4' : 'pl-7',
               selecionado
-                ? 'bg-apoio text-on-apoio'
+                ? 'bg-apoio-forte text-on-apoio'
                 : 'bg-raised text-ink',
             )
             const estilo = { clipPath: formaChevron(14, indice === 0) }
@@ -276,7 +276,7 @@ function RotaVertical({ marcos, hoje, prestacao, selecionadoId, onSelecionar }: 
         )
         const classes = cn(
           'flex w-full items-start justify-between gap-4 rounded-md px-3 py-2.5 text-left',
-          selecionado ? 'bg-apoio text-on-apoio' : 'text-ink',
+          selecionado ? 'bg-apoio-forte text-on-apoio' : 'text-ink',
         )
         return [
           antesDe(hoje, i) && hoje && <Marcador key={`hoje-${marco.id}`} tipo="hoje" data={hoje} />,

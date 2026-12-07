@@ -25,7 +25,7 @@ export function BarraProgresso({ valor, total, rotulo, tom = 'padrao', decorativ
       aria-valuenow={decorativa ? undefined : valor}
       className={cn('h-1 w-full rounded-sm', sobreApoio ? 'bg-on-apoio/30' : 'bg-line')}
     >
-      <div className={cn('h-1 rounded-sm', sobreApoio ? 'bg-on-apoio' : 'bg-apoio')} style={{ width: `${percentual}%` }} />
+      <div className={cn('h-1 rounded-sm', sobreApoio ? 'bg-on-apoio' : 'bg-apoio-forte')} style={{ width: `${percentual}%` }} />
     </div>
   )
 }

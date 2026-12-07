@@ -11,13 +11,13 @@
   --line: #e2e8f0;
   --line-strong: #718096;
   --azul-apoio: #2563eb;
+  /* Azul de preenchimento (botão primário, marco selecionado, progresso). No claro é o mesmo azul de apoio. */
+  --azul-preenchimento: #2563eb;
   --on-azul-apoio: #ffffff;
   --acento: #f57c00;
   --acento-ink: #b45309;
   --aprovado: #15803d;
   --atrasado: #b91c1c;
-
-  /* Painel escuro de destaque (um por tela). */
 
   --space-1: 4px;
   --space-2: 8px;
@@ -32,36 +32,21 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema='claro']) {
-    --surface: #0b1f44;
-    --surface-raised: #13294f;
-    --ink: #f5f7fa;
-    --ink-muted: #a7b4c8;
-    --line: #22375e;
-    --line-strong: #6b7fa3;
-    --azul-apoio: #7aa2f7;
-    --on-azul-apoio: #0b1f44;
-    --acento-ink: #fdba74;
-    --aprovado: #4ade80;
-    --atrasado: #f87171;
-    color-scheme: dark;
-  }
-}
-
 :root[data-tema='escuro'],
 [data-tema='escuro'] {
-  --surface: #0b1f44;
-  --surface-raised: #13294f;
-  --ink: #f5f7fa;
-  --ink-muted: #a7b4c8;
-  --line: #22375e;
-  --line-strong: #6b7fa3;
-  --azul-apoio: #7aa2f7;
-  --on-azul-apoio: #0b1f44;
-  --acento-ink: #fdba74;
-  --aprovado: #4ade80;
-  --atrasado: #f87171;
+  /* Grafite (07/12/2026): fundo neutro, menu em azul de marca, preenchimento no azul da marca com texto branco. */
+  --surface: #14171c;
+  --surface-raised: #1b1f26;
+  --ink: #e8ebf0;
+  --ink-muted: #a3acb9;
+  --line: #2c323c;
+  --line-strong: #78828f;
+  --azul-apoio: #8cb2ff;
+  --azul-preenchimento: #2f6ae8;
+  --on-azul-apoio: #ffffff;
+  --acento-ink: #f5b266;
+  --aprovado: #5fd08a;
+  --atrasado: #ff8a8a;
   color-scheme: dark;
 }
 
@@ -75,6 +60,7 @@
     --line: #e2e8f0;
     --line-strong: #718096;
     --azul-apoio: #2563eb;
+    --azul-preenchimento: #2563eb;
     --on-azul-apoio: #ffffff;
     --acento-ink: #b45309;
     --aprovado: #15803d;
@@ -83,7 +69,7 @@
   }
 }
 
-/* Região forçada no tema claro, mesmo com o sistema no escuro (rota /kit). */
+/* Região forçada no tema claro, mesmo com o tema escuro escolhido (folha do relatório, rota /kit). */
 :root [data-tema='claro'] {
   --azul-principal: #0b1f44;
   --on-azul-principal: #ffffff;
@@ -95,6 +81,7 @@
   --line: #e2e8f0;
   --line-strong: #718096;
   --azul-apoio: #2563eb;
+  --azul-preenchimento: #2563eb;
   --on-azul-apoio: #ffffff;
   --acento: #f57c00;
   --acento-ink: #b45309;

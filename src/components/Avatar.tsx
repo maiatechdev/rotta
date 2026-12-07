@@ -23,7 +23,7 @@ export function Avatar({ nome, organizacao, tamanho = 'medio', rotulado = false 
       className={cn(
         'flex shrink-0 items-center justify-center rounded-md font-semibold',
         tamanho === 'medio' ? 'size-9 text-pequeno' : 'size-7 text-rotulo',
-        organizacao === 'instituto' ? 'bg-apoio text-on-apoio' : 'border border-line-strong bg-raised text-ink',
+        organizacao === 'instituto' ? 'bg-apoio-forte text-on-apoio' : 'border border-line-strong bg-raised text-ink',
       )}
     >
       {iniciais(nome)}

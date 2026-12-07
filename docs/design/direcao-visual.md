@@ -31,24 +31,33 @@ Consumir sempre por variável CSS, definida em `src/styles/tokens.css`.
 | --- | --- | --- | --- |
 | `--azul-principal` | #0B1F44 | #0B1F44 | Menu lateral e cabeçalhos de destaque |
 | `--on-azul-principal` | #FFFFFF | #FFFFFF | Texto e logo sobre o azul principal |
-| `--surface` | #F5F7FA | #0B1F44 | Fundo da página |
-| `--surface-raised` | #FFFFFF | #13294F | Cards, tabelas, painéis, modais |
-| `--ink` | #0B1F44 | #F5F7FA | Texto principal |
-| `--ink-muted` | #475569 | #A7B4C8 | Texto secundário e metadados |
+| `--surface` | #F5F7FA | #14171C | Fundo da página |
+| `--surface-raised` | #FFFFFF | #1B1F26 | Cards, tabelas, painéis, modais |
+| `--ink` | #0B1F44 | #E8EBF0 | Texto principal |
+| `--ink-muted` | #475569 | #A3ACB9 | Texto secundário e metadados |
 | `--cinza-escuro` | #334155 | #334155 | Estrutura e chevrons |
-| `--line` | #E2E8F0 | #22375E | Divisórias. Nunca como única borda de campo |
-| `--line-strong` | #718096 | #6B7FA3 | Bordas de campos |
-| `--azul-apoio` | #2563EB | #7AA2F7 | Botão primário, links, progresso, Em execução |
-| `--on-azul-apoio` | #FFFFFF | #0B1F44 | Texto do botão primário |
+| `--line` | #E2E8F0 | #2C323C | Divisórias. Nunca como única borda de campo |
+| `--line-strong` | #718096 | #78828F | Bordas de campos |
+| `--azul-apoio` | #2563EB | #8CB2FF | Links, abas, foco, Em execução (azul como texto ou linha) |
+| `--azul-preenchimento` | #2563EB | #2F6AE8 | Botão primário, marco selecionado, progresso, avatar do instituto (azul como preenchimento). Classe `bg-apoio-forte` |
+| `--on-azul-apoio` | #FFFFFF | #FFFFFF | Texto sobre o azul de preenchimento |
 | `--acento` | #F57C00 | #F57C00 | Só preenchimento. Um destaque por tela |
-| `--acento-ink` | #B45309 | #FDBA74 | Texto de Aguardando aprovação |
-| `--aprovado` | #15803D | #4ADE80 | Aprovada |
-| `--atrasado` | #B91C1C | #F87171 | Atrasada, erros, ação destrutiva |
+| `--acento-ink` | #B45309 | #F5B266 | Texto de Aguardando aprovação |
+| `--aprovado` | #15803D | #5FD08A | Aprovada |
+| `--atrasado` | #B91C1C | #FF8A8A | Atrasada, erros, ação destrutiva |
 
 Regras:
 
 - Texto sobre `--acento` usa `--azul-principal`. Nunca branco (contraste 2,7:1).
-- No escuro, `--surface` é igual a `--azul-principal`. O menu lateral precisa de uma borda `--line` para se separar do conteúdo.
+- **Tema padrão:** o claro, sempre, qualquer que seja o tema do sistema. O escuro só vale se a pessoa escolher pela lua, e a escolha fica guardada (decisão de 07/12/2026).
+- **Escuro "Grafite"** (07/12/2026):
+  - fundo grafite neutro;
+  - menu no azul-marinho da marca, como no claro;
+  - preenchimento no azul da marca com texto branco (4,8:1);
+  - azul claro (#8CB2FF) só para texto e linha.
+
+  O azul-marinho na tela inteira foi rejeitado na curadoria.
+- A folha do relatório fica sempre clara, porque representa o papel.
 - O contraste mínimo é 4,5:1. Os valores vêm do design system; a auditoria do impeccable confere nos dois temas.
 
 ## Estados de entrega

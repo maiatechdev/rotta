@@ -22,7 +22,7 @@ export function EscalaTRL({ atual, meta, className }: Props) {
               key={nivel}
               className={cn(
                 'h-2.5 w-2.5 rounded-sm border',
-                nivel <= atual ? 'border-apoio bg-apoio' : nivel === meta ? 'border-apoio bg-transparent' : 'border-line-strong bg-transparent',
+                nivel <= atual ? 'border-apoio-forte bg-apoio-forte' : nivel === meta ? 'border-apoio-forte bg-transparent' : 'border-line-strong bg-transparent',
               )}
             />
           )

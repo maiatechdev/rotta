@@ -37,7 +37,7 @@ export function Passos({ passos, rotulo, orientacao = 'vertical' }: Props) {
               className={cn(
                 'flex h-11 items-center gap-2 pr-5 font-semibold',
                 i === 0 ? 'pl-4' : 'pl-7',
-                passo.estado === 'atual' ? 'bg-apoio text-on-apoio' : passo.estado === 'feito' ? 'bg-raised text-ink' : 'bg-line text-muted',
+                passo.estado === 'atual' ? 'bg-apoio-forte text-on-apoio' : passo.estado === 'feito' ? 'bg-raised text-ink' : 'bg-line text-muted',
               )}
             >
               {passo.estado === 'feito' ? (
@@ -68,7 +68,7 @@ export function Passos({ passos, rotulo, orientacao = 'vertical' }: Props) {
         return (
           <li key={passo.rotulo} aria-current={agora ? 'step' : undefined} className="relative flex gap-3 pb-5 last:pb-0">
             {i < passos.length - 1 && (
-              <span aria-hidden className={cn('absolute left-[9px] top-5 h-[calc(100%-12px)] w-0.5', feito ? 'bg-apoio' : 'bg-line')} />
+              <span aria-hidden className={cn('absolute left-[9px] top-5 h-[calc(100%-12px)] w-0.5', feito ? 'bg-apoio-forte' : 'bg-line')} />
             )}
             <span
               aria-hidden
@@ -76,11 +76,11 @@ export function Passos({ passos, rotulo, orientacao = 'vertical' }: Props) {
               className={cn(
                 'relative mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2',
                 assenta && 'animate-aparece',
-                feito ? 'border-apoio bg-apoio text-on-apoio' : agora ? 'border-apoio bg-raised' : 'border-line-strong bg-raised',
+                feito ? 'border-apoio-forte bg-apoio-forte text-on-apoio' : agora ? 'border-apoio-forte bg-raised' : 'border-line-strong bg-raised',
               )}
             >
               {feito && <Check size={12} strokeWidth={3} />}
-              {agora && <span className="size-2 rounded-full bg-apoio" />}
+              {agora && <span className="size-2 rounded-full bg-apoio-forte" />}
             </span>
             <span className="min-w-0">
               <span className={cn('block leading-6', agora ? 'font-semibold' : feito ? '' : 'text-muted')}>

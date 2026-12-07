@@ -12,7 +12,7 @@ Todos em `src/components/`. A rota `/kit` (só em desenvolvimento, `npm run dev`
 
 ## Tokens
 
-Cores e raios em `src/styles/tokens.css`. Escala de tipografia em `src/styles/index.css`, como classes do Tailwind:
+Cores e raios em `src/styles/tokens.css`. Azul como preenchimento usa `bg-apoio-forte` (`--azul-preenchimento`), com texto `text-on-apoio`. Azul como texto ou linha usa `text-apoio` e `border-apoio`. No claro os dois são iguais; no escuro, o preenchimento é o azul da marca e o texto é azul claro. Escala de tipografia em `src/styles/index.css`, como classes do Tailwind:
 
 | Classe | Tamanho | Uso |
 | --- | --- | --- |

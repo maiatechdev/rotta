@@ -15,7 +15,7 @@ interface Props {
 
 /** Progresso em segmentos de chevron, para contagens pequenas (marcos, entregas do período). */
 export function SegmentosChevron({ valor, total, rotulo, pesos, decorativo = false, className }: Props) {
-  const cheio = 'bg-apoio'
+  const cheio = 'bg-apoio-forte'
   const vazio = 'bg-line'
   return (
     <div

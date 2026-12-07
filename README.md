@@ -27,7 +27,7 @@ Abra http://localhost:5173. Outros comandos:
 1. Na tela de entrada, use os atalhos **Entrar como Marina**, **Rafael** ou **Carlos**. Também dá para entrar com e-mail e senha: `marina@instituto.exemplo`, `rafael@instituto.exemplo` ou `carlos@empresa.exemplo`, todos com a senha `rotta2026`.
 2. Com a sessão aberta, o seletor **Modo demonstração**, no topo, troca de papel sem sair da página.
 3. Cada papel vê só o que lhe cabe. Marina (gestora do PMO) vê tudo, Rafael (pesquisador) vê os projetos em que participa e Carlos (empresa parceira) vê os projetos da empresa dele.
-4. O ícone de lua ou sol no topo alterna entre os temas claro e escuro.
+4. O protótipo abre sempre no tema claro. O ícone de lua ou sol no topo troca para o escuro e de volta, e a escolha fica guardada no navegador.
 5. Recarregar a página volta os dados ao estado inicial.
 6. Na entrega, **Abrir arquivo** mostra a evidência e permite baixar. As de exemplo são PDFs fictícios gerados na hora.
 7. A gestora cadastra entregas pelo botão **Nova entrega**, no marco escolhido do projeto.

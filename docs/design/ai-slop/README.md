@@ -38,6 +38,9 @@
 | Conteúdo cortado em tela estreita, com rolagem horizontal sem nenhum sinal (06/12/2026) | Empilhar abaixo de 1024 px; nada escondido |
 | Várias tabelas iguais, uma embaixo da outra, repetindo o cabeçalho (06/12/2026) | Uma tabela com linhas de grupo |
 | O mesmo fato em dois formatos lado a lado, como o selo "Atrasada há 4 dias" e o texto "venceu há 4 dias" (06/12/2026) | Um formato só; o outro lugar mostra só o dado bruto (a data) |
+| Tema escuro com o azul-marinho da marca na tela inteira: página, cards e menu na mesma cor (07/12/2026) | Fundo grafite neutro; o azul-marinho fica só no menu |
+| Botão primário e item selecionado em azul pastel com texto escuro no tema escuro (07/12/2026) | Preenchimento no azul da marca com texto branco; azul claro só para texto e linha |
+| Abrir no tema escuro porque o sistema operacional está no escuro (07/12/2026) | O claro é sempre o padrão; o escuro só por escolha da pessoa |
 
 ## Postura de movimento
 
