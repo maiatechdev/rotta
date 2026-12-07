@@ -1,4 +1,6 @@
 import { BarraProgresso } from '@/components/BarraProgresso'
+import { TextoSecundario } from '@/components/TextoSecundario'
+import { MensagemErro } from '@/components/MensagemErro'
 import { Botao } from '@/components/Botao'
 import { CampoTexto } from '@/components/CampoTexto'
 import { CampoUpload } from '@/components/CampoUpload'
@@ -41,7 +43,7 @@ const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)
 /** T6: registrar uma evidência precisa ser mais rápido do que mandar um e-mail. */
 export function RegistrarEvidencia({ entrega, aberto, onFechar, onRegistrada, devolverFoco }: Props) {
   const registrar = useRegistrarEvidencia(entrega.id)
-  const { control, register, handleSubmit, formState, reset, watch } = useForm<Dados>({
+  const { control, register, handleSubmit, formState, reset, watch, trigger } = useForm<Dados>({
     resolver: zodResolver(esquema),
     defaultValues: { arquivo: undefined, descricao: '' },
   })
@@ -101,7 +103,11 @@ export function RegistrarEvidencia({ entrega, aberto, onFechar, onRegistrada, de
             <CampoUpload
               rotulo="Arquivo"
               arquivo={field.value ?? null}
-              onChange={(arquivo) => field.onChange(arquivo ?? undefined)}
+              onChange={(arquivo) => {
+                field.onChange(arquivo ?? undefined)
+                // O limite de 20 MB aparece na hora em que o arquivo é escolhido, não só ao enviar.
+                if (arquivo) void trigger('arquivo')
+              }}
               erro={fieldState.error?.message}
             />
           )}
@@ -113,18 +119,18 @@ export function RegistrarEvidencia({ entrega, aberto, onFechar, onRegistrada, de
             erro={formState.errors.descricao?.message}
             {...register('descricao')}
           />
-          <p className="numeros text-right text-xs font-normal text-muted">{descricao.length} de 280</p>
+          <TextoSecundario as="p" numeros alinhar="fim">{descricao.length} de 280</TextoSecundario>
         </div>
         {progresso !== null && (
           <div role="status" className="flex flex-col gap-1">
-            <span className="text-[13px] text-muted">Enviando arquivo</span>
+            <TextoSecundario as="span" tamanho="pequeno">Enviando arquivo</TextoSecundario>
             <BarraProgresso valor={progresso} total={100} rotulo="Progresso do envio" />
           </div>
         )}
         {registrar.isError && (
-          <p role="alert" className="text-[13px] text-atrasado">
+          <MensagemErro anunciar>
             {registrar.error instanceof ApiError ? registrar.error.message : 'Não foi possível registrar a evidência. Tente de novo.'}
-          </p>
+          </MensagemErro>
         )}
         <div className="mt-auto flex flex-col gap-2">
           <Botao type="submit" variante="primario" disabled={ocupado}>

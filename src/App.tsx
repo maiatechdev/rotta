@@ -15,6 +15,8 @@ const Workspace = lazy(() => import('@/features/projetos/Workspace').then((m) =>
 const Entrega = lazy(() => import('@/features/entregas/Entrega').then((m) => ({ default: m.Entrega })))
 const Relatorio = lazy(() => import('@/features/relatorio/Relatorio').then((m) => ({ default: m.Relatorio })))
 const Organizacao = lazy(() => import('@/features/organizacao/Organizacao').then((m) => ({ default: m.Organizacao })))
+// Rota de desenvolvedor: o kit de componentes não entra no pacote publicado.
+const Kit = import.meta.env.DEV ? lazy(() => import('@/features/kit/Kit').then((m) => ({ default: m.Kit }))) : null
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false, staleTime: 0 } },
@@ -31,6 +33,16 @@ export default function App() {
       <BrowserRouter>
         <SessaoProvider>
           <Routes>
+            {Kit && (
+              <Route
+                path="/kit"
+                element={
+                  <Suspense fallback={null}>
+                    <Kit />
+                  </Suspense>
+                }
+              />
+            )}
             <Route
               path="/entrar"
               element={

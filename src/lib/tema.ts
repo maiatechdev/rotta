@@ -4,18 +4,15 @@ export type Tema = 'claro' | 'escuro'
 
 const CHAVE = 'rotta.tema'
 
-function temaDoSistema(): Tema {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'
-}
-
+/** O claro é sempre o padrão, qualquer que seja o tema do sistema. O escuro só vale se a pessoa escolher. */
 function temaSalvo(): Tema {
   try {
     const salvo = window.localStorage.getItem(CHAVE)
     if (salvo === 'claro' || salvo === 'escuro') return salvo
   } catch {
-    /* sem armazenamento: usa o tema do sistema */
+    /* sem armazenamento: fica no claro */
   }
-  return temaDoSistema()
+  return 'claro'
 }
 
 export function useTema(): { tema: Tema; alternar: () => void } {

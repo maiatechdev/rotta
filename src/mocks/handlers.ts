@@ -1,3 +1,4 @@
+import { estadoDoMarco } from '@/domain/estados'
 import { ACOES_POR_ESTADO } from '@/domain/estados'
 import type { Financiador, NovaEntrega, NovoConvite, NovoProjeto, StatusProjeto } from '@/domain/tipos'
 import { delay, http, HttpResponse } from 'msw'
@@ -107,7 +108,7 @@ export const handlers = [
     if (simulado === 'vazio') {
       return HttpResponse.json({
         ...projeto,
-        marcos: projeto.marcos.map((m) => ({ ...m, entregas: [] })),
+        marcos: projeto.marcos.map((m) => ({ ...m, entregas: [], estado: estadoDoMarco([]) })),
         historico: [],
       })
     }

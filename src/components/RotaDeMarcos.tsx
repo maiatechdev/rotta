@@ -4,10 +4,9 @@ import { diasEntre, formatarData } from '@/lib/datas'
 import { Check, Flag } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { BarraProgresso } from './BarraProgresso'
+import { formaChevron, TRIANGULO_ABAIXO } from './formas'
 import { SeloEstado } from './SeloEstado'
 
-const FORMA_CHEVRON = 'polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 14px 50%)'
-const FORMA_PRIMEIRO = 'polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%)'
 /** Peso mínimo de um trecho (em dias): marcos curtos continuam legíveis, sem perder a noção de tempo. */
 const DIAS_MINIMOS = 90
 /** Largura do trecho mais curto: abaixo disso palavras e datas quebrariam. A rota rola em vez de espremer. */
@@ -23,7 +22,6 @@ interface Props {
   onSelecionar?: (id: string) => void
   /** Versão baixa, sem progresso por marco, para painéis. */
   compacta?: boolean
-  tom?: 'padrao' | 'painel'
 }
 
 interface Trecho {
@@ -58,10 +56,9 @@ function posicaoDe(data: DataISO, trechos: Trecho[]): number {
  * "hoje" (o laranja da tela) e a bandeira da prestação de contas. O estado de cada marco é
  * sempre escrito, nunca só colorido.
  */
-export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, onSelecionar, compacta, tom = 'padrao' }: Props) {
+export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, onSelecionar, compacta }: Props) {
   const trechos = trechosDe(marcos, inicio)
   const ultimoPrazo = marcos.at(-1)?.prazo ?? inicio
-  const painel = tom === 'painel'
   const mostrarHoje = hoje >= inicio && hoje <= ultimoPrazo
   const posicaoHoje = mostrarHoje ? posicaoDe(hoje, trechos) : 0
   // A largura total garante o mínimo no trecho mais curto sem distorcer a proporção entre eles.
@@ -86,7 +83,8 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
   const bandeiraNoFim = posicaoBandeira > 65
 
   return (
-    <div ref={rolagem} className="overflow-x-auto">
+    <>
+    <div ref={rolagem} className="overflow-x-auto max-lg:hidden">
       <div className="relative" style={{ minWidth: `${larguraMinima}px` }}>
         <div aria-hidden={!mostrarHoje} className="relative h-7">
           {mostrarHoje && (
@@ -98,8 +96,8 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
                   : { left: `${posicaoHoje}%`, transform: posicaoHoje < 2 ? undefined : 'translateX(-6px)' }
               }
             >
-              <span aria-hidden style={{ clipPath: 'polygon(0 0, 100% 0, 50% 100%)' }} className="mt-0.5 block h-3 w-3 bg-acento" />
-              <span className={cn('numeros text-xs', painel ? 'text-on-painel' : 'text-ink')}>
+              <span aria-hidden style={{ clipPath: TRIANGULO_ABAIXO }} className="mt-0.5 block h-3 w-3 bg-acento" />
+              <span className="numeros text-rotulo font-semibold text-ink">
                 hoje, {formatarData(hoje).slice(0, 5)}
               </span>
             </div>
@@ -110,7 +108,7 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
         {mostrarBandeira && (
           <span
             aria-hidden
-            className={cn('pointer-events-none absolute -bottom-2 h-2 w-0.5 -translate-x-1/2', painel ? 'bg-on-painel' : 'bg-ink')}
+            className={cn('pointer-events-none absolute -bottom-2 h-2 w-0.5 -translate-x-1/2', 'bg-ink')}
             style={{ left: `${posicaoBandeira}%` }}
           />
         )}
@@ -121,39 +119,36 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
             const concluido = marco.estado === 'Concluído'
             const conteudo = (
               <>
-                <span className={cn('text-xs', selecionado ? 'text-on-apoio' : painel ? 'text-on-painel-muted' : 'text-muted')}>
+                <span className={cn('text-rotulo', selecionado ? 'text-on-apoio' : 'text-muted')}>
                   Marco {marco.ordem} · {formatarData(marco.prazo)}
                 </span>
-                <span className={cn('font-semibold leading-5', compacta && 'text-[13px]')}>{marco.titulo}</span>
+                <span className={cn('font-semibold leading-5', compacta && 'text-pequeno')}>{marco.titulo}</span>
                 {compacta ? (
-                  <span className="mt-0.5 flex flex-col gap-0.5 text-xs">
+                  <span className="mt-0.5 flex flex-col gap-0.5 text-rotulo">
                     <span className="flex items-center gap-1">
                       {concluido && <Check aria-hidden size={13} strokeWidth={2.5} />}
                       {marco.estado}
                     </span>
                     {marco.entregas.length > 0 && (
-                      <span className="numeros">
+                      <span className="numeros font-semibold">
                         {aprovadas} de {marco.entregas.length} aprovadas
                       </span>
                     )}
                   </span>
                 ) : (
                   <>
-                    <span className={cn('text-xs', selecionado ? 'text-on-apoio' : 'text-muted')}>
+                    <span className={cn('text-rotulo', selecionado ? 'text-on-apoio' : 'text-muted')}>
                       {aprovadas} de {marco.entregas.length} aprovadas
                     </span>
-                    {selecionado ? (
-                      <div aria-hidden className="mt-1 h-1 w-full rounded-sm bg-on-apoio/30">
-                        <div
-                          className="h-1 rounded-sm bg-on-apoio"
-                          style={{ width: `${marco.entregas.length ? (aprovadas / marco.entregas.length) * 100 : 0}%` }}
-                        />
-                      </div>
-                    ) : (
-                      <div className="mt-1">
-                        <BarraProgresso valor={aprovadas} total={marco.entregas.length} rotulo={`Entregas aprovadas do marco ${marco.ordem}`} />
-                      </div>
-                    )}
+                    <div className="mt-1">
+                      <BarraProgresso
+                        valor={aprovadas}
+                        total={marco.entregas.length}
+                        rotulo={`Entregas aprovadas do marco ${marco.ordem}`}
+                        tom={selecionado ? 'sobreApoio' : 'padrao'}
+                        decorativa={selecionado}
+                      />
+                    </div>
                     <span className="mt-1 self-start">
                       <span className={selecionado ? 'inline-flex rounded-sm bg-raised' : undefined}>
                         <SeloEstado estado={marco.estado} />
@@ -167,12 +162,10 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
               'flex h-full w-full flex-col gap-1 py-3 pr-6 text-left',
               indice === 0 ? 'pl-4' : 'pl-7',
               selecionado
-                ? 'bg-apoio text-on-apoio'
-                : painel
-                  ? 'bg-on-painel/10 text-on-painel'
-                  : 'bg-raised text-ink',
+                ? 'bg-apoio-forte text-on-apoio'
+                : 'bg-raised text-ink',
             )
-            const estilo = { clipPath: indice === 0 ? FORMA_PRIMEIRO : FORMA_CHEVRON }
+            const estilo = { clipPath: formaChevron(14, indice === 0) }
             return (
               <li key={marco.id} style={{ flex: `${dias} 1 0` }} className="min-w-0">
                 {onSelecionar ? (
@@ -200,9 +193,9 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
           {mostrarBandeira && prestacao && (
             <div
               className={cn(
-                'absolute top-2 flex items-center gap-1 whitespace-nowrap text-xs',
+                'absolute top-2 flex items-center gap-1 whitespace-nowrap text-rotulo',
                 bandeiraNoFim && 'flex-row-reverse',
-                painel ? 'text-on-painel' : 'text-ink',
+                'text-ink',
               )}
               style={
                 bandeiraNoFim
@@ -212,12 +205,93 @@ export function RotaDeMarcos({ marcos, inicio, hoje, prestacao, selecionadoId, o
             >
               <Flag aria-hidden size={13} strokeWidth={1.75} />
               <span>
-                Prestação de contas, <span className="numeros">{formatarData(prestacao)}</span>
+                Prestação de contas, <span className="numeros font-semibold">{formatarData(prestacao)}</span>
               </span>
             </div>
           )}
         </div>
       </div>
     </div>
+    <RotaVertical marcos={marcos} hoje={mostrarHoje ? hoje : undefined} prestacao={mostrarBandeira ? prestacao : undefined} selecionadoId={selecionadoId} onSelecionar={onSelecionar} />
+    </>
+  )
+}
+
+interface PropsVertical {
+  marcos: MarcoDetalhe[]
+  hoje?: DataISO
+  prestacao?: DataISO
+  selecionadoId?: string
+  onSelecionar?: (id: string) => void
+}
+
+/** Marcador entre dois marcos na rota vertical: "hoje" (laranja) ou a prestação de contas (bandeira). */
+function Marcador({ tipo, data }: { tipo: 'hoje' | 'prestacao'; data: DataISO }) {
+  return (
+    <li className="flex items-center gap-1.5 py-1 text-rotulo leading-4 text-ink">
+      {tipo === 'hoje' ? (
+        <>
+          <span style={{ clipPath: TRIANGULO_ABAIXO }} className="block h-3 w-3 bg-acento" />
+          <span className="numeros font-semibold">hoje, {formatarData(data).slice(0, 5)}</span>
+        </>
+      ) : (
+        <>
+          <Flag aria-hidden size={13} strokeWidth={1.75} />
+          <span>
+            Prestação de contas, <span className="numeros font-semibold">{formatarData(data)}</span>
+          </span>
+        </>
+      )}
+    </li>
+  )
+}
+
+/**
+ * A mesma rota abaixo de 1024 px: marcos um embaixo do outro, nada escondido em rolagem lateral
+ * (guardrail de 06/12/2026). "Hoje" e a prestação de contas entram entre os marcos, na ordem do tempo.
+ */
+function RotaVertical({ marcos, hoje, prestacao, selecionadoId, onSelecionar }: PropsVertical) {
+  const antesDe = (data: DataISO | undefined, i: number) =>
+    data !== undefined && data <= (marcos[i]?.prazo ?? '') && (i === 0 || data > (marcos[i - 1]?.prazo ?? ''))
+  return (
+    <ol aria-label="Marcos do projeto" className="m-0 flex list-none flex-col p-0 lg:hidden">
+      {marcos.map((marco, i) => {
+        const aprovadas = marco.entregas.filter((e) => e.estado === 'Aprovada').length
+        const selecionado = marco.id === selecionadoId
+        const conteudo = (
+          <>
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className={cn('text-rotulo leading-4', selecionado ? 'text-on-apoio' : 'text-muted')}>
+                Marco {marco.ordem} · <span className="numeros">{formatarData(marco.prazo)}</span>
+              </span>
+              <span className="font-semibold leading-5">{marco.titulo}</span>
+              <span className={cn('numeros text-rotulo leading-4', selecionado ? 'text-on-apoio' : 'text-muted')}>
+                {aprovadas} de {marco.entregas.length} aprovadas
+              </span>
+            </span>
+            <span className={selecionado ? 'inline-flex shrink-0 rounded-sm bg-raised' : 'shrink-0'}>
+              <SeloEstado estado={marco.estado} />
+            </span>
+          </>
+        )
+        const classes = cn(
+          'flex w-full items-start justify-between gap-4 rounded-md px-3 py-2.5 text-left',
+          selecionado ? 'bg-apoio-forte text-on-apoio' : 'text-ink',
+        )
+        return [
+          antesDe(hoje, i) && hoje && <Marcador key={`hoje-${marco.id}`} tipo="hoje" data={hoje} />,
+          antesDe(prestacao, i) && prestacao && <Marcador key={`prestacao-${marco.id}`} tipo="prestacao" data={prestacao} />,
+          <li key={marco.id} className="border-b border-line last:border-b-0">
+            {onSelecionar ? (
+              <button type="button" aria-pressed={selecionado} onClick={() => onSelecionar(marco.id)} className={cn(classes, !selecionado && 'hover:bg-surface')}>
+                {conteudo}
+              </button>
+            ) : (
+              <div className={classes}>{conteudo}</div>
+            )}
+          </li>,
+        ]
+      })}
+    </ol>
   )
 }

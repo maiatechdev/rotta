@@ -1,4 +1,5 @@
 import { Botao } from '@/components/Botao'
+import { MensagemErro } from '@/components/MensagemErro'
 import { CampoTexto } from '@/components/CampoTexto'
 import { ApiError } from '@/lib/api'
 import { useDecidirEntrega } from '@/features/projetos/consultas'
@@ -35,15 +36,15 @@ export function DecisaoDaEmpresa({ entregaId, onDecidida }: Props) {
   return (
     <form onSubmit={enviar('aprovar')} noValidate aria-label="Decisão sobre a entrega" className="flex flex-col gap-3">
       <CampoTexto
-        rotulo="Comentário"
+        rotulo="Comentário da decisão"
         ajuda="Opcional para aprovar. Obrigatório para devolver."
         erro={formState.errors.comentario?.message}
         {...register('comentario')}
       />
       {decidir.isError && (
-        <p role="alert" className="text-[13px] text-atrasado">
+        <MensagemErro anunciar>
           {decidir.error instanceof ApiError ? decidir.error.message : 'Não foi possível registrar a decisão. Tente de novo.'}
-        </p>
+        </MensagemErro>
       )}
       <Botao type="submit" variante="primario" disabled={decidir.isPending}>
         Aprovar entrega

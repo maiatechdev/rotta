@@ -4,11 +4,11 @@ import type { ComponentProps } from 'react'
 type Variante = 'primario' | 'secundario' | 'perigo' | 'texto'
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-[15px] font-semibold ' +
+  'inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-corpo font-semibold ' +
   'transition-colors disabled:cursor-not-allowed disabled:opacity-50'
 
 const VARIANTES: Record<Variante, string> = {
-  primario: 'bg-apoio text-on-apoio hover:brightness-110',
+  primario: 'bg-apoio-forte text-on-apoio hover:brightness-110',
   secundario: 'border border-line-strong bg-raised text-ink hover:bg-surface',
   perigo: 'border border-atrasado bg-raised text-atrasado hover:bg-surface',
   texto: 'px-2 text-apoio hover:underline',

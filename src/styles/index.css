@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
+@custom-variant tela-estreita (@media screen and (width < 64rem));
+@custom-variant tela-larga (@media print, (width >= 64rem));
+
 @theme inline {
   --color-azul-principal: var(--azul-principal);
   --color-on-azul-principal: var(--on-azul-principal);
@@ -11,20 +14,32 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-apoio: var(--azul-apoio);
+  --color-apoio-forte: var(--azul-preenchimento);
   --color-on-apoio: var(--on-azul-apoio);
   --color-acento: var(--acento);
   --color-acento-ink: var(--acento-ink);
   --color-aprovado: var(--aprovado);
   --color-atrasado: var(--atrasado);
-  --color-painel: var(--painel);
-  --color-on-painel: var(--on-painel);
-  --color-on-painel-muted: var(--on-painel-muted);
-  --color-painel-linha: var(--painel-linha);
+
+  --text-rotulo: 12px;
+  --text-rotulo--line-height: 16px;
+  --text-pequeno: 13px;
+  --text-corpo: 15px;
+  --text-subtitulo: 20px;
+  --text-subtitulo--line-height: 28px;
+  --text-titulo: 28px;
+  --text-display: 48px;
 
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 16px;
   --font-sans: var(--font-sans);
+
+  /* Movimento só como retorno: 150 ms para cor, 200 ms para algo que aparece, 150 ms para o que sai. */
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  --animate-aparece: aparece 200ms cubic-bezier(0.2, 0, 0, 1) both;
+  --animate-some: some 150ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 @layer base {
@@ -59,14 +74,30 @@
     outline-offset: 2px;
   }
 
+  /* Títulos que recebem foco pelo código (troca de passo, abertura de tela) são anunciados, não editados: sem contorno. */
+  :is(h1, h2, h3, legend)[tabindex='-1']:focus-visible {
+    outline: none;
+  }
+
   ::selection {
-    background: var(--azul-apoio);
+    background: var(--azul-preenchimento);
     color: var(--on-azul-apoio);
   }
 
+  /* Troca de cor no hover e no foco em tudo que é clicável. Nada se move, só a cor muda. */
+  :is(a, button, summary, select, input, textarea, [role='tab']) {
+    transition-property: color, background-color, border-color, filter;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Com movimento reduzido, nada anima. Uma volta só, para o esqueleto não piscar. */
   @media (prefers-reduced-motion: reduce) {
-    * {
+    *,
+    ::before,
+    ::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
@@ -74,16 +105,9 @@
 
 .numeros {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
 }
 
-/* Chevrons de marca em tom muito baixo, só como textura de painel escuro. */
-.padrao-chevrons {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='96' fill='none'%3E%3Cpath d='M14 8 L46 48 L14 88' stroke='white' stroke-opacity='0.08' stroke-width='10' stroke-linecap='square'/%3E%3C/svg%3E");
-  background-size: 64px 96px;
-  background-position: right center;
-}
-
+/* Número grande do `TituloNumerico`. */
 .numero-display {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
@@ -91,24 +115,14 @@
   letter-spacing: -0.02em;
 }
 
-@keyframes assenta {
+@keyframes aparece {
   from {
-    transform: scale(0.55);
-    opacity: 0.3;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
+    opacity: 0;
   }
 }
 
-@keyframes entra {
-  from {
-    transform: translateX(-14px);
-    opacity: 0;
-  }
+@keyframes some {
   to {
-    transform: translateX(0);
-    opacity: 1;
+    opacity: 0;
   }
 }

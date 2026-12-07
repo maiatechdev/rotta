@@ -1,34 +1,33 @@
+import { Aviso } from '@/components/Aviso'
 import { Botao, classesBotao } from '@/components/Botao'
 import { CabecalhoPagina } from '@/components/CabecalhoPagina'
+import { DataPrazo } from '@/components/DataPrazo'
 import { EscalaTRL } from '@/components/EscalaTRL'
-import { PorConsulta } from '@/components/EstadoTela'
+import { PorConsulta, VazioSecao } from '@/components/EstadoTela'
+import { ListaAprovacoes } from '@/components/ListaAprovacoes'
+import { LinkTexto } from '@/components/LinkTexto'
+import { TituloNumerico } from '@/components/NumeroDestaque'
+import { Recolhivel } from '@/components/Recolhivel'
 import { SegmentosChevron } from '@/components/SegmentosChevron'
 import { Selecao } from '@/components/Selecao'
-import { SeloEstado } from '@/components/SeloEstado'
+import { StatusProjeto } from '@/components/StatusProjeto'
 import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
+import { TabelaEntregas } from '@/components/TabelaEntregas'
+import { TextoSecundario } from '@/components/TextoSecundario'
+import { TituloSecao } from '@/components/TituloSecao'
 import { estaAtrasada } from '@/domain/estados'
-import type { EntregaPessoal, Financiador, ProjetoResumo, StatusProjeto } from '@/domain/tipos'
+import type { EntregaPessoal, Financiador, ProjetoResumo, StatusProjeto as Status } from '@/domain/tipos'
 import { useSessao } from '@/features/sessao/sessao'
 import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
-import type { ReactNode } from 'react'
+import { caminhoEntrega, caminhoProjeto } from '@/lib/rotas'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useMinhasEntregas, useProjetos } from './consultas'
 
 const FINANCIADORES: readonly Financiador[] = ['EMBRAPII', 'ANP', 'Genérico']
-const STATUS: readonly StatusProjeto[] = ['Planejado', 'Em execução', 'Concluindo', 'Concluído']
+const STATUS: readonly Status[] = ['Planejado', 'Em execução', 'Concluindo', 'Concluído']
 
 function valorValido<T extends string>(opcoes: readonly T[], valor: string | null): T | undefined {
   return opcoes.find((o) => o === valor)
-}
-
-function Prazo({ projeto }: { projeto: ProjetoResumo }) {
-  if (!projeto.proximoPrazo) return <span className="text-muted">Sem prazo aberto</span>
-  return (
-    <>
-      <span className="numeros">{formatarData(projeto.proximoPrazo)}</span>
-      <div className="text-xs text-muted">{prazoRelativo(projeto.proximoPrazo)}</div>
-    </>
-  )
 }
 
 function LinhaProjeto({ projeto, daEmpresa }: { projeto: ProjetoResumo; daEmpresa: boolean }) {
@@ -37,39 +36,29 @@ function LinhaProjeto({ projeto, daEmpresa }: { projeto: ProjetoResumo; daEmpres
   return (
     <Linha>
       <Td className="min-w-48">
-        <Link to={`/projetos/${projeto.id}`} className="font-semibold">
+        <LinkTexto to={caminhoProjeto(projeto.id)} forte tom="herdado">
           {projeto.nome}
-        </Link>
-        <div className="text-xs text-muted">
+        </LinkTexto>
+        <TextoSecundario>
           {projeto.financiador} · {projeto.empresaNome}
-        </div>
-        <EscalaTRL atual={projeto.trlAtual} meta={projeto.trlMeta} className="mt-2 lg:hidden" />
+        </TextoSecundario>
+        <span className="mt-2 inline-flex lg:hidden">
+          <EscalaTRL atual={projeto.trlAtual} meta={projeto.trlMeta} />
+        </span>
       </Td>
-      <Td className="whitespace-nowrap">
-        <SeloEstado estado={projeto.status} />
-        {aguardando > 0 && (
-          <div className="mt-1">
-            <SeloEstado estado="Aguardando aprovação" rotulo={daEmpresa ? `${aguardando} aguardando sua aprovação` : `${aguardando} aguardando aprovação`} />
-          </div>
-        )}
-        {atrasadas > 0 && (
-          <div className="mt-1">
-            <SeloEstado estado="Atrasada" rotulo={`${atrasadas} ${atrasadas === 1 ? 'entrega atrasada' : 'entregas atrasadas'}`} />
-          </div>
-        )}
+      <Td semQuebra>
+        <StatusProjeto status={projeto.status} atrasadas={atrasadas} aguardando={aguardando} daEmpresa={daEmpresa} />
       </Td>
-      <Td className="whitespace-nowrap max-lg:hidden">
+      <Td semQuebra className="max-lg:hidden">
         <EscalaTRL atual={projeto.trlAtual} meta={projeto.trlMeta} />
       </Td>
       <Td className="min-w-28 max-lg:hidden">
-        <div className="numeros mb-1 text-xs">
-          {projeto.marcosConcluidos} de {projeto.totalMarcos} marcos
-        </div>
+        <TextoSecundario numeros tom="principal" className="mb-1">
+          {projeto.marcosConcluidos} de {projeto.totalMarcos}
+        </TextoSecundario>
         <SegmentosChevron valor={projeto.marcosConcluidos} total={projeto.totalMarcos} rotulo={`Marcos concluídos em ${projeto.nome}`} />
       </Td>
-      <Td className="whitespace-nowrap">
-        <Prazo projeto={projeto} />
-      </Td>
+      <Td semQuebra>{projeto.proximoPrazo ? <DataPrazo data={projeto.proximoPrazo} /> : <TextoSecundario as="span" tamanho="corpo">Sem prazo aberto</TextoSecundario>}</Td>
     </Linha>
   )
 }
@@ -80,63 +69,8 @@ const DESCRICAO_POR_PAPEL = {
   RepresentanteEmpresa: 'Projetos que a sua empresa contratou.',
 } as const
 
-function LinkDaEntrega({ entrega }: { entrega: EntregaPessoal }) {
-  return (
-    <>
-      <Link to={`/projetos/${entrega.projetoId}/entregas/${entrega.id}`} className="inline-block py-[3px] font-semibold text-apoio hover:underline">
-        {entrega.titulo}
-      </Link>
-      <div className="text-xs text-muted">{entrega.projetoNome}</div>
-    </>
-  )
-}
-
-function Situacao({ entrega }: { entrega: EntregaPessoal }) {
-  return (
-    <>
-      <SeloEstado estado={entrega.estado} />
-      {estaAtrasada(entrega, HOJE_DEMO) && (
-        <div className="mt-1">
-          <SeloEstado estado="Atrasada" rotulo={prazoRelativo(entrega.prazo, HOJE_DEMO, 'Atrasada')} />
-        </div>
-      )}
-    </>
-  )
-}
-
-function TabelaPessoal({ legenda, entregas, acao }: { legenda: string; entregas: EntregaPessoal[]; acao?: (e: EntregaPessoal) => ReactNode }) {
-  return (
-    <Tabela legenda={legenda}>
-      <Cabeca>
-        <Th>Entrega</Th>
-        <Th>Estado</Th>
-        <Th>Prazo</Th>
-        {acao && <Th>Ação</Th>}
-      </Cabeca>
-      <tbody>
-        {entregas.map((e) => (
-          <Linha key={e.id}>
-            <Td>
-              <LinkDaEntrega entrega={e} />
-            </Td>
-            <Td className="whitespace-nowrap">
-              <Situacao entrega={e} />
-            </Td>
-            <Td className="whitespace-nowrap">
-              <span className="numeros">{formatarData(e.prazo)}</span>
-              <div className="text-xs text-muted">{prazoRelativo(e.prazo)}</div>
-            </Td>
-            {acao && <Td className="whitespace-nowrap">{acao(e)}</Td>}
-          </Linha>
-        ))}
-      </tbody>
-    </Tabela>
-  )
-}
-
 /** O que pede ação agora: atrasada, devolvida ou já em execução. */
-const pedeAcao = (e: EntregaPessoal) =>
-  e.estado !== 'Aguardando aprovação' && (e.estado !== 'Planejada' || estaAtrasada(e, HOJE_DEMO))
+const pedeAcao = (e: EntregaPessoal) => e.estado !== 'Aguardando aprovação' && (e.estado !== 'Planejada' || estaAtrasada(e, HOJE_DEMO))
 
 /** Home do pesquisador: o que fazer agora vem primeiro, com o registro a um clique. */
 function SuasEntregas() {
@@ -146,30 +80,28 @@ function SuasEntregas() {
   const depois = consulta.data.filter((e) => !pedeAcao(e))
   return (
     <section aria-labelledby="suas-entregas" className="mb-8">
-      <h2 id="suas-entregas" className="mb-3 flex items-end gap-3 text-xl font-medium">
-        <span className="numero-display text-[56px] text-apoio">{agora.length}</span>
-        <span className="pb-1">{agora.length === 1 ? 'entrega para fazer agora' : 'entregas para fazer agora'}</span>
-      </h2>
+      <TituloNumerico id="suas-entregas" valor={agora.length}>
+        {agora.length === 1 ? 'entrega para fazer agora' : 'entregas para fazer agora'}
+      </TituloNumerico>
       {agora.length === 0 ? (
-        <p className="m-0 text-muted">Nada pedindo ação. Quando uma entrega começar ou voltar da empresa, ela aparece aqui.</p>
+        <VazioSecao>Nada pedindo ação. Quando uma entrega começar ou voltar da empresa, ela aparece aqui.</VazioSecao>
       ) : (
-        <TabelaPessoal
+        <TabelaEntregas
           legenda="Entregas abertas com você"
-          entregas={agora}
+          itens={agora}
+          colunas={['estado', 'prazo', 'acao']}
+          mostrarProjeto
           acao={(e) => (
-            <Link to={`/projetos/${e.projetoId}/entregas/${e.id}?registrar=1`} className={classesBotao('primario')} aria-label={`Registrar evidência de ${e.titulo}`}>
+            <Link to={`${caminhoEntrega(e)}?registrar=1`} className={classesBotao('secundario')} aria-label={`Registrar evidência de ${e.titulo}`}>
               Registrar evidência
             </Link>
           )}
         />
       )}
       {depois.length > 0 && (
-        <details className="mt-3">
-          <summary className="cursor-pointer py-1 font-semibold">Aguardando aprovação ou para depois ({depois.length})</summary>
-          <div className="mt-2">
-            <TabelaPessoal legenda="Entregas para depois" entregas={depois} />
-          </div>
-        </details>
+        <Recolhivel resumo={`Aguardando aprovação ou para depois (${depois.length})`}>
+          <TabelaEntregas legenda="Entregas para depois" itens={depois} colunas={['estado', 'prazo']} mostrarProjeto />
+        </Recolhivel>
       )}
     </section>
   )
@@ -179,27 +111,13 @@ function SuasEntregas() {
 function AguardandoVoce() {
   const consulta = useMinhasEntregas(true)
   if (consulta.isPending || consulta.isError) return null
-  const entregas = consulta.data
   return (
-    <section aria-labelledby="aguardando-voce" className="mb-8">
-      <h2 id="aguardando-voce" className="mb-3 flex items-end gap-3 text-xl font-medium">
-        <span className="numero-display text-[56px] text-apoio">{entregas.length}</span>
-        <span className="pb-1">{entregas.length === 1 ? 'entrega aguardando' : 'entregas aguardando'} sua aprovação</span>
-      </h2>
-      {entregas.length === 0 ? (
-        <p className="m-0 text-muted">Nada aguardando a sua aprovação. Quando o instituto enviar uma evidência, a entrega aparece aqui.</p>
-      ) : (
-        <TabelaPessoal
-          legenda="Entregas aguardando sua aprovação"
-          entregas={entregas}
-          acao={(e) => (
-            <Link to={`/projetos/${e.projetoId}/entregas/${e.id}`} className={classesBotao('primario')} aria-label={`Abrir entrega ${e.titulo}`}>
-              Abrir entrega
-            </Link>
-          )}
-        />
-      )}
-    </section>
+    <div className="mb-8">
+      <ListaAprovacoes
+        id="aguardando-voce"
+        itens={consulta.data.map((e) => ({ ...e, contexto: `${e.projetoNome} · prazo ${formatarData(e.prazo)} (${prazoRelativo(e.prazo, HOJE_DEMO, 'atrasada')})` }))}
+      />
+    </div>
   )
 }
 
@@ -229,30 +147,13 @@ export function Projetos() {
 
   return (
     <>
-      <CabecalhoPagina
-        titulo="Projetos"
-        descricao={usuario ? DESCRICAO_POR_PAPEL[usuario.papel] : undefined}
-        acoes={ehGestora ? novoProjeto : undefined}
-      />
+      <CabecalhoPagina titulo="Projetos" descricao={usuario ? DESCRICAO_POR_PAPEL[usuario.papel] : undefined} acoes={ehGestora ? novoProjeto : undefined} />
 
-      {criado && (
-        <p role="status" className="mb-4 rounded-md border border-aprovado px-4 py-2 text-aprovado">
-          Projeto "{criado}" criado. O convite foi enviado à empresa parceira.
-        </p>
-      )}
+      {criado && <Aviso>Projeto "{criado}" criado. O convite foi enviado à empresa parceira.</Aviso>}
 
-      {usuario?.papel === 'Pesquisador' && (
-        <>
-          <SuasEntregas />
-          <h2 className="mb-3 text-xl font-medium">Seus projetos</h2>
-        </>
-      )}
-      {usuario?.papel === 'RepresentanteEmpresa' && (
-        <>
-          <AguardandoVoce />
-          <h2 className="mb-3 text-xl font-medium">Seus projetos</h2>
-        </>
-      )}
+      {usuario?.papel === 'Pesquisador' && <SuasEntregas />}
+      {usuario?.papel === 'RepresentanteEmpresa' && <AguardandoVoce />}
+      {usuario?.papel !== 'GestorPMO' && <TituloSecao espaco="longo">Seus projetos</TituloSecao>}
 
       <form aria-label="Filtros da lista" onSubmit={(e) => e.preventDefault()} className="mb-4 flex flex-wrap items-end gap-4">
         <Selecao rotulo="Financiador" todos="Todos os financiadores" opcoes={FINANCIADORES} valor={financiador ?? ''} aoMudar={mudar('financiador')} />
@@ -287,13 +188,15 @@ export function Projetos() {
       >
         {(projetos) => (
           <>
-            <p role="status" className="mb-2 text-[13px] text-muted">
-              {projetos.length} {projetos.length === 1 ? 'projeto' : 'projetos'}
-            </p>
+            <TextoSecundario as="p" tamanho="pequeno" className="mb-2">
+              <span role="status">
+                {projetos.length} {projetos.length === 1 ? 'projeto' : 'projetos'}
+              </span>
+            </TextoSecundario>
             <Tabela legenda="Lista de projetos">
               <Cabeca>
                 <Th>Projeto</Th>
-                                <Th>Status</Th>
+                <Th>Status</Th>
                 <Th className="max-lg:hidden">Maturidade (TRL)</Th>
                 <Th className="max-lg:hidden">Marcos</Th>
                 <Th>Próximo prazo</Th>

@@ -1,22 +1,31 @@
+import { cn } from '@/lib/cn'
+
 interface Props {
   valor: number
   total: number
   /** Nome lido por leitores de tela, por exemplo "Marcos concluídos". */
   rotulo: string
+  /** `sobreApoio` para a barra dentro de um item selecionado (fundo azul). */
+  tom?: 'padrao' | 'sobreApoio'
+  /** Quando o mesmo número já está escrito ao lado, a barra é só desenho. */
+  decorativa?: boolean
 }
 
-export function BarraProgresso({ valor, total, rotulo }: Props) {
+/** Progresso contínuo. Para contagens pequenas (até 8), ver `SegmentosChevron`. */
+export function BarraProgresso({ valor, total, rotulo, tom = 'padrao', decorativa = false }: Props) {
   const percentual = total === 0 ? 0 : Math.round((valor / total) * 100)
+  const sobreApoio = tom === 'sobreApoio'
   return (
     <div
-      role="progressbar"
-      aria-label={rotulo}
-      aria-valuemin={0}
-      aria-valuemax={total}
-      aria-valuenow={valor}
-      className="h-1 w-full rounded-sm bg-line"
+      role={decorativa ? undefined : 'progressbar'}
+      aria-hidden={decorativa ? true : undefined}
+      aria-label={decorativa ? undefined : rotulo}
+      aria-valuemin={decorativa ? undefined : 0}
+      aria-valuemax={decorativa ? undefined : total}
+      aria-valuenow={decorativa ? undefined : valor}
+      className={cn('h-1 w-full rounded-sm', sobreApoio ? 'bg-on-apoio/30' : 'bg-line')}
     >
-      <div className="h-1 rounded-sm bg-apoio" style={{ width: `${percentual}%` }} />
+      <div className={cn('h-1 rounded-sm', sobreApoio ? 'bg-on-apoio' : 'bg-apoio-forte')} style={{ width: `${percentual}%` }} />
     </div>
   )
 }
