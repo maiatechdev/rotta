@@ -69,7 +69,7 @@ export function LayoutApp() {
           <div className="flex items-center gap-4">
           <div className="text-right leading-5">
             <div className="whitespace-nowrap text-pequeno font-semibold">{usuario.nome}</div>
-            <div className="whitespace-nowrap text-xs text-muted">{usuario.cargo}</div>
+            <div className="whitespace-nowrap text-rotulo text-muted max-lg:hidden">{usuario.cargo}</div>
           </div>
           <Botao
             variante="texto"

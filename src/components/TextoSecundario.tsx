@@ -16,7 +16,7 @@ interface Props {
   className?: string
 }
 
-const TAMANHOS = { rotulo: 'text-xs', pequeno: 'text-pequeno', corpo: '' }
+const TAMANHOS = { rotulo: 'text-rotulo', pequeno: 'text-pequeno', corpo: '' }
 
 const TONS = { secundario: 'text-muted', principal: 'text-ink', atrasado: 'text-atrasado' }
 
@@ -24,7 +24,7 @@ const TONS = { secundario: 'text-muted', principal: 'text-ink', atrasado: 'text-
 
 export function TextoSecundario({ children, tamanho = 'rotulo', numeros = false, as: Elemento = 'div', tom = 'secundario', alinhar = 'inicio', id, className }: Props) {
   return (
-    <Elemento id={id} className={cn(TAMANHOS[tamanho], TONS[tom], 'font-normal', numeros && 'numeros', alinhar === 'fim' && 'text-right', className)}>
+    <Elemento id={id} className={cn(TAMANHOS[tamanho], TONS[tom], 'font-normal', numeros && 'numeros', numeros && tom === 'principal' && 'font-semibold', alinhar === 'fim' && 'text-right', className)}>
       {children}
     </Elemento>
   )

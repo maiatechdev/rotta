@@ -58,7 +58,7 @@ export function CampoUpload({ rotulo, arquivo, onChange, erro }: Props) {
         >
           <Upload aria-hidden size={32} strokeWidth={1.5} className="text-apoio" />
           <span className="text-muted">Nenhuma evidência ainda. Arraste um arquivo ou clique para enviar.</span>
-          <span className="text-xs text-muted">Até 20 MB.</span>
+          <span className="text-rotulo text-muted">Até 20 MB.</span>
           <input
             id={id}
             type="file"

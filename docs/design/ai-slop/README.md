@@ -31,6 +31,13 @@
 | Animações de entrada em tudo, bounce, escala, parallax, contadores que sobem | Transição curta (150 a 200 ms) de opacidade ou cor; respeitar `prefers-reduced-motion` |
 | Centralizar conteúdo de trabalho na tela | Alinhamento à esquerda, grade consistente |
 | Botão secundário com o mesmo peso visual do primário | Um botão primário por área; os outros em contorno ou texto |
+| Estado vazio ou de erro dentro de uma caixa com borda (06/12/2026) | Texto alinhado à esquerda, sem caixa, abaixo do cabeçalho da página |
+| Título de erro genérico, como "Algo deu errado" ou "Ops!" (06/12/2026) | Dizer o que não carregou e o que fazer: "Não foi possível carregar os projetos. Tente de novo." |
+| Pilha de selos numa célula (06/12/2026) | Um selo; as contagens em texto secundário |
+| Botão primário repetido em cada linha de tabela ou lista (06/12/2026) | Ação de linha em contorno ou texto; um primário por área |
+| Conteúdo cortado em tela estreita, com rolagem horizontal sem nenhum sinal (06/12/2026) | Empilhar abaixo de 1024 px; nada escondido |
+| Várias tabelas iguais, uma embaixo da outra, repetindo o cabeçalho (06/12/2026) | Uma tabela com linhas de grupo |
+| O mesmo fato em dois formatos lado a lado, como o selo "Atrasada há 4 dias" e o texto "venceu há 4 dias" (06/12/2026) | Um formato só; o outro lugar mostra só o dado bruto (a data) |
 
 ## Postura de movimento
 

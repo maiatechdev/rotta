@@ -16,12 +16,14 @@ Cores e raios em `src/styles/tokens.css`. Escala de tipografia em `src/styles/in
 
 | Classe | Tamanho | Uso |
 | --- | --- | --- |
-| `text-display` | 48 px | Reservado (o número da capa usa `NumeroDestaque`) |
+| `text-display` | 48 px | Reservado (números grandes usam `TituloNumerico`) |
 | `text-titulo` | 28 px | Título de página |
-| `text-subtitulo` | 20 px | Subtítulos |
+| `text-subtitulo` | 20 px, linha de 28 px | Subtítulos |
 | `text-corpo` | 15 px | Texto corrido e campos |
 | `text-pequeno` | 13 px | Notas, rótulos de campo, trilha |
-| `text-rotulo` | 12 px | Segunda linha de célula, rótulo de indicador |
+| `text-rotulo` | 12 px, linha de 16 px | Segunda linha de célula, rótulo de indicador |
+
+Um token novo de tamanho também entra na lista de `src/lib/cn.ts`. Se não entrar, o `cn` lê `text-rotulo` como cor e o apaga quando a mesma lista tem uma cor, como `text-apoio`.
 
 Tamanhos fora da escala existem só dentro de componentes, com motivo no próprio arquivo: tabela (14 px), título do cartão de opção (17 px), número do título numérico (56 px) e posicionamento da tela de entrada (34 px).
 
@@ -30,16 +32,17 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | Componente | Arquivo | Para que serve | Usado em |
 | --- | --- | --- | --- |
 | `Botao`, `classesBotao` | `Botao.tsx` | Variantes primário, secundário, perigo e texto. `classesBotao` aplica o estilo a um `Link` | Todas |
+| `BotaoAtalho` | `BotaoAtalho.tsx` | Atalho em lista: ação à esquerda, detalhe à direita | T1 |
 | `SeloEstado` | `SeloEstado.tsx` | Estado de entrega, marco ou projeto, sempre com ícone e texto | Por meio de `SeloEntrega`, `PilhaSelos`, relatório |
 | `LinkTexto` | `LinkTexto.tsx` | Link de navegação em texto, com alvo de 24 px | T2, T3, T4, listas |
 | `TextoSecundario` | `TextoSecundario.tsx` | Segunda linha de célula, nota, data de evento. Tons secundário, principal e atrasado; alinhamento no fim para contadores | Todas |
 | `TituloPagina` | `TituloPagina.tsx` | O h1 da página | `CabecalhoPagina`, T1 |
 | `MensagemErro` | `MensagemErro.tsx` | Erro em texto, anunciado quando vem de uma ação | T1, T5, T6, T9, painel de nova entrega |
-| `DataPrazo` | `DataPrazo.tsx` | Data com prazo relativo ("vence em 6 dias", "atrasada há 3 dias") | T2, T3, T4, T5, T8 |
+| `DataPrazo` | `DataPrazo.tsx` | Data com prazo relativo ("vence em 6 dias", "atrasada há 3 dias"). Não repete o atraso quando o selo já diz (`atrasoNoSelo`) | T2, T3, T4, T5, T8 |
 | `Avatar` | `Avatar.tsx` | Iniciais em quadrado; instituto em azul de apoio (visível nos dois temas), empresa em contorno | T4, T10, `GrupoAvatares` |
 | `BarraProgresso` | `BarraProgresso.tsx` | Progresso contínuo; tom sobre fundo azul; decorativa quando o número está escrito | `RotaDeMarcos`, T6 |
 | `SegmentosChevron` | `SegmentosChevron.tsx` | Progresso em chevrons para contagens pequenas; aceita pesos | T2, T3, T9 |
-| `EscalaTRL` | `EscalaTRL.tsx` | TRL de 1 a 9 com atual e meta: "TRL 3, meta 6" | T3, T4 |
+| `EscalaTRL` | `EscalaTRL.tsx` | TRL de 1 a 9 com atual e meta: "TRL 3, meta 6". Níveis vazios em contorno visível | T3, T4 |
 | `MarcaChevron` | `MarcaChevron.tsx` | O chevron da marca como desenho (item ativo do menu) | `LayoutApp` |
 | `Divisoria` | `Divisoria.tsx` | Linha fina entre dois blocos | T1 |
 | `Campo`, `CampoTexto`, `Selecao`, `CampoUpload` | `Campo.tsx`, `CampoTexto.tsx`, `Selecao.tsx`, `CampoUpload.tsx` | Campos com rótulo visível, ajuda e erro ligados | T1, T3, T5, T6, T9, T10 |
@@ -50,13 +53,14 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | Componente | Arquivo | Para que serve | Usado em |
 | --- | --- | --- | --- |
 | `SeloEntrega` | `SeloEntrega.tsx` | **A única regra de selo de entrega:** um selo só. Atrasada vence o estado, menos em Aguardando aprovação | T2, T3, T4, T5, T8 |
-| `PilhaSelos` | `PilhaSelos.tsx` | Selos de um projeto, um abaixo do outro | T3 |
+| `StatusProjeto` | `StatusProjeto.tsx` | Um selo de status do projeto e as contagens em texto | T3 |
 | `TituloSecao` | `TituloSecao.tsx` | Título de seção, subseção, rótulo ou coluna; contagem, ações e complemento | Todas |
 | `Secao` | `Secao.tsx` | Bloco com título, sem caixa | T5 |
+| `ColunaLateral` | `ColunaLateral.tsx` | Coluna de estado e ações, separada por linha fina, sem cartões; vem primeiro abaixo de 1024 px | T5 |
 | `Trilha` | `Trilha.tsx` | "Projetos / projeto" | T5, T8, T9 |
 | `TituloNumerico` | `NumeroDestaque.tsx` | Contagem como título | T3, T7 |
 | `Aviso` | `Aviso.tsx` | Retorno de uma ação que deu certo (`role="status"`) | T3, T5, T10 |
-| `Lista`, `ItemLista` | `Lista.tsx` | Listas em cartão, abertas, densas ou simples | T2, T4, T5, T8 |
+| `Lista`, `ItemLista` | `Lista.tsx` | Listas abertas (linhas finas), densas, simples ou em cartão (só para itens clicáveis) | T2, T4, T5, T8 |
 | `ItemEvidencia` | `ItemEvidencia.tsx` | Arquivo de evidência: nome como link e botão "Abrir" | T5 |
 | `PreVisualizacao` | `PreVisualizacao.tsx` | PDF em quadro com borda fina ou imagem, no painel da evidência | T5 (`VerEvidencia`) |
 | `ItemComentario` | `ItemComentario.tsx` | Comentário com autor e data | T5 |
@@ -72,7 +76,7 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | `GrupoCampos` | `GrupoCampos.tsx` | `fieldset` com legenda visível ou só para leitor de tela | T9 |
 | `Recolhivel` | `Recolhivel.tsx` | Conteúdo secundário em `details` | T3 |
 | `BlocoAssinatura` | `BlocoAssinatura.tsx` | Linha de quem aprovou, no relatório | T8 |
-| `Carregando`, `Vazio`, `VazioSecao`, `Erro`, `PorConsulta` | `EstadoTela.tsx` | Estados da tela; `VazioSecao` para uma seção sem itens | Todas |
+| `Carregando`, `Vazio`, `VazioSecao`, `Erro`, `PorConsulta` | `EstadoTela.tsx` | Estados da tela, sem caixa. O erro diz o que falhou. `PorConsulta` aceita `contexto` (trilha e título) acima do erro e do vazio | Todas |
 | `Abas` | `Abas.tsx` | Abas Radix com teclado | T2, T4 |
 | `PainelLateral` | `PainelLateral.tsx` | Painel Radix: foco preso, Esc fecha, foco volta | T5, T6, T10 |
 
@@ -81,15 +85,15 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | Componente | Arquivo | Para que serve | Usado em |
 | --- | --- | --- | --- |
 | `LayoutApp` | `LayoutApp.tsx` | Menu lateral liso (sem textura nem contagem de prazo), barra superior, tema | Todas após o login |
-| `Tabela`, `Cabeca`, `Th`, `Linha`, `Td` | `Tabela.tsx` | Tabela padrão (cartão) ou documento (relatório). `Td` tem `forte`, `numerico` e `semQuebra` | T2, T3, T4, T8, T10 |
+| `Tabela`, `Cabeca`, `Th`, `Linha`, `LinhaGrupo`, `Td` | `Tabela.tsx` | Tabela padrão (cartão) ou documento (relatório). `LinhaGrupo` agrupa linhas numa tabela só. `Td` tem `forte`, `numerico`, `semQuebra` e `larga` (no documento, abaixo de 1024 px, a célula desce com o nome da coluna) | T2, T3, T4, T8, T10 |
 | `TabelaEntregas` | `TabelaEntregas.tsx` | A única tabela de entregas, com colunas configuráveis | T2, T3, T4 |
 | `ListaAprovacoes` | `ListaAprovacoes.tsx` | O que espera a decisão da empresa | T3 (Carlos), T7 |
-| `RotaDeMarcos` | `RotaDeMarcos.tsx` | Marcos no tempo, "hoje" e prestação de contas | T2, T4, T9 |
+| `RotaDeMarcos` | `RotaDeMarcos.tsx` | Marcos no tempo, "hoje" e prestação de contas. Abaixo de 1024 px vira lista vertical, sem rolagem lateral | T2, T4, T9 |
 | `CabecalhoPagina` | `CabecalhoPagina.tsx` | Título, descrição e ações da página | Todas |
 | `CabecalhoProjeto` | `CabecalhoProjeto.tsx` | Cabeçalho claro e compacto: título, dados, TRL e participantes | T4, T7 |
 | `FaixaPrestacao` | `FaixaPrestacao.tsx` | Cabeçalho de seção claro da prestação de contas, com a linha de marcos | T2 |
 | `PainelMarca` | `PainelMarca.tsx` | Lado da marca da tela de entrada | T1 |
-| `FolhaDocumento`, `CabecalhoDocumento` | `FolhaDocumento.tsx`, `CabecalhoDocumento.tsx` | A folha do relatório e o cabeçalho do documento | T8 |
+| `FolhaDocumento`, `CabecalhoDocumento` | `FolhaDocumento.tsx`, `CabecalhoDocumento.tsx` | A folha do relatório, sempre clara, e o cabeçalho do documento | T8 |
 | `NaoEncontrada` | `NaoEncontrada.tsx` | Página 404 | Rota desconhecida |
 
 ## Específicos de uma funcionalidade
@@ -99,7 +103,7 @@ Em `src/features/`: `SeletorPapel` (modo demonstração), `DecisaoDaEmpresa`, `R
 ## Exceções conhecidas
 
 - `SeletorPapel` (modo demonstração) e a própria rota `/kit` têm estilo próprio no arquivo. Os dois existem só no protótipo e não vão para o MVP.
-- Vários componentes usam `text-xs` e `text-xl` do Tailwind, que têm o mesmo tamanho de `text-rotulo` e `text-subtitulo`, mas trazem altura de linha própria. A troca muda a altura das linhas e fica para a Etapa 4, com captura antes e depois. `NumeroDestaque` usa `text-2xl` (24 px) na unidade do número grande.
+- A classe `numeros` só liga os algarismos tabulares. O peso é de cada componente: número de destaque em semibold, segunda linha em peso normal.
 
 ## Funções compartilhadas
 
@@ -112,6 +116,10 @@ Em `src/features/`: `SeletorPapel` (modo demonstração), `DecisaoDaEmpresa`, `R
 ## Removidos na Etapa 3 (06/12/2026)
 
 `PainelEscuro`, `NumeroDestaque` (o número de capa), a variante `painel` de `Botao`, `EscalaTRL`, `SegmentosChevron` e `RotaDeMarcos`, o rodapé de prestação de contas do menu e a classe `padrao-chevrons`. Saíram pela curadoria de 03/12: não usar de novo.
+
+## Removidos na Etapa 4 (06/12/2026)
+
+`PilhaSelos` (virou `StatusProjeto`), a opção `rotuloEstado` de `TabelaEntregas` (a coluna é sempre "Estado"), a opção `rotuloAtraso` de `DataPrazo` ("venceu há" não existe mais), o peso fixo da classe `numeros` e as classes `text-xs` e `text-xl` (trocadas pelos tokens).
 
 ## Pendências de design
 

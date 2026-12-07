@@ -5,7 +5,7 @@ import { TextoSecundario } from '@/components/TextoSecundario'
 import { TituloSecao } from '@/components/TituloSecao'
 import { CabecalhoPagina } from '@/components/CabecalhoPagina'
 import { PorConsulta, VazioSecao } from '@/components/EstadoTela'
-import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
+import { Cabeca, Linha, LinhaGrupo, Tabela, Td, Th } from '@/components/Tabela'
 import type { Convite, Membro } from '@/domain/tipos'
 import { useSessao } from '@/features/sessao/sessao'
 import { formatarData } from '@/lib/datas'
@@ -22,41 +22,37 @@ function Membros({ membros, idUsuario }: { membros: Membro[]; idUsuario?: string
       <TituloSecao id="membros" espaco="longo" contagem={membros.length}>
         Membros
       </TituloSecao>
-      <div className="flex flex-col gap-6">
+      <Tabela legenda="Membros da organização, por instituição">
+        <Cabeca>
+          <Th>Pessoa</Th>
+          <Th className="w-52">Papel</Th>
+          <Th className="w-28">Projetos</Th>
+        </Cabeca>
         {organizacoes.map((org) => {
           const doGrupo = membros.filter((m) => m.organizacao === org)
           return (
-            <div key={org}>
-              <TituloSecao nivel={3} tamanho="subsecao" espaco="medio" contagem={doGrupo.length}>
-                {org}
-              </TituloSecao>
-              <Tabela legenda={`Membros de ${org}`}>
-                <Cabeca>
-                  <Th>Pessoa</Th>
-                  <Th className="w-52">Papel</Th>
-                  <Th className="w-28">Projetos</Th>
-                </Cabeca>
-                <tbody>
-                  {doGrupo.map((m) => (
-                    <Linha key={m.id}>
-                      <Td>
-                        <IdentidadePessoa
-                          nome={m.nome}
-                          organizacao={m.papel === 'RepresentanteEmpresa' ? 'empresa' : 'instituto'}
-                          detalhe={`${m.cargo} · ${m.email}`}
-                          voce={m.id === idUsuario}
-                        />
-                      </Td>
-                      <Td semQuebra>{ROTULO_PAPEL[m.papel]}</Td>
-                      <Td numerico>{m.projetos}</Td>
-                    </Linha>
-                  ))}
-                </tbody>
-              </Tabela>
-            </div>
+            <tbody key={org}>
+              <LinhaGrupo colunas={3}>
+                {org} ({doGrupo.length})
+              </LinhaGrupo>
+              {doGrupo.map((m) => (
+                <Linha key={m.id}>
+                  <Td>
+                    <IdentidadePessoa
+                      nome={m.nome}
+                      organizacao={m.papel === 'RepresentanteEmpresa' ? 'empresa' : 'instituto'}
+                      detalhe={`${m.cargo} · ${m.email}`}
+                      voce={m.id === idUsuario}
+                    />
+                  </Td>
+                  <Td semQuebra>{ROTULO_PAPEL[m.papel]}</Td>
+                  <Td numerico>{m.projetos}</Td>
+                </Linha>
+              ))}
+            </tbody>
           )
         })}
-      </div>
+      </Tabela>
     </section>
   )
 }

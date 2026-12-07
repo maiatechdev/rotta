@@ -20,7 +20,7 @@ export function CabecalhoDocumento({ origem, titulo, codigo, geradoEm, dados }: 
         <img src={logoPositivo} alt="Rotta" className="h-10 w-auto" />
         <dl className="m-0 text-right text-pequeno leading-5">
           <dt className="sr-only">Código do projeto</dt>
-          <dd className="numeros m-0">{codigo}</dd>
+          <dd className="numeros m-0 font-semibold">{codigo}</dd>
           <dt className="sr-only">Gerado em</dt>
           <dd className="m-0 text-muted">
             Gerado em <span className="numeros font-normal">{geradoEm}</span>

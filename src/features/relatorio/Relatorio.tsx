@@ -138,10 +138,10 @@ function SecaoMarco({ marco, codigos }: { marco: MarcoDetalhe; codigos: Map<stri
               <Td>
                 <SeloEntrega entrega={entrega} rotuloAtraso="simples" />
               </Td>
-              <Td>
+              <Td larga="Evidências">
                 <Evidencias entrega={entrega} codigos={codigos} />
               </Td>
-              <Td>
+              <Td larga="Aprovação da empresa">
                 <Aprovacao entrega={entrega} />
               </Td>
             </Linha>
@@ -202,7 +202,12 @@ export function Relatorio() {
   return (
     <PorConsulta
       recurso="o relatório"
-      tituloDePagina
+      contexto={
+        <>
+          <Trilha itens={[{ rotulo: 'Projetos', para: '/projetos' }, { rotulo: 'Projeto', para: caminhoProjeto(projetoId) }]} />
+          <CabecalhoPagina titulo="Relatório do período" />
+        </>
+      }
       consulta={consulta}
       vazio={(p) => p.marcos.every((m) => m.entregas.length === 0)}
       estadoVazio={{

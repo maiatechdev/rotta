@@ -36,7 +36,7 @@ export function DecisaoDaEmpresa({ entregaId, onDecidida }: Props) {
   return (
     <form onSubmit={enviar('aprovar')} noValidate aria-label="Decisão sobre a entrega" className="flex flex-col gap-3">
       <CampoTexto
-        rotulo="Comentário"
+        rotulo="Comentário da decisão"
         ajuda="Opcional para aprovar. Obrigatório para devolver."
         erro={formState.errors.comentario?.message}
         {...register('comentario')}

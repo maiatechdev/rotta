@@ -6,7 +6,7 @@ interface Props {
   className?: string
 }
 
-/** Escala de maturidade de 1 a 9: células cheias até o nível atual e contorno na meta. */
+/** Escala de maturidade de 1 a 9: cheias até o nível atual, contorno azul na meta e contorno cinza nas outras. */
 export function EscalaTRL({ atual, meta, className }: Props) {
   return (
     <div
@@ -22,13 +22,13 @@ export function EscalaTRL({ atual, meta, className }: Props) {
               key={nivel}
               className={cn(
                 'h-2.5 w-2.5 rounded-sm border',
-                nivel <= atual ? 'border-apoio bg-apoio' : nivel === meta ? 'border-apoio bg-transparent' : 'border-line bg-line',
+                nivel <= atual ? 'border-apoio bg-apoio' : nivel === meta ? 'border-apoio bg-transparent' : 'border-line-strong bg-transparent',
               )}
             />
           )
         })}
       </span>
-      <span aria-hidden className="numeros text-pequeno">
+      <span aria-hidden className="numeros text-pequeno font-semibold">
         TRL {atual}
         <span className={'font-normal text-muted'}>, meta {meta}</span>
       </span>

@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
+@custom-variant tela-estreita (@media screen and (width < 64rem));
+@custom-variant tela-larga (@media print, (width >= 64rem));
+
 @theme inline {
   --color-azul-principal: var(--azul-principal);
   --color-on-azul-principal: var(--on-azul-principal);
@@ -18,9 +21,11 @@
   --color-atrasado: var(--atrasado);
 
   --text-rotulo: 12px;
+  --text-rotulo--line-height: 16px;
   --text-pequeno: 13px;
   --text-corpo: 15px;
   --text-subtitulo: 20px;
+  --text-subtitulo--line-height: 28px;
   --text-titulo: 28px;
   --text-display: 48px;
 
@@ -62,6 +67,11 @@
     outline-offset: 2px;
   }
 
+  /* Títulos que recebem foco pelo código (troca de passo, abertura de tela) são anunciados, não editados: sem contorno. */
+  :is(h1, h2, h3, legend)[tabindex='-1']:focus-visible {
+    outline: none;
+  }
+
   ::selection {
     background: var(--azul-apoio);
     color: var(--on-azul-apoio);
@@ -77,7 +87,6 @@
 
 .numeros {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
 }
 
 /* Chevrons de marca em tom muito baixo, só como textura de painel escuro. */

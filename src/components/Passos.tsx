@@ -55,7 +55,7 @@ export function Passos({ passos, rotulo, orientacao = 'vertical' }: Props) {
               {passo.estado === 'feito' ? (
                 <Check aria-hidden size={16} strokeWidth={2.5} className="shrink-0 text-aprovado" />
               ) : (
-                <span className="numeros shrink-0">{i + 1}</span>
+                <span className="numeros shrink-0 font-semibold">{i + 1}</span>
               )}
               <span className="truncate">
                 <span className="sr-only">

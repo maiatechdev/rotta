@@ -22,7 +22,7 @@ interface Props extends Omit<ComponentProps<'h2'>, 'children'> {
 }
 
 const TAMANHOS: Record<Tamanho, string> = {
-  secao: 'text-xl font-medium',
+  secao: 'text-subtitulo font-medium',
   subsecao: 'text-corpo font-semibold',
   rotulo: 'text-pequeno font-semibold text-muted',
   coluna: 'flex items-center justify-between text-pequeno font-semibold',
@@ -34,11 +34,11 @@ export function TituloSecao({ children, nivel = 2, tamanho = 'secao', espaco = '
   const Titulo = nivel === 2 ? 'h2' : 'h3'
   const numero =
     contagem === undefined ? null : tamanho === 'coluna' ? (
-      <span className="numeros text-muted">{contagem}</span>
+      <span className="numeros font-semibold text-muted">{contagem}</span>
     ) : (
       <>
         {' '}
-        <span className={cn('numeros text-muted', tamanho === 'subsecao' && 'font-normal')}>({contagem})</span>
+        <span className={cn('numeros text-muted', tamanho !== 'subsecao' && 'font-semibold')}>({contagem})</span>
       </>
     )
   const titulo = (

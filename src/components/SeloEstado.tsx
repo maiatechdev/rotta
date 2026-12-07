@@ -28,7 +28,7 @@ export function SeloEstado({ estado, rotulo }: Props) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 whitespace-nowrap rounded-sm border px-1.5 py-px text-xs font-semibold leading-4',
+        'inline-flex items-center gap-1 whitespace-nowrap rounded-sm border px-1.5 py-px text-rotulo font-semibold leading-4',
         estado === 'Devolvida' ? 'border-line-strong' : 'border-current',
         cor,
       )}

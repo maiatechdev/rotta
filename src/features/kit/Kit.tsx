@@ -25,6 +25,8 @@ import { IdentidadePessoa } from '@/components/IdentidadePessoa'
 import { ItemAtividade } from '@/components/ItemAtividade'
 import { ItemComentario } from '@/components/ItemComentario'
 import { ItemEvidencia } from '@/components/ItemEvidencia'
+import { BotaoAtalho } from '@/components/BotaoAtalho'
+import { ColunaLateral } from '@/components/ColunaLateral'
 import { PreVisualizacao } from '@/components/PreVisualizacao'
 import { TituloPagina } from '@/components/TituloPagina'
 import { ItemLista, Lista } from '@/components/Lista'
@@ -36,7 +38,7 @@ import { MensagemErro } from '@/components/MensagemErro'
 import { TituloNumerico } from '@/components/NumeroDestaque'
 import { PainelLateral } from '@/components/PainelLateral'
 import { Passos } from '@/components/Passos'
-import { PilhaSelos } from '@/components/PilhaSelos'
+import { StatusProjeto } from '@/components/StatusProjeto'
 import { Recolhivel } from '@/components/Recolhivel'
 import { ResumoNumeros } from '@/components/ResumoNumeros'
 import { RotaDeMarcos } from '@/components/RotaDeMarcos'
@@ -45,7 +47,7 @@ import { SegmentosChevron } from '@/components/SegmentosChevron'
 import { Selecao } from '@/components/Selecao'
 import { SeloEntrega } from '@/components/SeloEntrega'
 import { SeloEstado, type EstadoSelo } from '@/components/SeloEstado'
-import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
+import { Cabeca, Linha, LinhaGrupo, Tabela, Td, Th } from '@/components/Tabela'
 import { TabelaEntregas, type ItemEntrega } from '@/components/TabelaEntregas'
 import { TextoSecundario } from '@/components/TextoSecundario'
 import { TituloSecao } from '@/components/TituloSecao'
@@ -175,6 +177,11 @@ export function Kit() {
           </Botao>
         </div>
       </Item>
+      <Item id="botao-atalho" nome="BotaoAtalho" arquivo="BotaoAtalho.tsx" nivel="Átomo">
+        <div className="w-full max-w-[400px]">
+          <BotaoAtalho acao="Entrar como Rafael" detalhe="Pesquisador e líder técnico" />
+        </div>
+      </Item>
       <Item id="selo" nome="SeloEstado" arquivo="SeloEstado.tsx" nivel="Átomo">
         <div className="flex flex-wrap gap-2">
           {ESTADOS.map((e) => (
@@ -208,7 +215,7 @@ export function Kit() {
         <div>
           <DataPrazo data="2026-11-27" />
         </div>
-        <DataPrazo data="2026-12-11" emLinha prefixo="Prazo: " peso="normal" rotuloAtraso="venceu" />
+        <DataPrazo data="2026-12-11" emLinha prefixo="Prazo: " peso="normal" />
       </Item>
       <Item id="avatar" nome="Avatar" arquivo="Avatar.tsx" nivel="Átomo">
         <div className="flex gap-2">
@@ -246,10 +253,10 @@ export function Kit() {
           <SeloEntrega key={estado} entrega={{ estado, prazo: '2026-12-20' }} />
         ))}
         <SeloEntrega entrega={{ estado: 'Em execução', prazo: '2026-11-27' }} />
-        <PilhaSelos>
-          <SeloEstado estado="Em execução" />
-          <SeloEstado estado="Aguardando aprovação" rotulo="1 aguardando aprovação" />
-        </PilhaSelos>
+      </Item>
+      <Item id="status-projeto" nome="StatusProjeto" arquivo="StatusProjeto.tsx" nivel="Molécula">
+        <StatusProjeto status="Em execução" atrasadas={1} aguardando={1} />
+        <StatusProjeto status="Concluindo" atrasadas={0} aguardando={1} daEmpresa />
       </Item>
       <Item id="titulos" nome="TituloSecao, Secao, Trilha e TituloNumerico" arquivo="TituloSecao.tsx" nivel="Molécula">
         <Trilha itens={[{ rotulo: 'Projetos', para: '/kit' }, { rotulo: 'Sistema de diagnóstico de baterias' }]} />
@@ -364,9 +371,35 @@ export function Kit() {
       </Item>
 
       <TituloSecao tamanho="subsecao">Organismos</TituloSecao>
-      <Item id="tabelas" nome="Tabela e TabelaEntregas" arquivo="TabelaEntregas.tsx" nivel="Organismo">
+      <Item id="tabelas" nome="Tabela, LinhaGrupo e TabelaEntregas" arquivo="TabelaEntregas.tsx" nivel="Organismo">
         <div className="w-full">
           <TabelaEntregas legenda="Entregas de exemplo" itens={itensEntrega} colunas={['responsavel', 'prazo', 'evidencias', 'estado']} usuarioId="rafael" />
+        </div>
+        <div className="w-full">
+          <Tabela legenda="Tabela com grupos de exemplo">
+            <Cabeca>
+              <Th>Pessoa</Th>
+              <Th>Papel</Th>
+            </Cabeca>
+            <tbody>
+              <LinhaGrupo colunas={2}>Instituto de Tecnologia Exemplo (2)</LinhaGrupo>
+              <Linha>
+                <Td>Marina Duarte</Td>
+                <Td>Gestão do PMO</Td>
+              </Linha>
+              <Linha>
+                <Td>Rafael Nogueira</Td>
+                <Td>Pesquisador</Td>
+              </Linha>
+            </tbody>
+          </Tabela>
+        </div>
+        <div className="w-full">
+          <ColunaLateral rotulo="Coluna lateral de exemplo">
+            <Secao id="acoes-exemplo" titulo="Ações">
+              <Botao variante="primario">Registrar evidência</Botao>
+            </Secao>
+          </ColunaLateral>
         </div>
         <div className="w-full">
           <Tabela variante="documento" legenda="Tabela documento de exemplo" larguras={['60%', '40%']}>

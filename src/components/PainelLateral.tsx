@@ -27,7 +27,7 @@ export function PainelLateral({ aberto, onFechar, titulo, descricao, children, o
         >
           <div className="flex items-start justify-between gap-4">
             <div>
-              <Dialog.Title className="text-xl font-bold leading-7">{titulo}</Dialog.Title>
+              <Dialog.Title className="text-subtitulo font-bold leading-7">{titulo}</Dialog.Title>
               <Dialog.Description className="mt-1 text-muted">{descricao}</Dialog.Description>
             </div>
             <Dialog.Close

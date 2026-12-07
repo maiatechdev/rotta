@@ -31,7 +31,7 @@ export function CampoTexto({ rotulo, erro, ajuda, className, ref, ...resto }: Pr
         {...resto}
       />
       {ajuda && (
-        <p id={`${id}-ajuda`} className="text-xs text-muted">
+        <p id={`${id}-ajuda`} className="text-rotulo text-muted">
           {ajuda}
         </p>
       )}

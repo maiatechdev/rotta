@@ -9,8 +9,8 @@ export function ResumoNumeros({ itens }: { itens: Item[] }) {
     <dl className="m-0 grid grid-cols-5 gap-4 border-y border-line py-4 max-md:grid-cols-2">
       {itens.map((item) => (
         <div key={item.rotulo}>
-          <dt className="text-xs text-muted">{item.rotulo}</dt>
-          <dd className="numeros m-0 text-xl">{item.valor}</dd>
+          <dt className="text-rotulo text-muted">{item.rotulo}</dt>
+          <dd className="numeros m-0 text-subtitulo font-semibold">{item.valor}</dd>
         </div>
       ))}
     </dl>

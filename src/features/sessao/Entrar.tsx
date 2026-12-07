@@ -1,10 +1,10 @@
 import { TituloPagina } from '@/components/TituloPagina'
 import { Botao } from '@/components/Botao'
+import { BotaoAtalho } from '@/components/BotaoAtalho'
 import { Campo } from '@/components/Campo'
 import { Divisoria } from '@/components/Divisoria'
 import { MensagemErro } from '@/components/MensagemErro'
 import { PainelMarca } from '@/components/PainelMarca'
-import { TextoSecundario } from '@/components/TextoSecundario'
 import { TituloSecao } from '@/components/TituloSecao'
 import { ApiError, api } from '@/lib/api'
 import { PESSOAS } from '@/mocks/dados'
@@ -86,18 +86,14 @@ export function Entrar() {
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {ATALHOS.map((pessoa) => (
                 <li key={pessoa.id}>
-                  <Botao
-                    className="w-full justify-between"
+                  <BotaoAtalho
+                    acao={`Entrar como ${pessoa.nome.split(' ')[0]}`}
+                    detalhe={pessoa.cargo}
                     onClick={() => {
                       entrar(pessoa.id)
                       navegar(destino ?? paginaInicialDo(pessoa.papel), { replace: true })
                     }}
-                  >
-                    <span>Entrar como {pessoa.nome.split(' ')[0]}</span>
-                    <TextoSecundario as="span" tamanho="pequeno">
-                      {pessoa.cargo}
-                    </TextoSecundario>
-                  </Botao>
+                  />
                 </li>
               ))}
             </ul>

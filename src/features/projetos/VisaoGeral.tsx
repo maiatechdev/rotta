@@ -160,7 +160,7 @@ export function VisaoGeral() {
                           dados.atrasos.length === 0 ? (
                             <VazioSecao>Nenhuma entrega atrasada. Os prazos do portfólio estão em dia.</VazioSecao>
                           ) : (
-                            <TabelaEntregas legenda="Entregas atrasadas" itens={comProjeto(dados.atrasos)} colunas={['responsavel', 'data', 'estado']} rotuloEstado="Situação" mostrarProjeto />
+                            <TabelaEntregas legenda="Entregas atrasadas" itens={comProjeto(dados.atrasos)} colunas={['responsavel', 'data', 'estado']} mostrarProjeto />
                           ),
                       },
                       {
@@ -174,7 +174,7 @@ export function VisaoGeral() {
                               legenda="Entregas aguardando aprovação da empresa"
                               itens={comProjeto(dados.aguardando)}
                               colunas={['responsavel', 'data', 'estado']}
-                              rotuloEstado="Situação"
+                             
                               mostrarProjeto
                             />
                           ),
@@ -191,7 +191,7 @@ export function VisaoGeral() {
                         legenda="Entregas com os próximos prazos"
                         itens={comProjeto(outrosPrazos)}
                         colunas={['responsavel', 'data', 'estado']}
-                        rotuloEstado="Situação"
+                       
                         mostrarProjeto
                       />
                     </section>

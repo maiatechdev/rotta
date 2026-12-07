@@ -3,7 +3,7 @@ import { Botao } from '@/components/Botao'
 import { ItemComentario } from '@/components/ItemComentario'
 import { ItemEvidencia } from '@/components/ItemEvidencia'
 import { CabecalhoPagina } from '@/components/CabecalhoPagina'
-import { Cartao } from '@/components/Cartao'
+import { ColunaLateral } from '@/components/ColunaLateral'
 import { DataPrazo } from '@/components/DataPrazo'
 import { PorConsulta, VazioSecao } from '@/components/EstadoTela'
 import { ItemLista, Lista } from '@/components/Lista'
@@ -11,13 +11,12 @@ import { Passos } from '@/components/Passos'
 import { Secao } from '@/components/Secao'
 import { SeloEntrega } from '@/components/SeloEntrega'
 import { TextoSecundario } from '@/components/TextoSecundario'
-import { TituloSecao } from '@/components/TituloSecao'
 import { Trilha } from '@/components/Trilha'
-import { ACOES_POR_ESTADO, passosDaEntrega } from '@/domain/estados'
+import { ACOES_POR_ESTADO, atrasoNoSelo, passosDaEntrega } from '@/domain/estados'
 import type { Entrega as EntregaTipo, Evidencia, Pessoa, ProjetoDetalhe } from '@/domain/tipos'
 import { useEntrega, useProjeto } from '@/features/projetos/consultas'
 import { useSessao } from '@/features/sessao/sessao'
-import { formatarData } from '@/lib/datas'
+import { formatarData, HOJE_DEMO } from '@/lib/datas'
 import { nomeDe, primeiroNome } from '@/lib/pessoas'
 import { caminhoProjeto } from '@/lib/rotas'
 import { useRef, useState } from 'react'
@@ -35,7 +34,7 @@ function Evidencias({ entrega }: { entrega: EntregaTipo }) {
   }
   return (
     <>
-      <Lista variante="cartao">
+      <Lista>
         {entrega.evidencias.map((ev) => (
           <ItemEvidencia
             key={ev.id}
@@ -59,7 +58,7 @@ function Comentarios({ entrega }: { entrega: EntregaTipo }) {
       {entrega.comentarios.length === 0 ? (
         <VazioSecao>Nenhum comentário ainda.</VazioSecao>
       ) : (
-        <Lista variante="cartao">
+        <Lista>
           {entrega.comentarios.map((c) => (
             <ItemComentario key={c.id} autor={nomeDe(c.autorId)} data={c.criadoEm} texto={c.texto} />
           ))}
@@ -74,7 +73,7 @@ function HistoricoDaEntrega({ projeto, entregaId }: { projeto: ProjetoDetalhe; e
   const eventos = projeto.historico.filter((h) => h.entregaId === entregaId)
   if (eventos.length === 0) return <VazioSecao>Nada registrado ainda.</VazioSecao>
   return (
-    <Lista variante="cartao">
+    <Lista>
       {eventos.map((ev) => (
         <ItemLista key={ev.id} disposicao="linha">
           <span>{ev.texto}</span>
@@ -159,9 +158,9 @@ export function Entrega() {
   const retorno: Retorno = decisaoTomada?.usuarioId === usuario.id ? decisaoTomada.decisao : null
 
   return (
-    <PorConsulta tituloDePagina recurso="a entrega" consulta={consultaEntrega} estadoVazio={{ titulo: '', orientacao: '' }}>
+    <PorConsulta tituloDePagina recurso="a entrega" consulta={consultaEntrega} estadoVazio={{ titulo: '', orientacao: '' }} contexto={<Trilha itens={[{ rotulo: 'Projetos', para: '/projetos' }]} />}>
       {(entrega) => (
-        <PorConsulta tituloDePagina recurso="o projeto desta entrega" consulta={consultaProjeto} estadoVazio={{ titulo: '', orientacao: '' }}>
+        <PorConsulta tituloDePagina recurso="o projeto desta entrega" consulta={consultaProjeto} estadoVazio={{ titulo: '', orientacao: '' }} contexto={<Trilha itens={[{ rotulo: 'Projetos', para: '/projetos' }]} />}>
           {(projeto) => {
             const marco = projeto.marcos.find((m) => m.id === entrega.marcoId)
             return (
@@ -178,7 +177,7 @@ export function Entrega() {
                     <span className="inline-flex flex-wrap items-center gap-x-4 gap-y-1">
                       <SeloEntrega entrega={entrega} />
                       <span>Responsável: {nomeDe(entrega.responsavelId)}</span>
-                      <DataPrazo data={entrega.prazo} emLinha prefixo="Prazo: " peso="normal" rotuloAtraso="venceu" relativo={entrega.estado !== 'Aprovada'} />
+                      <DataPrazo data={entrega.prazo} emLinha prefixo="Prazo: " peso="normal" relativo={entrega.estado !== 'Aprovada' && !atrasoNoSelo(entrega, HOJE_DEMO)} />
                       {marco && (
                         <span>
                           Marco {marco.ordem}: {marco.titulo}
@@ -203,13 +202,8 @@ export function Entrega() {
                       <HistoricoDaEntrega projeto={projeto} entregaId={entrega.id} />
                     </Secao>
                   </div>
-                  <aside aria-label="Situação e ações" className="flex flex-col gap-4 self-start">
-                    <Cartao preenchimento="medio">
-                      <TituloSecao espaco="longo">Situação</TituloSecao>
-                      <Passos rotulo="Passos da entrega" passos={passosDaEntrega(entrega.estado)} />
-                    </Cartao>
-                    <Cartao preenchimento="medio" className="flex flex-col gap-3">
-                      <TituloSecao id="acoes">Ações</TituloSecao>
+                  <ColunaLateral rotulo="Etapas e ações">
+                    <Secao id="acoes" titulo="Ações">
                       <Acoes
                         entrega={entrega}
                         usuario={usuario}
@@ -219,8 +213,11 @@ export function Entrega() {
                           setPainelAberto(true)
                         }}
                       />
-                    </Cartao>
-                  </aside>
+                    </Secao>
+                    <Secao id="etapas" titulo="Etapas da entrega">
+                      <Passos rotulo="Etapas da entrega" passos={passosDaEntrega(entrega.estado)} />
+                    </Secao>
+                  </ColunaLateral>
                 </div>
                 <RegistrarEvidencia
                   entrega={entrega}

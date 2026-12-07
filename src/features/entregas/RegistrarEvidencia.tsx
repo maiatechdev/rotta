@@ -43,7 +43,7 @@ const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)
 /** T6: registrar uma evidência precisa ser mais rápido do que mandar um e-mail. */
 export function RegistrarEvidencia({ entrega, aberto, onFechar, onRegistrada, devolverFoco }: Props) {
   const registrar = useRegistrarEvidencia(entrega.id)
-  const { control, register, handleSubmit, formState, reset, watch } = useForm<Dados>({
+  const { control, register, handleSubmit, formState, reset, watch, trigger } = useForm<Dados>({
     resolver: zodResolver(esquema),
     defaultValues: { arquivo: undefined, descricao: '' },
   })
@@ -103,7 +103,11 @@ export function RegistrarEvidencia({ entrega, aberto, onFechar, onRegistrada, de
             <CampoUpload
               rotulo="Arquivo"
               arquivo={field.value ?? null}
-              onChange={(arquivo) => field.onChange(arquivo ?? undefined)}
+              onChange={(arquivo) => {
+                field.onChange(arquivo ?? undefined)
+                // O limite de 20 MB aparece na hora em que o arquivo é escolhido, não só ao enviar.
+                if (arquivo) void trigger('arquivo')
+              }}
               erro={fieldState.error?.message}
             />
           )}

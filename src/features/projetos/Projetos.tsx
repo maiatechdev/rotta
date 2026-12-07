@@ -7,17 +7,16 @@ import { PorConsulta, VazioSecao } from '@/components/EstadoTela'
 import { ListaAprovacoes } from '@/components/ListaAprovacoes'
 import { LinkTexto } from '@/components/LinkTexto'
 import { TituloNumerico } from '@/components/NumeroDestaque'
-import { PilhaSelos } from '@/components/PilhaSelos'
 import { Recolhivel } from '@/components/Recolhivel'
 import { SegmentosChevron } from '@/components/SegmentosChevron'
 import { Selecao } from '@/components/Selecao'
-import { SeloEstado } from '@/components/SeloEstado'
+import { StatusProjeto } from '@/components/StatusProjeto'
 import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
 import { TabelaEntregas } from '@/components/TabelaEntregas'
 import { TextoSecundario } from '@/components/TextoSecundario'
 import { TituloSecao } from '@/components/TituloSecao'
 import { estaAtrasada } from '@/domain/estados'
-import type { EntregaPessoal, Financiador, ProjetoResumo, StatusProjeto } from '@/domain/tipos'
+import type { EntregaPessoal, Financiador, ProjetoResumo, StatusProjeto as Status } from '@/domain/tipos'
 import { useSessao } from '@/features/sessao/sessao'
 import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
 import { caminhoEntrega, caminhoProjeto } from '@/lib/rotas'
@@ -25,7 +24,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useMinhasEntregas, useProjetos } from './consultas'
 
 const FINANCIADORES: readonly Financiador[] = ['EMBRAPII', 'ANP', 'Genérico']
-const STATUS: readonly StatusProjeto[] = ['Planejado', 'Em execução', 'Concluindo', 'Concluído']
+const STATUS: readonly Status[] = ['Planejado', 'Em execução', 'Concluindo', 'Concluído']
 
 function valorValido<T extends string>(opcoes: readonly T[], valor: string | null): T | undefined {
   return opcoes.find((o) => o === valor)
@@ -48,18 +47,14 @@ function LinhaProjeto({ projeto, daEmpresa }: { projeto: ProjetoResumo; daEmpres
         </span>
       </Td>
       <Td semQuebra>
-        <PilhaSelos>
-          <SeloEstado estado={projeto.status} />
-          {aguardando > 0 && <SeloEstado estado="Aguardando aprovação" rotulo={daEmpresa ? `${aguardando} aguardando sua aprovação` : `${aguardando} aguardando aprovação`} />}
-          {atrasadas > 0 && <SeloEstado estado="Atrasada" rotulo={`${atrasadas} ${atrasadas === 1 ? 'entrega atrasada' : 'entregas atrasadas'}`} />}
-        </PilhaSelos>
+        <StatusProjeto status={projeto.status} atrasadas={atrasadas} aguardando={aguardando} daEmpresa={daEmpresa} />
       </Td>
       <Td semQuebra className="max-lg:hidden">
         <EscalaTRL atual={projeto.trlAtual} meta={projeto.trlMeta} />
       </Td>
       <Td className="min-w-28 max-lg:hidden">
         <TextoSecundario numeros tom="principal" className="mb-1">
-          {projeto.marcosConcluidos} de {projeto.totalMarcos} marcos
+          {projeto.marcosConcluidos} de {projeto.totalMarcos}
         </TextoSecundario>
         <SegmentosChevron valor={projeto.marcosConcluidos} total={projeto.totalMarcos} rotulo={`Marcos concluídos em ${projeto.nome}`} />
       </Td>
@@ -97,7 +92,7 @@ function SuasEntregas() {
           colunas={['estado', 'prazo', 'acao']}
           mostrarProjeto
           acao={(e) => (
-            <Link to={`${caminhoEntrega(e)}?registrar=1`} className={classesBotao('primario')} aria-label={`Registrar evidência de ${e.titulo}`}>
+            <Link to={`${caminhoEntrega(e)}?registrar=1`} className={classesBotao('secundario')} aria-label={`Registrar evidência de ${e.titulo}`}>
               Registrar evidência
             </Link>
           )}
@@ -120,7 +115,7 @@ function AguardandoVoce() {
     <div className="mb-8">
       <ListaAprovacoes
         id="aguardando-voce"
-        itens={consulta.data.map((e) => ({ ...e, contexto: `${e.projetoNome} · prazo ${formatarData(e.prazo)} (${prazoRelativo(e.prazo, HOJE_DEMO, 'venceu')})` }))}
+        itens={consulta.data.map((e) => ({ ...e, contexto: `${e.projetoNome} · prazo ${formatarData(e.prazo)} (${prazoRelativo(e.prazo, HOJE_DEMO, 'atrasada')})` }))}
       />
     </div>
   )

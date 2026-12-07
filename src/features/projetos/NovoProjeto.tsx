@@ -282,7 +282,7 @@ export function NovoProjeto() {
                   { termo: 'Projeto', valor: resumo.nome || 'Sem nome' },
                   { termo: 'Financiador', valor: MODELOS[modelo].titulo },
                   { termo: 'Período', valor: resumo.inicio && resumo.fim ? `${formatarData(resumo.inicio)} a ${formatarData(resumo.fim)}` : '', numerico: true },
-                  { termo: 'TRL', valor: `${resumo.trlAtual} para ${resumo.trlMeta}`, numerico: true },
+                  { termo: 'TRL', valor: `${resumo.trlAtual}, meta ${resumo.trlMeta}`, numerico: true },
                   { termo: 'Marcos', valor: resumo.marcos.length },
                 ]}
               />

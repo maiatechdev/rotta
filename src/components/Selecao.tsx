@@ -16,7 +16,7 @@ export function Selecao({ rotulo, opcoes, todos, valor, aoMudar, className, ...r
   const id = useId()
   return (
     <div className={cn('flex flex-col gap-1', className)}>
-      <label htmlFor={id} className="text-xs font-semibold text-muted">
+      <label htmlFor={id} className="text-rotulo font-semibold text-muted">
         {rotulo}
       </label>
       <div className="relative">

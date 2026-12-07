@@ -8,6 +8,7 @@ import { ListaAprovacoes } from '@/components/ListaAprovacoes'
 import { LinkTexto } from '@/components/LinkTexto'
 import { RotaDeMarcos } from '@/components/RotaDeMarcos'
 import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
+import { Trilha } from '@/components/Trilha'
 import { TabelaEntregas } from '@/components/TabelaEntregas'
 import { TextoSecundario } from '@/components/TextoSecundario'
 import { TituloSecao } from '@/components/TituloSecao'
@@ -192,7 +193,7 @@ function AprovacoesDoProjeto({ projeto }: { projeto: ProjetoDetalhe }) {
         const ultima = entrega.evidencias.at(-1)
         return {
           ...entrega,
-          contexto: `Marco ${marco.ordem} · ${primeiroNome(entrega.responsavelId)} enviou ${ultima ? formatarData(ultima.enviadaEm) : 'a evidência'} · prazo ${formatarData(entrega.prazo)} (${prazoRelativo(entrega.prazo, HOJE_DEMO, 'venceu')})`,
+          contexto: `Marco ${marco.ordem} · ${primeiroNome(entrega.responsavelId)} enviou ${ultima ? formatarData(ultima.enviadaEm) : 'a evidência'} · prazo ${formatarData(entrega.prazo)} (${prazoRelativo(entrega.prazo, HOJE_DEMO, 'atrasada')})`,
         }
       }),
   )
@@ -222,6 +223,7 @@ export function Workspace() {
     <PorConsulta
       recurso="o projeto"
       tituloDePagina
+      contexto={<Trilha itens={[{ rotulo: 'Projetos', para: '/projetos' }]} />}
       consulta={consulta}
       vazio={(p) => p.marcos.length === 0}
       estadoVazio={{

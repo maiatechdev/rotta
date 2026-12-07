@@ -1,4 +1,4 @@
-import { estaAtrasada } from '@/domain/estados'
+import { atrasoNoSelo, estaAtrasada } from '@/domain/estados'
 import type { DataISO, EstadoEntrega } from '@/domain/tipos'
 import { HOJE_DEMO, prazoRelativo } from '@/lib/datas'
 import { SeloEstado } from './SeloEstado'
@@ -22,6 +22,6 @@ export function SeloEntrega({ entrega, rotuloAtraso = 'relativo', soAtraso = fal
     <SeloEstado estado="Atrasada" rotulo={rotuloAtraso === 'relativo' ? prazoRelativo(entrega.prazo, HOJE_DEMO, 'Atrasada') : undefined} />
   )
   if (soAtraso) return seloAtraso || null
-  if (seloAtraso && entrega.estado !== 'Aguardando aprovação') return seloAtraso
+  if (seloAtraso && atrasoNoSelo(entrega, HOJE_DEMO)) return seloAtraso
   return <SeloEstado estado={entrega.estado} />
 }

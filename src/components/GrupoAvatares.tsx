@@ -29,7 +29,7 @@ export function GrupoAvatares({ pessoas, rotulo }: Props) {
                 </button>
               </Tooltip.Trigger>
               <Tooltip.Portal>
-                <Tooltip.Content sideOffset={6} className="z-50 rounded-md bg-ink px-2 py-1 text-xs text-surface shadow-md">
+                <Tooltip.Content sideOffset={6} className="z-50 rounded-md bg-ink px-2 py-1 text-rotulo text-surface shadow-md">
                   {p.nome} · {p.rotuloPapel}
                 </Tooltip.Content>
               </Tooltip.Portal>

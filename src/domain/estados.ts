@@ -42,3 +42,11 @@ export function passosDaEntrega(estado: EstadoEntrega): Array<{ rotulo: string; 
     desvio: i === atual && estado === 'Devolvida' ? 'Devolvida pela empresa. Volta para Em execução até um novo envio.' : undefined,
   }))
 }
+
+/**
+ * O selo da entrega já diz o atraso? (regra de `SeloEntrega`: atrasada vence o estado, menos em
+ * Aguardando aprovação). Quando diz, o prazo mostra só a data, para o atraso não aparecer duas vezes.
+ */
+export function atrasoNoSelo(entrega: Pick<Entrega, 'estado' | 'prazo'>, hoje: DataISO): boolean {
+  return estaAtrasada(entrega, hoje) && entrega.estado !== 'Aguardando aprovação'
+}
