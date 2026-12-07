@@ -1,0 +1,1177 @@
+openapi: 3.1.0
+info:
+  title: API da Rotta
+  version: 0.1.0
+  summary: Workspace compartilhado entre ICTs e empresas para projetos de PD&I.
+  description: |
+    Contrato da API do MVP. Ele parte das rotas simuladas do protótipo (`src/mocks/handlers.ts`)
+    e dos tipos do front (`src/domain/tipos.ts`). O front já funciona com esta forma de dados:
+    mudar um schema exige mudar o tipo correspondente em `tipos.ts` no mesmo PR.
+
+    **Sessão.** A API usa sessão em cookie (`HttpOnly`, `Secure`, `SameSite=Strict` ou `Lax`).
+    Nenhum token fica guardado no navegador. O cabeçalho `X-Usuario` do protótipo não existe mais.
+
+    **CSRF.** Toda rota que altera dados (`POST`, `PUT`, `PATCH`, `DELETE`), inclusive o login e o
+    logout, exige o cabeçalho `X-XSRF-TOKEN`. O token vem no cookie `XSRF-TOKEN`, entregue por
+    `GET /api/antiforgery`. Sem o token, a resposta é `400` e nada muda.
+
+    **Visibilidade.** `GestorPMO` vê os projetos do seu instituto; `Pesquisador`, os projetos em
+    que participa; `RepresentanteEmpresa`, os projetos da sua empresa. Projeto, entrega ou arquivo
+    que a pessoa não pode ver responde `404`, nunca `403`, para não revelar que existe.
+
+    **Erros.** Todo erro segue ProblemDetails (RFC 9457) com o campo `mensagem` em português, no
+    tom da interface: diz o que aconteceu e o que fazer. O front mostra essa mensagem.
+
+    **Datas.** Prazos em `AAAA-MM-DD`. Estados como "Atrasada" e o estado do marco são calculados
+    no servidor com o relógio dele (data real em produção, data de referência na demonstração).
+
+    **Mudanças em relação ao protótipo** estão marcadas com "Muda no MVP" ou "Novo no MVP".
+servers:
+  - url: /
+    description: Mesmo domínio do front. A Vercel encaminha /api/* para a API.
+tags:
+  - name: Sessão
+  - name: Projetos
+  - name: Entregas
+  - name: Organização
+
+security:
+  - sessao: []
+
+paths:
+  /api/antiforgery:
+    get:
+      tags: [Sessão]
+      operationId: obterTokenAntiforgery
+      summary: Entrega o token CSRF
+      description: |
+        Novo no MVP. Define o cookie `XSRF-TOKEN`, legível pelo front. O front devolve o valor no
+        cabeçalho `X-XSRF-TOKEN` em toda requisição que altera dados. Chame antes do login e de
+        novo depois dele, porque o token muda com a sessão.
+      security: []
+      responses:
+        '204':
+          description: Cookie `XSRF-TOKEN` definido.
+          headers:
+            Set-Cookie:
+              description: '`XSRF-TOKEN=<valor>; Path=/; Secure; SameSite=Strict` (sem HttpOnly, para o front ler).'
+              schema:
+                type: string
+
+  /api/sessao:
+    post:
+      tags: [Sessão]
+      operationId: entrar
+      summary: Entra com e-mail e senha
+      description: |
+        Muda no MVP: cria a sessão em cookie e responde com a sessão completa (antes respondia só
+        `{ id }`). Tem limite de tentativas. A mensagem de erro não revela se o e-mail existe.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Antiforgery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+      responses:
+        '200':
+          description: Sessão criada.
+          headers:
+            Set-Cookie:
+              description: Cookie de sessão `HttpOnly; Secure; SameSite=Strict`.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sessao'
+        '400':
+          $ref: '#/components/responses/SemAntiforgery'
+        '401':
+          description: E-mail ou senha incorretos.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                status: 401
+                title: Unauthorized
+                mensagem: E-mail ou senha incorretos. Confira os dados e tente de novo.
+        '429':
+          $ref: '#/components/responses/MuitasTentativas'
+    get:
+      tags: [Sessão]
+      operationId: obterSessao
+      summary: Diz quem está logado
+      description: Novo no MVP. Substitui o `X-Usuario`. Também devolve a data de "hoje" do servidor.
+      responses:
+        '200':
+          description: Sessão ativa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sessao'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+    delete:
+      tags: [Sessão]
+      operationId: sair
+      summary: Sai e encerra a sessão
+      description: Novo no MVP.
+      parameters:
+        - $ref: '#/components/parameters/Antiforgery'
+      responses:
+        '204':
+          description: Sessão encerrada e cookie apagado.
+        '400':
+          $ref: '#/components/responses/SemAntiforgery'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+
+  /api/visao-geral:
+    get:
+      tags: [Projetos]
+      operationId: obterVisaoGeral
+      summary: Indicadores do portfólio (T2)
+      description: Só `GestorPMO`.
+      responses:
+        '200':
+          description: Visão geral do instituto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisaoGeral'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '403':
+          $ref: '#/components/responses/SemPermissao'
+
+  /api/projetos:
+    get:
+      tags: [Projetos]
+      operationId: listarProjetos
+      summary: Projetos que a pessoa enxerga (T3)
+      parameters:
+        - name: financiador
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/Financiador'
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/StatusProjeto'
+      responses:
+        '200':
+          description: Lista filtrada pela visibilidade do papel.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjetoResumo'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+    post:
+      tags: [Projetos]
+      operationId: criarProjeto
+      summary: Cria um projeto pelo assistente (T9)
+      description: Só `GestorPMO`. O projeto pertence ao instituto de quem cria. Gera evento de auditoria.
+      parameters:
+        - $ref: '#/components/parameters/Antiforgery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NovoProjeto'
+      responses:
+        '201':
+          description: Projeto criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Projeto'
+        '400':
+          $ref: '#/components/responses/SemAntiforgery'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '403':
+          $ref: '#/components/responses/SemPermissao'
+        '422':
+          $ref: '#/components/responses/DadosInvalidos'
+
+  /api/projetos/{projetoId}:
+    get:
+      tags: [Projetos]
+      operationId: obterProjeto
+      summary: Workspace do projeto (T4 e T7), também base do relatório (T8)
+      description: |
+        O relatório do período é montado a partir desta resposta. Se a regra do período (issue #41)
+        exigir uma rota própria, ela entra pela issue #62.
+      parameters:
+        - $ref: '#/components/parameters/ProjetoId'
+      responses:
+        '200':
+          description: Projeto com marcos, entregas, participantes e histórico.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjetoDetalhe'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /api/projetos/{projetoId}/entregas:
+    post:
+      tags: [Entregas]
+      operationId: criarEntrega
+      summary: Cria uma entrega num marco (T4)
+      description: Só `GestorPMO`. O responsável passa a participar do projeto. Gera evento de auditoria.
+      parameters:
+        - $ref: '#/components/parameters/ProjetoId'
+        - $ref: '#/components/parameters/Antiforgery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NovaEntrega'
+      responses:
+        '201':
+          description: Entrega criada no estado Planejada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrega'
+        '400':
+          $ref: '#/components/responses/SemAntiforgery'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '403':
+          $ref: '#/components/responses/SemPermissao'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '422':
+          $ref: '#/components/responses/DadosInvalidos'
+
+  /api/entregas/{entregaId}:
+    get:
+      tags: [Entregas]
+      operationId: obterEntrega
+      summary: Detalhe da entrega (T5)
+      parameters:
+        - $ref: '#/components/parameters/EntregaId'
+      responses:
+        '200':
+          description: Entrega com evidências e comentários.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrega'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /api/entregas/{entregaId}/evidencias:
+    post:
+      tags: [Entregas]
+      operationId: registrarEvidencia
+      summary: Envia uma evidência para aprovação (T6)
+      description: |
+        Muda no MVP: envia o arquivo de verdade em `multipart/form-data` (antes eram só o nome e o
+        tamanho em JSON). Só o `Pesquisador` que participa do projeto, com a entrega em Planejada,
+        Em execução ou Devolvida. A entrega vai para Aguardando aprovação. O arquivo vai para
+        armazenamento privado com nome gerado pelo servidor. Gera evento de auditoria.
+      parameters:
+        - $ref: '#/components/parameters/EntregaId'
+        - $ref: '#/components/parameters/Antiforgery'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NovaEvidencia'
+            encoding:
+              arquivo:
+                contentType: application/pdf, image/png, image/jpeg, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        '201':
+          description: Evidência registrada; a entrega volta atualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrega'
+        '400':
+          $ref: '#/components/responses/SemAntiforgery'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '403':
+          $ref: '#/components/responses/SemPermissao'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '409':
+          description: A entrega não aceita evidência no estado atual (por exemplo, já está aguardando aprovação).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                status: 409
+                title: Conflict
+                mensagem: Esta entrega já foi enviada para aprovação. Atualize a página para ver o estado atual.
+        '413':
+          description: Arquivo maior que 20 MB.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                status: 413
+                title: Payload Too Large
+                mensagem: Não foi possível enviar o arquivo. Ele precisa ter até 20 MB.
+        '415':
+          description: Tipo de arquivo não aceito (conferido pelo conteúdo, não só pela extensão).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                status: 415
+                title: Unsupported Media Type
+                mensagem: Não foi possível enviar o arquivo. Envie PDF, PNG, JPG, DOCX ou XLSX.
+        '422':
+          $ref: '#/components/responses/DadosInvalidos'
+
+  /api/evidencias/{evidenciaId}/arquivo:
+    get:
+      tags: [Entregas]
+      operationId: baixarArquivoDaEvidencia
+      summary: Abre o arquivo de uma evidência
+      description: |
+        O arquivo só sai por aqui, nunca por URL pública. Resposta com `Content-Disposition` e
+        `X-Content-Type-Options: nosniff`.
+      parameters:
+        - name: evidenciaId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Conteúdo do arquivo.
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              description: '`inline; filename="Relatório de testes de bancada v2.pdf"`'
+            X-Content-Type-Options:
+              schema:
+                type: string
+                const: nosniff
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                contentMediaType: application/octet-stream
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /api/entregas/{entregaId}/comentarios:
+    post:
+      tags: [Entregas]
+      operationId: comentar
+      summary: Comenta numa entrega (T5)
+      description: Quem enxerga o projeto. Gera evento de auditoria.
+      parameters:
+        - $ref: '#/components/parameters/EntregaId'
+        - $ref: '#/components/parameters/Antiforgery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NovoComentario'
+      responses:
+        '201':
+          description: Comentário registrado; a entrega volta atualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrega'
+        '400':
+          $ref: '#/components/responses/SemAntiforgery'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '422':
+          description: Comentário vazio.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                status: 422
+                title: Unprocessable Entity
+                mensagem: Escreva o comentário antes de enviar.
+
+  /api/entregas/{entregaId}/decisao:
+    post:
+      tags: [Entregas]
+      operationId: decidirEntrega
+      summary: Aprova ou devolve uma entrega (T5 e T7)
+      description: |
+        Só o `RepresentanteEmpresa` da empresa do projeto, com a entrega em Aguardando aprovação.
+        Aprovar leva a Aprovada; devolver exige motivo e leva a Devolvida. Gera evento de auditoria.
+        Muda no MVP: entrega em outro estado responde `409` (antes era `403`).
+      parameters:
+        - $ref: '#/components/parameters/EntregaId'
+        - $ref: '#/components/parameters/Antiforgery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decisao'
+      responses:
+        '200':
+          description: Decisão registrada; a entrega volta atualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entrega'
+        '400':
+          $ref: '#/components/responses/SemAntiforgery'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '403':
+          $ref: '#/components/responses/SemPermissao'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '409':
+          description: A entrega não está aguardando aprovação.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                status: 409
+                title: Conflict
+                mensagem: Esta entrega não está mais aguardando aprovação. Atualize a página para ver o estado atual.
+        '422':
+          description: Devolução sem motivo.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                status: 422
+                title: Unprocessable Entity
+                mensagem: Escreva o que precisa mudar para devolver a entrega.
+
+  /api/minhas-entregas:
+    get:
+      tags: [Entregas]
+      operationId: listarMinhasEntregas
+      summary: Entregas de quem está logado (home do pesquisador e da empresa)
+      description: |
+        `Pesquisador`: as entregas pelas quais responde. `RepresentanteEmpresa`: as entregas da sua
+        empresa que aguardam a decisão dele.
+      responses:
+        '200':
+          description: Lista ordenada por urgência (atrasada, devolvida, depois por prazo).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EntregaPessoal'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+
+  /api/organizacao:
+    get:
+      tags: [Organização]
+      operationId: obterOrganizacao
+      summary: Membros e convites (T10)
+      description: Só `GestorPMO`. Membros do instituto e das empresas com projetos nele.
+      responses:
+        '200':
+          description: Membros e convites pendentes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organizacao'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '403':
+          $ref: '#/components/responses/SemPermissao'
+
+  /api/organizacao/convites:
+    post:
+      tags: [Organização]
+      operationId: convidar
+      summary: Convida uma pessoa por e-mail (T10)
+      description: |
+        Só `GestorPMO`. O convite expira e só pode ser usado uma vez. Se o envio de e-mail não
+        entrar no MVP, o convite gera um link para a gestora repassar. Gera evento de auditoria.
+      parameters:
+        - $ref: '#/components/parameters/Antiforgery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NovoConvite'
+      responses:
+        '201':
+          description: Convite criado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Convite'
+        '400':
+          $ref: '#/components/responses/SemAntiforgery'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '403':
+          $ref: '#/components/responses/SemPermissao'
+        '409':
+          description: E-mail já é membro ou já tem convite pendente.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                status: 409
+                title: Conflict
+                mensagem: Esse e-mail já é de um membro ou já tem convite pendente.
+        '422':
+          $ref: '#/components/responses/DadosInvalidos'
+
+components:
+  securitySchemes:
+    sessao:
+      type: apiKey
+      in: cookie
+      name: rotta.sessao
+      description: Cookie de sessão do ASP.NET Core Identity. `HttpOnly`, `Secure` e `SameSite=Strict` (ou `Lax`).
+
+  parameters:
+    Antiforgery:
+      name: X-XSRF-TOKEN
+      in: header
+      required: true
+      description: Valor do cookie `XSRF-TOKEN` (ver `GET /api/antiforgery`).
+      schema:
+        type: string
+    ProjetoId:
+      name: projetoId
+      in: path
+      required: true
+      schema:
+        type: string
+    EntregaId:
+      name: entregaId
+      in: path
+      required: true
+      schema:
+        type: string
+
+  responses:
+    NaoAutenticado:
+      description: Sem sessão válida.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            status: 401
+            title: Unauthorized
+            mensagem: Entre para continuar.
+    SemPermissao:
+      description: Logado, mas o papel não permite a ação.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            status: 403
+            title: Forbidden
+            mensagem: Seu papel não permite esta ação.
+    NaoEncontrado:
+      description: Não existe ou a pessoa não pode ver.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            status: 404
+            title: Not Found
+            mensagem: Não encontramos este item ou você não tem acesso a ele.
+    SemAntiforgery:
+      description: Requisição que altera dados sem token antiforgery válido. Nada foi alterado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            status: 400
+            title: Bad Request
+            mensagem: Sua sessão expirou. Recarregue a página e tente de novo.
+    DadosInvalidos:
+      description: Dados inválidos. `erros` diz o que corrigir em cada campo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            status: 422
+            title: Unprocessable Entity
+            mensagem: Confira os campos destacados.
+            erros:
+              prazo: [O prazo precisa estar dentro do período do projeto.]
+    MuitasTentativas:
+      description: Limite de tentativas de login atingido.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+          description: Segundos até poder tentar de novo.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problema'
+          example:
+            status: 429
+            title: Too Many Requests
+            mensagem: Muitas tentativas. Espere alguns minutos e tente de novo.
+
+  schemas:
+    Problema:
+      type: object
+      description: ProblemDetails (RFC 9457) com a mensagem para a interface.
+      required: [status, mensagem]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        mensagem:
+          type: string
+          description: Texto em português, pronto para a interface. Diz o que fazer.
+        erros:
+          type: object
+          description: Mensagens por campo, nos erros de validação.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
+    DataISO:
+      type: string
+      format: date
+      description: Data em AAAA-MM-DD.
+      examples: ['2027-01-31']
+
+    Papel:
+      type: string
+      enum: [GestorPMO, Pesquisador, RepresentanteEmpresa]
+    Financiador:
+      type: string
+      enum: [EMBRAPII, ANP, Genérico]
+    StatusProjeto:
+      type: string
+      enum: [Planejado, Em execução, Concluindo, Concluído]
+    EstadoEntrega:
+      type: string
+      description: Estado gravado. "Atrasada" não é estado; é calculado (prazo vencido e não aprovada).
+      enum: [Planejada, Em execução, Aguardando aprovação, Devolvida, Aprovada]
+    EstadoMarco:
+      type: string
+      description: Derivado das entregas.
+      enum: [Planejado, Em execução, Concluído]
+
+    Login:
+      type: object
+      required: [email, senha]
+      properties:
+        email:
+          type: string
+          format: email
+        senha:
+          type: string
+          format: password
+
+    Sessao:
+      type: object
+      description: Novo no MVP.
+      required: [usuario, hoje]
+      properties:
+        usuario:
+          $ref: '#/components/schemas/Pessoa'
+        hoje:
+          allOf:
+            - $ref: '#/components/schemas/DataISO'
+          description: A data de "hoje" do servidor. O front usa para prazos relativos ("vence em 6 dias").
+
+    Pessoa:
+      type: object
+      required: [id, email, nome, cargo, papel, organizacao]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        nome:
+          type: string
+        cargo:
+          type: string
+        papel:
+          $ref: '#/components/schemas/Papel'
+        organizacao:
+          type: string
+          description: Nome da organização do vínculo ativo.
+        empresaId:
+          type: string
+          description: Só para `RepresentanteEmpresa`.
+
+    Evidencia:
+      type: object
+      required: [id, nomeArquivo, tamanhoKb, descricao, enviadaPor, enviadaEm]
+      properties:
+        id:
+          type: string
+        nomeArquivo:
+          type: string
+          description: Nome original do arquivo. O nome no armazenamento é outro, gerado pelo servidor.
+        tamanhoKb:
+          type: integer
+        descricao:
+          type: string
+        enviadaPor:
+          type: string
+          description: Id da pessoa.
+        enviadaEm:
+          $ref: '#/components/schemas/DataISO'
+
+    Comentario:
+      type: object
+      required: [id, autorId, texto, criadoEm]
+      properties:
+        id:
+          type: string
+        autorId:
+          type: string
+        texto:
+          type: string
+        criadoEm:
+          $ref: '#/components/schemas/DataISO'
+
+    EventoHistorico:
+      type: object
+      description: Vem da auditoria.
+      required: [id, projetoId, texto, em]
+      properties:
+        id:
+          type: string
+        entregaId:
+          type: string
+        projetoId:
+          type: string
+        texto:
+          type: string
+          examples: ['Júlia enviou "Plano de ensaios de bancada" para aprovação']
+        em:
+          $ref: '#/components/schemas/DataISO'
+
+    Entrega:
+      type: object
+      required: [id, projetoId, marcoId, titulo, descricao, responsavelId, prazo, estado, evidencias, comentarios]
+      properties:
+        id:
+          type: string
+        projetoId:
+          type: string
+        marcoId:
+          type: string
+        titulo:
+          type: string
+        descricao:
+          type: string
+        responsavelId:
+          type: string
+        prazo:
+          $ref: '#/components/schemas/DataISO'
+        estado:
+          $ref: '#/components/schemas/EstadoEntrega'
+        evidencias:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidencia'
+        comentarios:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comentario'
+        aprovacao:
+          type: object
+          description: Só existe com o estado Aprovada.
+          required: [porId, em]
+          properties:
+            porId:
+              type: string
+            em:
+              $ref: '#/components/schemas/DataISO'
+        devolucao:
+          type: object
+          description: Última devolução. Só existe com o estado Devolvida.
+          required: [porId, em, motivo]
+          properties:
+            porId:
+              type: string
+            em:
+              $ref: '#/components/schemas/DataISO'
+            motivo:
+              type: string
+
+    Marco:
+      type: object
+      required: [id, projetoId, ordem, titulo, prazo]
+      properties:
+        id:
+          type: string
+        projetoId:
+          type: string
+        ordem:
+          type: integer
+          minimum: 1
+        titulo:
+          type: string
+        prazo:
+          $ref: '#/components/schemas/DataISO'
+
+    MarcoDetalhe:
+      allOf:
+        - $ref: '#/components/schemas/Marco'
+        - type: object
+          required: [estado, entregas]
+          properties:
+            estado:
+              $ref: '#/components/schemas/EstadoMarco'
+            entregas:
+              type: array
+              items:
+                $ref: '#/components/schemas/Entrega'
+
+    Projeto:
+      type: object
+      required: [id, nome, empresaId, financiador, status, inicio, fim, trlAtual, trlMeta, proximaPrestacaoContas, participantesIds]
+      properties:
+        id:
+          type: string
+        nome:
+          type: string
+        empresaId:
+          type: string
+        financiador:
+          $ref: '#/components/schemas/Financiador'
+        status:
+          $ref: '#/components/schemas/StatusProjeto'
+        inicio:
+          $ref: '#/components/schemas/DataISO'
+        fim:
+          $ref: '#/components/schemas/DataISO'
+        trlAtual:
+          type: integer
+          minimum: 1
+          maximum: 9
+        trlMeta:
+          type: integer
+          minimum: 1
+          maximum: 9
+        proximaPrestacaoContas:
+          $ref: '#/components/schemas/DataISO'
+        participantesIds:
+          type: array
+          items:
+            type: string
+
+    ProjetoResumo:
+      allOf:
+        - $ref: '#/components/schemas/Projeto'
+        - type: object
+          description: Números derivados que as listas e a visão geral mostram.
+          required: [empresaNome, totalMarcos, marcosConcluidos, totalEntregas, entregasAprovadas, entregasAtrasadas, aguardandoAprovacao, proximoPrazo]
+          properties:
+            empresaNome:
+              type: string
+            totalMarcos:
+              type: integer
+            marcosConcluidos:
+              type: integer
+            totalEntregas:
+              type: integer
+            entregasAprovadas:
+              type: integer
+            entregasAtrasadas:
+              type: integer
+            aguardandoAprovacao:
+              type: integer
+              description: Entregas na fila de decisão da empresa.
+            proximoPrazo:
+              oneOf:
+                - $ref: '#/components/schemas/DataISO'
+                - type: 'null'
+
+    ProjetoDetalhe:
+      allOf:
+        - $ref: '#/components/schemas/ProjetoResumo'
+        - type: object
+          required: [marcos, participantes, historico]
+          properties:
+            marcos:
+              type: array
+              items:
+                $ref: '#/components/schemas/MarcoDetalhe'
+            participantes:
+              type: array
+              items:
+                $ref: '#/components/schemas/Pessoa'
+            historico:
+              type: array
+              items:
+                $ref: '#/components/schemas/EventoHistorico'
+
+    NovoProjeto:
+      type: object
+      description: O que o assistente de novo projeto envia.
+      required: [modelo, nome, inicio, fim, trlAtual, trlMeta, proximaPrestacaoContas, marcos, empresaNome, emailConvite]
+      properties:
+        modelo:
+          type: string
+          enum: [EMBRAPII, Genérico]
+        nome:
+          type: string
+          minLength: 1
+        inicio:
+          $ref: '#/components/schemas/DataISO'
+        fim:
+          $ref: '#/components/schemas/DataISO'
+        trlAtual:
+          type: integer
+          minimum: 1
+          maximum: 9
+        trlMeta:
+          type: integer
+          minimum: 1
+          maximum: 9
+        proximaPrestacaoContas:
+          $ref: '#/components/schemas/DataISO'
+        marcos:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [titulo, prazo]
+            properties:
+              titulo:
+                type: string
+                minLength: 1
+              prazo:
+                $ref: '#/components/schemas/DataISO'
+        empresaNome:
+          type: string
+          minLength: 1
+        emailConvite:
+          type: string
+          format: email
+
+    NovaEntrega:
+      type: object
+      required: [marcoId, titulo, descricao, responsavelId, prazo]
+      properties:
+        marcoId:
+          type: string
+        titulo:
+          type: string
+          minLength: 1
+        descricao:
+          type: string
+        responsavelId:
+          type: string
+        prazo:
+          $ref: '#/components/schemas/DataISO'
+
+    NovaEvidencia:
+      type: object
+      description: Novo no MVP (multipart).
+      required: [arquivo, descricao]
+      properties:
+        arquivo:
+          type: string
+          contentMediaType: application/octet-stream
+          description: Até 20 MB. PDF, PNG, JPG, DOCX ou XLSX.
+        descricao:
+          type: string
+          minLength: 1
+          maxLength: 280
+          description: O que este arquivo comprova.
+
+    NovoComentario:
+      type: object
+      required: [texto]
+      properties:
+        texto:
+          type: string
+          minLength: 1
+
+    Decisao:
+      type: object
+      required: [decisao, comentario]
+      properties:
+        decisao:
+          type: string
+          enum: [aprovar, devolver]
+        comentario:
+          type: string
+          description: Opcional para aprovar (pode ser vazio). Obrigatório para devolver.
+
+    EntregaPessoal:
+      type: object
+      description: Entrega de quem está logado, com o projeto a que pertence.
+      required: [id, titulo, projetoId, projetoNome, estado, prazo]
+      properties:
+        id:
+          type: string
+        titulo:
+          type: string
+        projetoId:
+          type: string
+        projetoNome:
+          type: string
+        estado:
+          $ref: '#/components/schemas/EstadoEntrega'
+        prazo:
+          $ref: '#/components/schemas/DataISO'
+
+    Membro:
+      allOf:
+        - $ref: '#/components/schemas/Pessoa'
+        - type: object
+          required: [projetos]
+          properties:
+            projetos:
+              type: integer
+              description: Quantos projetos a pessoa enxerga.
+
+    Convite:
+      type: object
+      required: [id, email, papel, enviadoEm]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        papel:
+          $ref: '#/components/schemas/Papel'
+        empresaNome:
+          type: string
+          description: Só para `RepresentanteEmpresa`.
+        enviadoEm:
+          $ref: '#/components/schemas/DataISO'
+
+    NovoConvite:
+      type: object
+      required: [email, papel]
+      properties:
+        email:
+          type: string
+          format: email
+        papel:
+          $ref: '#/components/schemas/Papel'
+        empresaId:
+          type: string
+          description: Obrigatório quando o papel é `RepresentanteEmpresa`.
+
+    Organizacao:
+      type: object
+      required: [membros, convites]
+      properties:
+        membros:
+          type: array
+          items:
+            $ref: '#/components/schemas/Membro'
+        convites:
+          type: array
+          items:
+            $ref: '#/components/schemas/Convite'
+
+    EntregaComProjeto:
+      type: object
+      required: [entrega, projetoNome]
+      properties:
+        entrega:
+          $ref: '#/components/schemas/Entrega'
+        projetoNome:
+          type: string
+
+    VisaoGeral:
+      type: object
+      required: [projetosAtivos, aguardandoAprovacao, atrasadas, proximaPrestacao, atrasos, aguardando, proximosPrazos, atividade]
+      properties:
+        projetosAtivos:
+          type: integer
+        aguardandoAprovacao:
+          type: integer
+        atrasadas:
+          type: integer
+        proximaPrestacao:
+          oneOf:
+            - type: 'null'
+            - type: object
+              required: [projetoId, projetoNome, financiador, data, entregasAprovadas, totalEntregas]
+              properties:
+                projetoId:
+                  type: string
+                projetoNome:
+                  type: string
+                financiador:
+                  $ref: '#/components/schemas/Financiador'
+                data:
+                  $ref: '#/components/schemas/DataISO'
+                entregasAprovadas:
+                  type: integer
+                totalEntregas:
+                  type: integer
+        atrasos:
+          type: array
+          items:
+            $ref: '#/components/schemas/EntregaComProjeto'
+        aguardando:
+          type: array
+          items:
+            $ref: '#/components/schemas/EntregaComProjeto'
+        proximosPrazos:
+          type: array
+          items:
+            $ref: '#/components/schemas/EntregaComProjeto'
+        atividade:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventoHistorico'
