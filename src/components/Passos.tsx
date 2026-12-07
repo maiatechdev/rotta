@@ -1,6 +1,6 @@
 import { cn } from '@/lib/cn'
 import { Check, CornerUpLeft } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useMudanca } from '@/lib/useMudanca'
 import { formaChevron } from './formas'
 
 export interface Passo {
@@ -21,23 +21,11 @@ interface Props {
   orientacao?: 'horizontal' | 'vertical'
 }
 
-/** Quando o passo atual muda com a tela aberta, ele "assenta" uma vez. É o único movimento. */
-function usePulso(chave: string) {
-  const anterior = useRef(chave)
-  const [pulso, setPulso] = useState(0)
-  useEffect(() => {
-    if (anterior.current !== chave) {
-      anterior.current = chave
-      setPulso((p) => p + 1)
-    }
-  }, [chave])
-  return pulso
-}
-
 export function Passos({ passos, rotulo, orientacao = 'vertical' }: Props) {
   const indiceAtual = passos.findIndex((p) => p.estado === 'atual')
   const emFoco = indiceAtual >= 0 ? indiceAtual : passos.length - 1
-  const pulso = usePulso(passos.map((p) => p.estado).join())
+  // Quando o passo atual muda com a tela aberta, o marcador dele aparece em fade, uma vez.
+  const pulso = useMudanca(passos.map((p) => p.estado).join())
 
   if (orientacao === 'horizontal') {
     return (
@@ -87,7 +75,7 @@ export function Passos({ passos, rotulo, orientacao = 'vertical' }: Props) {
               key={`${i}-${assenta ? pulso : 0}`}
               className={cn(
                 'relative mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2',
-                assenta && 'motion-safe:animate-[assenta_450ms_cubic-bezier(0.16,1,0.3,1)]',
+                assenta && 'animate-aparece',
                 feito ? 'border-apoio bg-apoio text-on-apoio' : agora ? 'border-apoio bg-raised' : 'border-line-strong bg-raised',
               )}
             >

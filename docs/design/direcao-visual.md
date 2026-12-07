@@ -95,6 +95,22 @@ Montserrat em tudo.
 - Logo: não mudar cores, não girar, sem sombra. Área de respiro igual à altura do triângulo.
 - O logo negativo e os ícones do design system são recortes em baixa resolução. Servem para o protótipo; o produto final precisa de SVG.
 
+## Movimento (decisão de 07/12/2026)
+
+Movimento só como retorno de uma ação, sempre em CSS e sem pacote de animação.
+- **Painel lateral:** aparece em fade de 200 ms e some em 150 ms, sem deslizar.
+- **Troca de estado:** depois de enviar, aprovar ou devolver, o selo, o passo atual e o aviso aparecem em fade de 200 ms.
+- **Hover:** troca de cor em 150 ms.
+- **Carregamento:** o esqueleto pulsa.
+- **Movimento reduzido** (`prefers-reduced-motion`): nada anima e o esqueleto fica parado.
+- **Proibido:**
+  - animação de entrada de página;
+  - elementos que deslizam ao rolar;
+  - números que contam;
+  - ícones animados.
+
+  Os chevrons da tela de entrada ficam parados.
+
 ## Componentes compartilhados previstos
 
 Botão, selo de estado, card, tabela, linha do tempo de marcos, painel lateral, campo de upload, abas, estados de tela (carregando, vazio, erro). O uso de cada um será registrado em `componentes.md`.

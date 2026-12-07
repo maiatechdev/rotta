@@ -133,6 +133,22 @@ function PainelDeExemplo() {
   )
 }
 
+const CICLO: EstadoEntrega[] = ['Planejada', 'Em execução', 'Aguardando aprovação', 'Aprovada']
+
+/** Movimento de retorno: o selo, o passo atual e o aviso aparecem em fade quando o estado muda. */
+function TrocaDeEstadoDeExemplo() {
+  const [indice, setIndice] = useState(0)
+  const estado = CICLO[indice] ?? 'Planejada'
+  return (
+    <>
+      <Botao onClick={() => setIndice((i) => (i + 1) % CICLO.length)}>Avançar estado</Botao>
+      <SeloEstado estado={estado} />
+      <Passos rotulo="Passos de exemplo" passos={passosDaEntrega(estado)} />
+      {indice > 0 && <Aviso key={indice}>Estado alterado para {estado}.</Aviso>}
+    </>
+  )
+}
+
 function AbasDeExemplo() {
   const [aba, setAba] = useState('marcos')
   return (
@@ -163,6 +179,11 @@ export function Kit() {
         <span className="text-corpo">Corpo 15</span>
         <span className="text-pequeno">Pequeno 13</span>
         <span className="text-rotulo font-semibold">Rótulo 12</span>
+      </Item>
+
+      <Item id="movimento" nome="Movimento de retorno" arquivo="../styles/index.css" nivel="Token">
+        <TextoSecundario>Fade de 200 ms ao aparecer e 150 ms ao sair; cor em 150 ms no hover. Nada anima ao abrir a página.</TextoSecundario>
+        <TrocaDeEstadoDeExemplo />
       </Item>
 
       <TituloSecao tamanho="subsecao">Átomos</TituloSecao>

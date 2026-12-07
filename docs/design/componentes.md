@@ -25,6 +25,14 @@ Cores e raios em `src/styles/tokens.css`. Escala de tipografia em `src/styles/in
 
 Um token novo de tamanho também entra na lista de `src/lib/cn.ts`. Se não entrar, o `cn` lê `text-rotulo` como cor e o apaga quando a mesma lista tem uma cor, como `text-apoio`.
 
+**Movimento** (em `src/styles/index.css`): só retorno de uma ação, sempre em CSS.
+- `animate-aparece`: fade de 200 ms, para algo que aparece.
+- `animate-some`: fade de 150 ms, para algo que sai.
+- Troca de cor em 150 ms no hover, em todo `a`, `button`, campo e aba.
+- `useMudanca` (`src/lib/useMudanca.ts`) faz o fade só quando o valor muda com a tela aberta, nunca ao abrir a página.
+- Com `prefers-reduced-motion`, tudo fica em 0,01 ms e o esqueleto para.
+- A amostra está no `/kit`, em "Movimento de retorno".
+
 Tamanhos fora da escala existem só dentro de componentes, com motivo no próprio arquivo: tabela (14 px), título do cartão de opção (17 px), número do título numérico (56 px) e posicionamento da tela de entrada (34 px).
 
 ## Átomos
@@ -33,7 +41,7 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | --- | --- | --- | --- |
 | `Botao`, `classesBotao` | `Botao.tsx` | Variantes primário, secundário, perigo e texto. `classesBotao` aplica o estilo a um `Link` | Todas |
 | `BotaoAtalho` | `BotaoAtalho.tsx` | Atalho em lista: ação à esquerda, detalhe à direita | T1 |
-| `SeloEstado` | `SeloEstado.tsx` | Estado de entrega, marco ou projeto, sempre com ícone e texto | Por meio de `SeloEntrega`, `PilhaSelos`, relatório |
+| `SeloEstado` | `SeloEstado.tsx` | Estado de entrega, marco ou projeto, sempre com ícone e texto. Aparece em fade quando o estado muda com a tela aberta | Por meio de `SeloEntrega`, `StatusProjeto`, relatório |
 | `LinkTexto` | `LinkTexto.tsx` | Link de navegação em texto, com alvo de 24 px | T2, T3, T4, listas |
 | `TextoSecundario` | `TextoSecundario.tsx` | Segunda linha de célula, nota, data de evento. Tons secundário, principal e atrasado; alinhamento no fim para contadores | Todas |
 | `TituloPagina` | `TituloPagina.tsx` | O h1 da página | `CabecalhoPagina`, T1 |
@@ -59,7 +67,7 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | `ColunaLateral` | `ColunaLateral.tsx` | Coluna de estado e ações, separada por linha fina, sem cartões; vem primeiro abaixo de 1024 px | T5 |
 | `Trilha` | `Trilha.tsx` | "Projetos / projeto" | T5, T8, T9 |
 | `TituloNumerico` | `NumeroDestaque.tsx` | Contagem como título | T3, T7 |
-| `Aviso` | `Aviso.tsx` | Retorno de uma ação que deu certo (`role="status"`) | T3, T5, T10 |
+| `Aviso` | `Aviso.tsx` | Retorno de uma ação que deu certo (`role="status"`). Entra em fade | T3, T5, T10 |
 | `Lista`, `ItemLista` | `Lista.tsx` | Listas abertas (linhas finas), densas, simples ou em cartão (só para itens clicáveis) | T2, T4, T5, T8 |
 | `ItemEvidencia` | `ItemEvidencia.tsx` | Arquivo de evidência: nome como link e botão "Abrir" | T5 |
 | `PreVisualizacao` | `PreVisualizacao.tsx` | PDF em quadro com borda fina ou imagem, no painel da evidência | T5 (`VerEvidencia`) |
@@ -67,7 +75,7 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | `ItemAtividade` | `ItemAtividade.tsx` | Evento da atividade recente, sem ícone; o texto é link quando há entrega | T2 |
 | `IdentidadePessoa` | `IdentidadePessoa.tsx` | Avatar, nome e detalhe | T10 |
 | `GrupoAvatares` | `GrupoAvatares.tsx` | Participantes em avatares, nome e papel no tooltip | `CabecalhoProjeto` (T4, T7) |
-| `Passos` | `Passos.tsx` | Passos horizontais (assistente) ou verticais (ciclo da entrega). Substitui `PassosDoEstado` | T5, T9 |
+| `Passos` | `Passos.tsx` | Passos horizontais (assistente) ou verticais (ciclo da entrega). Substitui `PassosDoEstado`. O marcador do passo atual aparece em fade quando o estado muda | T5, T9 |
 | `Cartao` | `Cartao.tsx` | Superfície com borda fina, com ou sem preenchimento | T5, T9 |
 | `CartaoOpcao` | `CartaoOpcao.tsx` | Escolha única em cartão, com rádio nativo | T9 |
 | `CartaoEntrega` | `CartaoEntrega.tsx` | Entrega no quadro por estado | T4 |
@@ -78,7 +86,7 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | `BlocoAssinatura` | `BlocoAssinatura.tsx` | Linha de quem aprovou, no relatório | T8 |
 | `Carregando`, `Vazio`, `VazioSecao`, `Erro`, `PorConsulta` | `EstadoTela.tsx` | Estados da tela, sem caixa. O erro diz o que falhou. `PorConsulta` aceita `contexto` (trilha e título) acima do erro e do vazio | Todas |
 | `Abas` | `Abas.tsx` | Abas Radix com teclado | T2, T4 |
-| `PainelLateral` | `PainelLateral.tsx` | Painel Radix: foco preso, Esc fecha, foco volta | T5, T6, T10 |
+| `PainelLateral` | `PainelLateral.tsx` | Painel Radix: foco preso, Esc fecha, foco volta. Aparece e some em fade, sem deslizar | T5, T6, T10 |
 
 ## Organismos
 
@@ -92,7 +100,7 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | `CabecalhoPagina` | `CabecalhoPagina.tsx` | Título, descrição e ações da página | Todas |
 | `CabecalhoProjeto` | `CabecalhoProjeto.tsx` | Cabeçalho claro e compacto: título, dados, TRL e participantes | T4, T7 |
 | `FaixaPrestacao` | `FaixaPrestacao.tsx` | Cabeçalho de seção claro da prestação de contas, com a linha de marcos | T2 |
-| `PainelMarca` | `PainelMarca.tsx` | Lado da marca da tela de entrada | T1 |
+| `PainelMarca` | `PainelMarca.tsx` | Lado da marca da tela de entrada. Chevrons parados | T1 |
 | `FolhaDocumento`, `CabecalhoDocumento` | `FolhaDocumento.tsx`, `CabecalhoDocumento.tsx` | A folha do relatório, sempre clara, e o cabeçalho do documento | T8 |
 | `NaoEncontrada` | `NaoEncontrada.tsx` | Página 404 | Rota desconhecida |
 
@@ -120,6 +128,10 @@ Em `src/features/`: `SeletorPapel` (modo demonstração), `DecisaoDaEmpresa`, `R
 ## Removidos na Etapa 4 (06/12/2026)
 
 `PilhaSelos` (virou `StatusProjeto`), a opção `rotuloEstado` de `TabelaEntregas` (a coluna é sempre "Estado"), a opção `rotuloAtraso` de `DataPrazo` ("venceu há" não existe mais), o peso fixo da classe `numeros` e as classes `text-xs` e `text-xl` (trocadas pelos tokens).
+
+## Removidos na Etapa 5 (07/12/2026)
+
+As animações `entra` (chevrons da T1 entrando em sequência, 700 ms) e `assenta` (passo atual crescendo, 450 ms). Eram animação de entrada e movimento longo demais.
 
 ## Pendências de design
 
