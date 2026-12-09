@@ -43,7 +43,7 @@ internal static class Mapeamento
             e.ResponsavelId,
             Iso(e.Prazo),
             Rotulos.EstadoEntrega[e.Estado],
-            e.Evidencias.OrderByDescending(x => x.EnviadaEm).ThenBy(x => x.Id)
+            e.Evidencias.OrderBy(x => x.EnviadaEm).ThenBy(x => x.Id) // da mais antiga para a mais nova: a recém-enviada é a última
                 .Select(x => new EvidenciaDto(x.Id, x.NomeArquivo, TamanhoKb(x.TamanhoBytes), x.Descricao, x.EnviadaPorId, Dia(x.EnviadaEm)))
                 .ToList(),
             e.Comentarios.OrderBy(x => x.CriadoEm).ThenBy(x => x.Id)

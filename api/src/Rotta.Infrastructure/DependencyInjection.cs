@@ -5,7 +5,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Rotta.Application.Abstracoes;
+using Rotta.Application.Evidencias;
 using Rotta.Application.Leitura;
+using Rotta.Infrastructure.Armazenamento;
+using Rotta.Infrastructure.Evidencias;
 using Rotta.Application.Sessao;
 using Rotta.Infrastructure.Consultas;
 using Rotta.Infrastructure.Identidade;
@@ -51,6 +54,8 @@ public static class DependencyInjection
             .AddSignInManager();
         services.AddScoped<IServicoSessao, ServicoSessao>();
         services.AddScoped<IConsultas, Consultas.Consultas>();
+        services.AddScoped<IServicoEvidencias, ServicoEvidencias>();
+        AddArmazenamento(services, configuracao);
 
         var dataReferencia = configuracao["Relogio:DataReferencia"];
         if (string.IsNullOrWhiteSpace(dataReferencia))
@@ -64,5 +69,34 @@ public static class DependencyInjection
         }
 
         return services;
+    }
+
+    /// <summary>
+    /// <c>Armazenamento:Provedor</c>: "Disco" (padrão, pasta <c>Armazenamento:Pasta</c>) ou "Supabase"
+    /// (<c>Supabase:Url</c>, <c>Supabase:ChaveSecreta</c> e <c>Supabase:Bucket</c>, padrão "evidencias").
+    /// A chave secreta vem de variável de ambiente, nunca do repositório.
+    /// </summary>
+    private static void AddArmazenamento(IServiceCollection services, IConfiguration configuracao)
+    {
+        if (string.Equals(configuracao["Armazenamento:Provedor"], "Supabase", StringComparison.OrdinalIgnoreCase))
+        {
+            var url = configuracao["Supabase:Url"] ?? throw new InvalidOperationException("Defina Supabase:Url.");
+            var chave = configuracao["Supabase:ChaveSecreta"] ?? throw new InvalidOperationException("Defina Supabase:ChaveSecreta.");
+            var bucket = configuracao["Supabase:Bucket"] ?? "evidencias";
+            services.AddHttpClient("supabase-storage", http =>
+            {
+                http.BaseAddress = new Uri(url.TrimEnd('/') + "/");
+                http.DefaultRequestHeaders.Add("apikey", chave);
+                http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", chave);
+                http.Timeout = TimeSpan.FromSeconds(60);
+            });
+            services.AddScoped<IArmazenamentoArquivos>(sp =>
+                new ArmazenamentoSupabase(sp.GetRequiredService<IHttpClientFactory>().CreateClient("supabase-storage"), bucket));
+            return;
+        }
+
+        var pasta = configuracao["Armazenamento:Pasta"];
+        if (string.IsNullOrWhiteSpace(pasta)) pasta = Path.Combine(AppContext.BaseDirectory, "armazenamento");
+        services.AddSingleton<IArmazenamentoArquivos>(new ArmazenamentoDisco(Path.GetFullPath(pasta)));
     }
 }

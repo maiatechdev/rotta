@@ -38,10 +38,14 @@ public class FabricaComBanco : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:Rotta", _postgres.GetConnectionString());
         builder.UseSetting("Banco:SeedDemonstracao", "true");
         builder.UseSetting("Banco:SenhaDemonstracao", SenhaDemo);
+        builder.UseSetting("Armazenamento:Pasta", PastaArmazenamento);
         builder.UseSetting("Login:TentativasPorMinuto", TentativasPorMinuto.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
     public const string SenhaDemo = "rotta2026";
+
+    /// <summary>Pasta temporária, só desta fábrica, para os arquivos de evidência.</summary>
+    public string PastaArmazenamento { get; } = Path.Combine(Path.GetTempPath(), "rotta-testes", Guid.NewGuid().ToString("N"));
 
     /// <summary>Contexto do banco "como" uma pessoa, com os filtros e a auditoria reais.</summary>
     public RottaDbContext Contexto(IContextoUsuario contexto) =>
@@ -63,6 +67,7 @@ public class FabricaComBanco : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await base.DisposeAsync();
         await _postgres.DisposeAsync();
+        if (Directory.Exists(PastaArmazenamento)) Directory.Delete(PastaArmazenamento, recursive: true);
     }
 }
 
