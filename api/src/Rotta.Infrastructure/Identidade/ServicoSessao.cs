@@ -55,14 +55,7 @@ public sealed class ServicoSessao(
         var vinculo = await VinculoAtivoAsync(usuarioId, organizacaoId, ct);
         if (usuario is null || vinculo is null) return null;
 
-        var pessoa = new PessoaDto(
-            usuario.Id,
-            usuario.Email,
-            usuario.Nome,
-            vinculo.Cargo,
-            Rotulos.Papel[vinculo.Papel],
-            vinculo.Organizacao.Nome,
-            vinculo.Papel == Papel.RepresentanteEmpresa ? vinculo.OrganizacaoId : null);
+        var pessoa = Consultas.Mapeamento.Pessoa(usuario, vinculo);
 
         return new SessaoDto(pessoa, relogio.Hoje.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
     }

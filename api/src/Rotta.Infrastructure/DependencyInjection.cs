@@ -5,7 +5,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Rotta.Application.Abstracoes;
+using Rotta.Application.Leitura;
 using Rotta.Application.Sessao;
+using Rotta.Infrastructure.Consultas;
 using Rotta.Infrastructure.Identidade;
 using Rotta.Infrastructure.Dados;
 using Rotta.Infrastructure.Relogio;
@@ -48,6 +50,7 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<RottaDbContext>()
             .AddSignInManager();
         services.AddScoped<IServicoSessao, ServicoSessao>();
+        services.AddScoped<IConsultas, Consultas.Consultas>();
 
         var dataReferencia = configuracao["Relogio:DataReferencia"];
         if (string.IsNullOrWhiteSpace(dataReferencia))
