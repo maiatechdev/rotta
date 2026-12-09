@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
+using Rotta.Api.Tests.Infra;
 
 namespace Rotta.Api.Tests;
 
-public class FundacaoTests(WebApplicationFactory<Program> fabrica) : IClassFixture<WebApplicationFactory<Program>>
+public class FundacaoTests(FabricaSemBanco fabrica) : IClassFixture<FabricaSemBanco>
 {
     private readonly HttpClient _cliente = fabrica.CreateClient();
 

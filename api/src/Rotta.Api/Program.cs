@@ -1,5 +1,6 @@
 using Rotta.Api.Http;
 using Rotta.Infrastructure;
+using Rotta.Infrastructure.Dados;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,9 @@ builder.Services.AddProblemDetails(opcoes =>
 builder.Services.AddInfraestrutura(builder.Configuration);
 
 var app = builder.Build();
+
+// Migrations e seed de demonstração: só em Development e Demonstracao, com Banco:SeedDemonstracao=true.
+await PreparacaoBanco.PrepararAsync(app.Services);
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -28,7 +32,7 @@ app.UseCabecalhosSeguranca();
 // Verificação de saúde para a hospedagem. Fora de /api: não faz parte do contrato do front.
 app.MapGet("/saude", () => Results.Ok(new { status = "ok" }));
 
-app.Run();
+await app.RunAsync();
 
 /// <summary>Exposto para os testes de integração (WebApplicationFactory).</summary>
 public partial class Program;

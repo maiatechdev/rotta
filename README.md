@@ -29,12 +29,21 @@ Precisa do SDK do .NET 10 e do Docker.
 ```bash
 docker compose up -d          # PostgreSQL 17 local, porta 5432
 cd api
-dotnet build Rotta.slnx
-dotnet test Rotta.slnx
+dotnet tool restore           # instala o dotnet-ef da pasta
+dotnet user-secrets set "ConnectionStrings:Rotta"   "Host=localhost;Port=5432;Database=rotta;Username=rotta;Password=rotta_local"   --project src/Rotta.Api      # só na primeira vez
 dotnet run --project src/Rotta.Api
 ```
 
-A API sobe em http://localhost:5260, e `GET /saude` responde `ok`. A string de conexão e as chaves vão em user secrets (`dotnet user-secrets`) ou em variáveis de ambiente, nunca no `appsettings.json`. Para fixar o "hoje" das regras de prazo, como no ambiente de demonstração, defina `Relogio__DataReferencia=AAAA-MM-DD`.
+A API sobe em http://localhost:5260, e `GET /saude` responde `ok`. Em desenvolvimento, ela aplica as migrations e o seed de demonstração ao subir: as mesmas organizações, pessoas, projetos, marcos e entregas fictícios do protótipo, com o "hoje" fixo em 01/12/2026. O seed só roda nos ambientes `Development` e `Demonstracao`, com `Banco:SeedDemonstracao=true`, e nunca duplica dados.
+
+A string de conexão e as chaves vão em user secrets ou em variáveis de ambiente (`ConnectionStrings__Rotta`), nunca no `appsettings.json`. A senha acima vale só para o contêiner local. Para fixar o "hoje" das regras de prazo, defina `Relogio__DataReferencia=AAAA-MM-DD`.
+
+| Comando (dentro de `api/`) | O que faz |
+| --- | --- |
+| `dotnet test Rotta.slnx` | Testes de domínio e da API. Os da API sobem um PostgreSQL num contêiner (Testcontainers), então o Docker precisa estar aberto |
+| `dotnet ef migrations add <Nome> --project src/Rotta.Infrastructure --startup-project src/Rotta.Api --output-dir Dados/Migracoes` | Cria uma migration |
+| `dotnet ef database update --project src/Rotta.Infrastructure --startup-project src/Rotta.Api` | Aplica as migrations no banco local |
+| `docker compose down -v` | Apaga o banco local; na próxima subida da API, ele volta com o seed |
 
 | Pasta | Camada |
 | --- | --- |
