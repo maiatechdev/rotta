@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (build e testes)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet restore Rotta.slnx
+      - run: dotnet build Rotta.slnx --no-restore --configuration Release
+      - run: dotnet test Rotta.slnx --no-build --configuration Release
+
+  frontend:
+    name: Front (tipos, lint e build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  contrato:
+    name: Contrato da API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        if: hashFiles('docs/api/openapi.yaml') != ''
+        with:
+          python-version: '3.12'
+      - name: Verificador próprio (referências, antiforgery, tipos)
+        if: hashFiles('docs/api/openapi.yaml') != ''
+        run: pip install pyyaml && python scripts/checar_openapi.py
+      - name: Redocly lint
+        if: hashFiles('docs/api/openapi.yaml') != ''
+        run: npx --yes @redocly/cli@latest lint docs/api/openapi.yaml
