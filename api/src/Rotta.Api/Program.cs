@@ -13,9 +13,7 @@ builder.Services.AddProblemDetails(opcoes =>
         contexto.ProblemDetails.Extensions.TryAdd("mensagem", MensagensPadrao.Para(status));
     });
 
-builder.Services.ConfigureHttpJsonOptions(opcoes =>
-    opcoes.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull);
-
+builder.Services.AddExceptionHandler<TratamentoDeErros>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<Rotta.Application.Abstracoes.IContextoUsuario, ContextoUsuarioHttp>();
 builder.Services.AddInfraestrutura(builder.Configuration);
@@ -47,6 +45,7 @@ app.UseAuthorization();
 // Verificação de saúde para a hospedagem. Fora de /api: não faz parte do contrato do front.
 app.MapGet("/saude", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapSessao();
+app.MapLeitura();
 
 await app.RunAsync();
 
