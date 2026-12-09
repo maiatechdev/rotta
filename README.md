@@ -40,6 +40,8 @@ O login usa sessão em cookie (`HttpOnly`, `Secure`, `SameSite=Strict`) e prote�
 
 **Isolamento.** O que cada pessoa enxerga é decidido num lugar só: os filtros globais do `RottaDbContext`, a partir da sessão (`IContextoUsuario`). A gestão vê os projetos do seu instituto, o pesquisador os projetos em que participa e o representante os da sua empresa. Sem sessão, nada é visível. Os testes ficam em `api/tests/Rotta.Api.Tests/IsolamentoTests.cs`, e o merge no `main` exige o CI verde.
 
+**Auditoria.** Envio de evidência, aprovação, devolução, comentário, convite e criação de projeto ou entrega gravam um evento no mesmo `SaveChanges` da ação, sem depender de cada rota lembrar (`AuditoriaAutomatica`). A tabela `eventos_auditoria` só aceita inserção: um gatilho no banco recusa `UPDATE`, `DELETE` e `TRUNCATE`.
+
 A string de conexão e as chaves vão em user secrets ou em variáveis de ambiente (`ConnectionStrings__Rotta`), nunca no `appsettings.json`. A senha acima vale só para o contêiner local. Para fixar o "hoje" das regras de prazo, defina `Relogio__DataReferencia=AAAA-MM-DD`.
 
 | Comando (dentro de `api/`) | O que faz |

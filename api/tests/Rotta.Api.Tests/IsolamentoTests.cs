@@ -24,16 +24,8 @@ public class IsolamentoTests : IClassFixture<IsolamentoTests.Fabrica>
             await using var db = Contexto(new ContextoSemUsuario());
             await CriarSegundoInstitutoAsync(db);
         }
-
-        public RottaDbContext Contexto(IContextoUsuario contexto) =>
-            new(new DbContextOptionsBuilder<RottaDbContext>()
-                    .UseNpgsql(ConnectionString)
-                    .UseSnakeCaseNamingConvention()
-                    .Options,
-                contexto);
     }
 
-    private sealed record Como(string? UsuarioId, string? OrganizacaoId, Papel? Papel) : IContextoUsuario;
 
     private static readonly Como Marina = new("marina", "ict-exemplo", Papel.GestorPMO);
     private static readonly Como Rafael = new("rafael", "ict-exemplo", Papel.Pesquisador);
