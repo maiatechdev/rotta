@@ -39,7 +39,10 @@ public sealed class ServicoSessao(
         if (vinculo is null) return (ResultadoEntrada.CredenciaisInvalidas, null);
 
         await entrada.SignInWithClaimsAsync(conta, isPersistent: false,
-            [new Claim(ReivindicacoesRotta.Organizacao, vinculo.OrganizacaoId)]);
+            [
+                new Claim(ReivindicacoesRotta.Organizacao, vinculo.OrganizacaoId),
+                new Claim(ReivindicacoesRotta.Papel, Rotulos.Papel[vinculo.Papel]),
+            ]);
 
         return (ResultadoEntrada.Sucesso, await ObterAsync(conta.Id, vinculo.OrganizacaoId, ct));
     }
