@@ -19,3 +19,13 @@ dist/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# .NET
+api/**/bin/
+api/**/obj/
+api/**/TestResults/
+*.user
+.vs/
+
+# Arquivos de evidência gravados no disco local
+api/**/armazenamento/

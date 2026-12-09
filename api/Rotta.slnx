@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rotta.Api/Rotta.Api.csproj" />
+    <Project Path="src/Rotta.Application/Rotta.Application.csproj" />
+    <Project Path="src/Rotta.Domain/Rotta.Domain.csproj" />
+    <Project Path="src/Rotta.Infrastructure/Rotta.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Rotta.Api.Tests/Rotta.Api.Tests.csproj" />
+    <Project Path="tests/Rotta.Domain.Tests/Rotta.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

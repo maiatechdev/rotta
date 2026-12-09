@@ -22,6 +22,29 @@ Abra http://localhost:5173. Outros comandos:
 | `npm run lint` | Roda o oxlint |
 | `npm run preview` | Serve a versão de produção localmente |
 
+### Backend (API, em construção no MVP)
+
+Precisa do SDK do .NET 10 e do Docker.
+
+```bash
+docker compose up -d          # PostgreSQL 17 local, porta 5432
+cd api
+dotnet build Rotta.slnx
+dotnet test Rotta.slnx
+dotnet run --project src/Rotta.Api
+```
+
+A API sobe em http://localhost:5260, e `GET /saude` responde `ok`. A string de conexão e as chaves vão em user secrets (`dotnet user-secrets`) ou em variáveis de ambiente, nunca no `appsettings.json`. Para fixar o "hoje" das regras de prazo, como no ambiente de demonstração, defina `Relogio__DataReferencia=AAAA-MM-DD`.
+
+| Pasta | Camada |
+| --- | --- |
+| `api/src/Rotta.Api` | HTTP: rotas, ProblemDetails, cabeçalhos de segurança |
+| `api/src/Rotta.Application` | Casos de uso e interfaces (como `IRelogio`) |
+| `api/src/Rotta.Domain` | Entidades e regras, sem dependência de framework |
+| `api/src/Rotta.Infrastructure` | Banco, arquivos e relógio |
+
+O CI (`.github/workflows/ci.yml`) roda em todo PR: build e testes do backend, lint e build do front, e a verificação do contrato da API.
+
 ## Como usar a demonstração
 
 1. Na tela de entrada, use os atalhos **Entrar como Marina**, **Rafael** ou **Carlos**. Também dá para entrar com e-mail e senha: `marina@instituto.exemplo`, `rafael@instituto.exemplo` ou `carlos@empresa.exemplo`, todos com a senha `rotta2026`.
