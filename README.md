@@ -38,6 +38,8 @@ A API sobe em http://localhost:5260, e `GET /saude` responde `ok`. Em desenvolvi
 
 O login usa sessão em cookie (`HttpOnly`, `Secure`, `SameSite=Strict`) e proteção CSRF em toda rota que altera dados: primeiro `GET /api/antiforgery`, depois o valor do cookie `XSRF-TOKEN` no cabeçalho `X-XSRF-TOKEN`. Detalhes em `docs/adr/2026-12-09-sessao-em-cookie.md`.
 
+**Isolamento.** O que cada pessoa enxerga é decidido num lugar só: os filtros globais do `RottaDbContext`, a partir da sessão (`IContextoUsuario`). A gestão vê os projetos do seu instituto, o pesquisador os projetos em que participa e o representante os da sua empresa. Sem sessão, nada é visível. Os testes ficam em `api/tests/Rotta.Api.Tests/IsolamentoTests.cs`, e o merge no `main` exige o CI verde.
+
 A string de conexão e as chaves vão em user secrets ou em variáveis de ambiente (`ConnectionStrings__Rotta`), nunca no `appsettings.json`. A senha acima vale só para o contêiner local. Para fixar o "hoje" das regras de prazo, defina `Relogio__DataReferencia=AAAA-MM-DD`.
 
 | Comando (dentro de `api/`) | O que faz |

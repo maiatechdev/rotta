@@ -30,12 +30,12 @@ public class BancoTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBanco
     {
         await using var db = NovoContexto();
 
-        var projetos = await db.Projetos.Include(p => p.Marcos).OrderBy(p => p.Id).ToListAsync();
+        var projetos = await db.Projetos.IgnoreQueryFilters().Include(p => p.Marcos).OrderBy(p => p.Id).ToListAsync();
         Assert.Equal(["baterias", "composito", "corrosao", "soldas"], projetos.Select(p => p.Id));
         Assert.All(projetos, p => Assert.Equal(4, p.Marcos.Count));
         Assert.All(projetos, p => Assert.Equal(SeedDemonstracao.InstitutoId, p.InstitutoId));
 
-        var entregasPorProjeto = await db.Entregas.GroupBy(e => e.ProjetoId).Select(g => g.Count()).ToListAsync();
+        var entregasPorProjeto = await db.Entregas.IgnoreQueryFilters().GroupBy(e => e.ProjetoId).Select(g => g.Count()).ToListAsync();
         Assert.All(entregasPorProjeto, total => Assert.Equal(8, total));
     }
 
@@ -44,7 +44,7 @@ public class BancoTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBanco
     {
         await using var db = NovoContexto();
 
-        var estados = await db.Entregas.Where(e => e.ProjetoId == "baterias")
+        var estados = await db.Entregas.IgnoreQueryFilters().Where(e => e.ProjetoId == "baterias")
             .OrderBy(e => e.Id).Select(e => e.Estado).ToListAsync();
 
         Assert.Equal(
@@ -60,7 +60,7 @@ public class BancoTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBanco
         await using var db = NovoContexto();
         var hojeDemo = new DateOnly(2026, 12, 1);
 
-        var entregas = await db.Entregas.Where(e => e.ProjetoId == "baterias").ToListAsync();
+        var entregas = await db.Entregas.IgnoreQueryFilters().Where(e => e.ProjetoId == "baterias").ToListAsync();
 
         Assert.Equal(["bat-e4"], entregas.Where(e => e.EstaAtrasada(hojeDemo)).Select(e => e.Id));
     }
@@ -70,9 +70,9 @@ public class BancoTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBanco
     {
         await using var db = NovoContexto();
 
-        var bat1 = await db.Entregas.Include(e => e.Decisoes).SingleAsync(e => e.Id == "bat-e1");
-        var bat3 = await db.Entregas.Include(e => e.Decisoes).SingleAsync(e => e.Id == "bat-e3");
-        var cor1 = await db.Entregas.Include(e => e.Decisoes).SingleAsync(e => e.Id == "cor-e1");
+        var bat1 = await db.Entregas.IgnoreQueryFilters().Include(e => e.Decisoes).SingleAsync(e => e.Id == "bat-e1");
+        var bat3 = await db.Entregas.IgnoreQueryFilters().Include(e => e.Decisoes).SingleAsync(e => e.Id == "bat-e3");
+        var cor1 = await db.Entregas.IgnoreQueryFilters().Include(e => e.Decisoes).SingleAsync(e => e.Id == "cor-e1");
 
         Assert.Equal("carlos", bat1.DecisaoVigente?.PorId);
         Assert.Equal(new DateOnly(2026, 11, 19), DateOnly.FromDateTime(bat1.DecisaoVigente!.Em.UtcDateTime));
@@ -86,10 +86,10 @@ public class BancoTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBanco
     {
         await using var db = NovoContexto();
 
-        var semProva = await db.Entregas.Where(e => e.Estado == EstadoEntrega.Aprovada && !e.Evidencias.Any()).CountAsync();
+        var semProva = await db.Entregas.IgnoreQueryFilters().Where(e => e.Estado == EstadoEntrega.Aprovada && !e.Evidencias.Any()).CountAsync();
 
         Assert.Equal(0, semProva);
-        Assert.Equal(13, await db.Evidencias.CountAsync());
+        Assert.Equal(13, await db.Evidencias.IgnoreQueryFilters().CountAsync());
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public class BancoTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBanco
         await using var db = NovoContexto();
 
         Assert.False(await SeedDemonstracao.AplicarAsync(db));
-        Assert.Equal(32, await db.Entregas.CountAsync());
+        Assert.Equal(32, await db.Entregas.IgnoreQueryFilters().CountAsync());
     }
 
     [Theory]

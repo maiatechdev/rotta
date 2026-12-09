@@ -16,6 +16,8 @@ builder.Services.AddProblemDetails(opcoes =>
 builder.Services.ConfigureHttpJsonOptions(opcoes =>
     opcoes.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull);
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<Rotta.Application.Abstracoes.IContextoUsuario, ContextoUsuarioHttp>();
 builder.Services.AddInfraestrutura(builder.Configuration);
 builder.Services.AddSessaoEmCookie();
 builder.Services.AddAntiforgeryRotta();

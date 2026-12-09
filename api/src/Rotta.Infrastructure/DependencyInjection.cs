@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Rotta.Application.Abstracoes;
 using Rotta.Application.Sessao;
 using Rotta.Infrastructure.Identidade;
@@ -21,6 +22,10 @@ public static class DependencyInjection
     public static IServiceCollection AddInfraestrutura(this IServiceCollection services, IConfiguration configuracao)
     {
         services.AddSingleton(TimeProvider.System);
+
+        // Sem HTTP (seed, testes de banco), ninguém está logado e nenhum projeto é visível.
+        // A API troca pelo contexto lido do cookie de sessão.
+        services.TryAddScoped<IContextoUsuario, ContextoSemUsuario>();
 
         // ConnectionStrings:Rotta vem de user secrets (local) ou de variável de ambiente (hospedado).
         services.AddDbContext<RottaDbContext>(opcoes => opcoes
