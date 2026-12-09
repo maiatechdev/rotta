@@ -18,7 +18,7 @@ public static class MensagensPadrao
         StatusCodes.Status413PayloadTooLarge => "Não foi possível enviar o arquivo. Ele precisa ter até 20 MB.",
         StatusCodes.Status415UnsupportedMediaType => "Não foi possível enviar o arquivo. Envie PDF, PNG, JPG, DOCX ou XLSX.",
         StatusCodes.Status422UnprocessableEntity => "Confira os campos destacados.",
-        StatusCodes.Status429TooManyRequests => "Muitas tentativas seguidas. Espere um minuto e tente de novo.",
+        StatusCodes.Status429TooManyRequests => "Muitas tentativas. Espere alguns minutos e tente de novo.",
         _ when status >= 500 => "Algo deu errado do nosso lado. Tente de novo em alguns minutos.",
         _ => "Não foi possível concluir a ação. Tente de novo.",
     };

@@ -32,11 +32,29 @@ public class FabricaComBanco : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Rotta", _postgres.GetConnectionString());
         builder.UseSetting("Banco:SeedDemonstracao", "true");
+        builder.UseSetting("Banco:SenhaDemonstracao", SenhaDemo);
+        builder.UseSetting("Login:TentativasPorMinuto", TentativasPorMinuto.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
+
+    public const string SenhaDemo = "rotta2026";
+
+    /// <summary>Alto por padrão, para os testes de login não esbarrarem no limite.</summary>
+    protected virtual int TentativasPorMinuto => 1000;
+
+    /// <summary>Cliente em HTTPS (o cookie de sessão é Secure), guardando os cookies entre chamadas.</summary>
+    public ClienteRotta NovoCliente() =>
+        new(CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost"), HandleCookies = true }));
 
     public new async Task DisposeAsync()
     {
         await base.DisposeAsync();
         await _postgres.DisposeAsync();
     }
+}
+
+/// <summary>Mesma API com o limite de login baixo, para provar o 429.</summary>
+public class FabricaComLimiteBaixo : FabricaComBanco
+{
+    public const int Limite = 3;
+    protected override int TentativasPorMinuto => Limite;
 }

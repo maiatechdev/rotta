@@ -34,7 +34,9 @@ dotnet user-secrets set "ConnectionStrings:Rotta"   "Host=localhost;Port=5432;Da
 dotnet run --project src/Rotta.Api
 ```
 
-A API sobe em http://localhost:5260, e `GET /saude` responde `ok`. Em desenvolvimento, ela aplica as migrations e o seed de demonstração ao subir: as mesmas organizações, pessoas, projetos, marcos e entregas fictícios do protótipo, com o "hoje" fixo em 01/12/2026. O seed só roda nos ambientes `Development` e `Demonstracao`, com `Banco:SeedDemonstracao=true`, e nunca duplica dados.
+A API sobe em http://localhost:5260, e `GET /saude` responde `ok`. Em desenvolvimento, ela aplica as migrations e o seed de demonstração ao subir: as mesmas organizações, pessoas, projetos, marcos e entregas fictícios do protótipo, com o "hoje" fixo em 01/12/2026. O seed só roda nos ambientes `Development` e `Demonstracao`, com `Banco:SeedDemonstracao=true`, e nunca duplica dados. Ele também cria as contas de Marina, Rafael, Júlia, Carlos, Helena e Otávio com a senha de `Banco:SenhaDemonstracao` (`rotta2026` em desenvolvimento), guardada só como hash.
+
+O login usa sessão em cookie (`HttpOnly`, `Secure`, `SameSite=Strict`) e proteção CSRF em toda rota que altera dados: primeiro `GET /api/antiforgery`, depois o valor do cookie `XSRF-TOKEN` no cabeçalho `X-XSRF-TOKEN`. Detalhes em `docs/adr/2026-12-09-sessao-em-cookie.md`.
 
 A string de conexão e as chaves vão em user secrets ou em variáveis de ambiente (`ConnectionStrings__Rotta`), nunca no `appsettings.json`. A senha acima vale só para o contêiner local. Para fixar o "hoje" das regras de prazo, defina `Relogio__DataReferencia=AAAA-MM-DD`.
 

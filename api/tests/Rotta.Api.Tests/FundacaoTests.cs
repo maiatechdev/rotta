@@ -17,18 +17,17 @@ public class FundacaoTests(FabricaSemBanco fabrica) : IClassFixture<FabricaSemBa
     }
 
     [Fact]
-    public async Task Rota_inexistente_responde_ProblemDetails_com_mensagem_em_portugues()
+    public async Task Sem_sessao_qualquer_rota_da_api_responde_401_em_ProblemDetails()
     {
+        // Seguro por padrão: sem sessão, a API não revela nem quais rotas existem.
         var resposta = await _cliente.GetAsync("/api/nao-existe");
 
-        Assert.Equal(HttpStatusCode.NotFound, resposta.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, resposta.StatusCode);
         Assert.Equal("application/problem+json", resposta.Content.Headers.ContentType?.MediaType);
 
         using var corpo = JsonDocument.Parse(await resposta.Content.ReadAsStringAsync());
-        Assert.Equal(404, corpo.RootElement.GetProperty("status").GetInt32());
-        Assert.Equal(
-            "Não encontramos este item ou você não tem acesso a ele.",
-            corpo.RootElement.GetProperty("mensagem").GetString());
+        Assert.Equal(401, corpo.RootElement.GetProperty("status").GetInt32());
+        Assert.Equal("Entre para continuar.", corpo.RootElement.GetProperty("mensagem").GetString());
     }
 
     [Theory]

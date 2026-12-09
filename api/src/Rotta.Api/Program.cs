@@ -1,4 +1,6 @@
+using Rotta.Api.Endpoints;
 using Rotta.Api.Http;
+using Rotta.Api.Seguranca;
 using Rotta.Infrastructure;
 using Rotta.Infrastructure.Dados;
 
@@ -11,7 +13,13 @@ builder.Services.AddProblemDetails(opcoes =>
         contexto.ProblemDetails.Extensions.TryAdd("mensagem", MensagensPadrao.Para(status));
     });
 
+builder.Services.ConfigureHttpJsonOptions(opcoes =>
+    opcoes.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull);
+
 builder.Services.AddInfraestrutura(builder.Configuration);
+builder.Services.AddSessaoEmCookie();
+builder.Services.AddAntiforgeryRotta();
+builder.Services.AddLimiteDeTentativas(builder.Configuration);
 
 var app = builder.Build();
 
@@ -28,9 +36,15 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseCabecalhosSeguranca();
+app.UseRouting();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAntiforgeryGlobal();
+app.UseAuthorization();
 
 // Verificação de saúde para a hospedagem. Fora de /api: não faz parte do contrato do front.
-app.MapGet("/saude", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/saude", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
+app.MapSessao();
 
 await app.RunAsync();
 

@@ -1,8 +1,11 @@
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Rotta.Application.Abstracoes;
+using Rotta.Application.Sessao;
+using Rotta.Infrastructure.Identidade;
 using Rotta.Infrastructure.Dados;
 using Rotta.Infrastructure.Relogio;
 
@@ -24,6 +27,22 @@ public static class DependencyInjection
             .UseNpgsql(configuracao.GetConnectionString("Rotta"),
                 npgsql => npgsql.MigrationsHistoryTable("__ef_migracoes"))
             .UseSnakeCaseNamingConvention());
+
+        // Contas do ASP.NET Core Identity. O cookie de sessão é configurado em Rotta.Api.
+        services
+            .AddIdentityCore<ContaUsuario>(opcoes =>
+            {
+                opcoes.User.RequireUniqueEmail = true;
+                // Comprimento acima de complexidade (recomendação do NIST SP 800-63B).
+                opcoes.Password.RequiredLength = 8;
+                opcoes.Password.RequireDigit = false;
+                opcoes.Password.RequireLowercase = false;
+                opcoes.Password.RequireUppercase = false;
+                opcoes.Password.RequireNonAlphanumeric = false;
+            })
+            .AddEntityFrameworkStores<RottaDbContext>()
+            .AddSignInManager();
+        services.AddScoped<IServicoSessao, ServicoSessao>();
 
         var dataReferencia = configuracao["Relogio:DataReferencia"];
         if (string.IsNullOrWhiteSpace(dataReferencia))
