@@ -1,5 +1,10 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Rotta.Application.Abstracoes;
+using Rotta.Domain.Comum;
+using Rotta.Infrastructure.Dados;
+using Rotta.Infrastructure.Relogio;
 using Testcontainers.PostgreSql;
 
 namespace Rotta.Api.Tests.Infra;
@@ -38,6 +43,15 @@ public class FabricaComBanco : WebApplicationFactory<Program>, IAsyncLifetime
 
     public const string SenhaDemo = "rotta2026";
 
+    /// <summary>Contexto do banco "como" uma pessoa, com os filtros e a auditoria reais.</summary>
+    public RottaDbContext Contexto(IContextoUsuario contexto) =>
+        new(new DbContextOptionsBuilder<RottaDbContext>()
+                .UseNpgsql(ConnectionString)
+                .UseSnakeCaseNamingConvention()
+                .Options,
+            contexto,
+            new RelogioSistema(TimeProvider.System));
+
     /// <summary>Alto por padrão, para os testes de login não esbarrarem no limite.</summary>
     protected virtual int TentativasPorMinuto => 1000;
 
@@ -58,3 +72,6 @@ public class FabricaComLimiteBaixo : FabricaComBanco
     public const int Limite = 3;
     protected override int TentativasPorMinuto => Limite;
 }
+
+/// <summary>Contexto de usuário fixo, para os testes que falam direto com o banco.</summary>
+public sealed record Como(string? UsuarioId, string? OrganizacaoId, Papel? Papel) : IContextoUsuario;

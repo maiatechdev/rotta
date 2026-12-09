@@ -5,6 +5,7 @@ using Rotta.Domain.Auditoria;
 using Rotta.Domain.Comum;
 using Rotta.Domain.Organizacoes;
 using Rotta.Domain.Projetos;
+using Rotta.Infrastructure.Auditoria;
 using Rotta.Infrastructure.Identidade;
 
 namespace Rotta.Infrastructure.Dados;
@@ -25,7 +26,7 @@ namespace Rotta.Infrastructure.Dados;
 /// visibilidade do projeto. Quem não enxerga recebe "não encontrado" (404), nunca 403.
 /// Consultas internas que precisam ver tudo usam <c>IgnoreQueryFilters()</c> de propósito.
 /// </summary>
-public class RottaDbContext(DbContextOptions<RottaDbContext> opcoes, IContextoUsuario contexto)
+public class RottaDbContext(DbContextOptions<RottaDbContext> opcoes, IContextoUsuario contexto, IRelogio relogio)
     : IdentityUserContext<ContaUsuario>(opcoes)
 {
     public DbSet<Organizacao> Organizacoes => Set<Organizacao>();
@@ -47,6 +48,23 @@ public class RottaDbContext(DbContextOptions<RottaDbContext> opcoes, IContextoUs
     private bool ComoGestor => contexto.Autenticado && contexto.Papel == Papel.GestorPMO;
     private bool ComoPesquisador => contexto.Autenticado && contexto.Papel == Papel.Pesquisador;
     private bool ComoEmpresa => contexto.Autenticado && contexto.Papel == Papel.RepresentanteEmpresa;
+
+    /// <summary>
+    /// Grava a ação e o evento de auditoria dela juntos: o SaveChanges é uma transação só.
+    /// </summary>
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        AuditoriaAutomatica.GarantirSomenteInsercao(this);
+        await AuditoriaAutomatica.RegistrarAsync(this, UsuarioAtual, relogio.Agora, cancellationToken);
+        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        AuditoriaAutomatica.GarantirSomenteInsercao(this);
+        AuditoriaAutomatica.RegistrarAsync(this, UsuarioAtual, relogio.Agora, CancellationToken.None).GetAwaiter().GetResult();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
