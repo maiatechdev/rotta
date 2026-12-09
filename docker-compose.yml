@@ -1,0 +1,23 @@
+# PostgreSQL local para desenvolvimento (CLAUDE.md, seção 10).
+# Mesma versão principal do Supabase (17). A senha abaixo vale só para este contêiner local;
+# a string de conexão da API vai em user secrets, nunca no appsettings versionado.
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: rotta-postgres
+    environment:
+      POSTGRES_DB: rotta
+      POSTGRES_USER: rotta
+      POSTGRES_PASSWORD: rotta_local
+    ports:
+      - "5432:5432"
+    volumes:
+      - rotta-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rotta -d rotta"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  rotta-postgres:
