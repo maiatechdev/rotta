@@ -179,9 +179,9 @@ public class LeituraTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBan
 
         Contrato.Valida("Entrega", entrega);
         Assert.Equal("Aprovada", entrega.GetProperty("estado").GetString());
-        Assert.Equal(["ev1", "ev2"], Ids(entrega.GetProperty("evidencias")));
-        Assert.Equal(1840, entrega.GetProperty("evidencias")[0].GetProperty("tamanhoKb").GetInt32());
-        Assert.Equal("2026-11-17", entrega.GetProperty("evidencias")[0].GetProperty("enviadaEm").GetString());
+        Assert.Equal(["ev2", "ev1"], Ids(entrega.GetProperty("evidencias"))); // da mais antiga para a mais nova
+        Assert.Equal(1840, entrega.GetProperty("evidencias")[1].GetProperty("tamanhoKb").GetInt32());
+        Assert.Equal("2026-11-17", entrega.GetProperty("evidencias")[1].GetProperty("enviadaEm").GetString());
         Assert.Equal("carlos", entrega.GetProperty("aprovacao").GetProperty("porId").GetString());
         Assert.Equal("2026-11-19", entrega.GetProperty("aprovacao").GetProperty("em").GetString());
         Assert.False(entrega.TryGetProperty("devolucao", out _));

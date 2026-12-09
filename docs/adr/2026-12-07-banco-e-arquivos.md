@@ -62,7 +62,10 @@ A escolha entre a conexão direta e o pooler em modo sessão depende da hospedag
 - O código acessa o Storage por uma interface (`IArmazenamentoArquivos`):
   - disco local no desenvolvimento e nos testes;
   - Supabase Storage na demonstração e no piloto.
-- **A confirmar na #57:** como o backend se autentica no Storage (chave de serviço ou endpoint compatível com S3). A chave de serviço ignora as regras de acesso do Supabase, então só pode existir no servidor.
+- **Autenticação no Storage (decidido na #57, 09/12/2026):** a API usa a API REST do Storage (`storage/v1/object/...`) com a chave secreta do projeto nos cabeçalhos `apikey` e `Authorization: Bearer`. Não usamos o endpoint compatível com S3: ele pediria um segundo par de credenciais e um SDK a mais. A chave secreta ignora as regras de acesso do Supabase, então:
+  - existe só no servidor, em variável de ambiente (`Supabase__ChaveSecreta`), com `Supabase__Url`, `Supabase__Bucket` e `Armazenamento__Provedor=Supabase`;
+  - o bucket não tem nenhuma política pública, e a API não gera URL pública nem assinada;
+  - a gravação usa `x-upsert: false`, para uma chave nunca sobrescrever outro arquivo.
 
 ## Riscos e mitigação
 
@@ -78,5 +81,5 @@ A escolha entre a conexão direta e o pooler em modo sessão depende da hospedag
 
 - O `docker-compose.yml` sobe um PostgreSQL local na mesma versão principal do projeto no Supabase. Antes da #52, confira a versão no painel.
 - Os testes de integração usam PostgreSQL em contêiner, nunca o Supabase.
-- A #57 implementa o `IArmazenamentoArquivos` com o Supabase Storage e confirma o método de autenticação.
+- A #57 implementou o `IArmazenamentoArquivos` com o disco local e com o Supabase Storage (`ArmazenamentoSupabase`).
 - A #50 escolhe a hospedagem da API, e com ela a forma de conexão.

@@ -28,5 +28,3 @@ api/**/TestResults/
 *.user
 .vs/
 
-# Arquivos de evidência gravados no disco local
-api/**/armazenamento/
