@@ -1,10 +1,11 @@
 import type { Financiador } from '@/domain/tipos'
-import { diasEntre, formatarData, HOJE_DEMO } from '@/lib/datas'
+import { diasEntre, formatarData } from '@/lib/datas'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { classesBotao } from './Botao'
 import { SegmentosChevron } from './SegmentosChevron'
 import { TextoSecundario } from './TextoSecundario'
+import { useHoje } from '@/features/sessao/sessao'
 
 interface Props {
   financiador: Financiador
@@ -23,7 +24,8 @@ interface Props {
  * Os atrasos ficam na aba "Atrasadas", logo abaixo, e não se repetem aqui.
  */
 export function FaixaPrestacao({ financiador, data, projetoNome, entregasAprovadas, totalEntregas, caminhoRelatorio, rota }: Props) {
-  const dias = diasEntre(HOJE_DEMO, data)
+  const hoje = useHoje()
+  const dias = diasEntre(hoje, data)
   const n = Math.abs(dias)
   const prazo = dias === 0 ? 'hoje' : `${n} ${n === 1 ? 'dia' : 'dias'}`
   const verbo = dias === 0 ? 'vence' : dias > 0 ? 'vence em' : 'venceu há'

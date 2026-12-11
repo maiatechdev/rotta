@@ -54,9 +54,8 @@ import { TituloSecao } from '@/components/TituloSecao'
 import { Trilha } from '@/components/Trilha'
 import { estadoDoMarco, passosDaEntrega } from '@/domain/estados'
 import type { EstadoEntrega, MarcoDetalhe, ProjetoDetalhe } from '@/domain/tipos'
-import { HOJE_DEMO } from '@/lib/datas'
 import { ROTULO_PAPEL } from '@/lib/papeis'
-import { ENTREGAS, MARCOS, PESSOAS } from '@/mocks/dados'
+import { ENTREGAS, HOJE_DEMO, MARCOS, PESSOAS } from '@/mocks/dados'
 import { useState, type ReactNode } from 'react'
 
 /* Dados de amostra: os mesmos fictícios da demonstração (seção 11 do CLAUDE.md). */

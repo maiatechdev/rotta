@@ -4,7 +4,7 @@ import { PainelLateral } from '@/components/PainelLateral'
 import { Selecao } from '@/components/Selecao'
 import type { Papel } from '@/domain/tipos'
 import { ROTULO_PAPEL } from '@/lib/papeis'
-import { EMPRESAS } from '@/mocks/dados'
+import { useEmpresas } from '@/lib/pessoas'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -33,11 +33,12 @@ interface Props {
 }
 
 export function ConvidarPessoa({ aberto, onFechar, aoEnviar, devolverFoco }: Props) {
+  const empresas = useEmpresas()
   const convidar = useConvidar()
   const { register, handleSubmit, control, watch, reset, formState } = useForm<Dados>({
     resolver: zodResolver(esquema),
     mode: 'onTouched',
-    defaultValues: { email: '', papel: 'Pesquisador', empresaId: EMPRESAS[0]?.id ?? '' },
+    defaultValues: { email: '', papel: 'Pesquisador', empresaId: '' },
   })
   const papel = watch('papel')
 
@@ -92,9 +93,9 @@ export function ConvidarPessoa({ aberto, onFechar, aoEnviar, devolverFoco }: Pro
             render={({ field }) => (
               <Selecao
                 rotulo="Empresa"
-                opcoes={EMPRESAS.map((e) => e.nome)}
-                valor={EMPRESAS.find((e) => e.id === field.value)?.nome ?? ''}
-                aoMudar={(nome) => field.onChange(EMPRESAS.find((e) => e.nome === nome)?.id ?? '')}
+                opcoes={empresas.map((e) => e.nome)}
+                valor={empresas.find((e) => e.id === field.value)?.nome ?? ''}
+                aoMudar={(nome) => field.onChange(empresas.find((e) => e.nome === nome)?.id ?? '')}
               />
             )}
           />

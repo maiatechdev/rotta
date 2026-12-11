@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:simulada": "vite --mode simulada",
     "build": "tsc -b && vite build",
+    "build:simulada": "tsc -b && vite build --mode simulada",
     "lint": "oxlint",
     "preview": "vite preview"
   },

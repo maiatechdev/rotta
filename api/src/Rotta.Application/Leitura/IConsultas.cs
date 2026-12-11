@@ -19,4 +19,10 @@ public interface IConsultas
     Task<EntregaDto?> EntregaAsync(string id, CancellationToken ct);
 
     Task<IReadOnlyList<EntregaPessoalDto>> MinhasEntregasAsync(CancellationToken ct);
+
+    /// <summary>
+    /// As pessoas que quem está logado pode ver, para a interface mostrar nomes em vez de ids:
+    /// quem participa dos projetos visíveis, a própria pessoa e, para a gestão, o instituto todo.
+    /// </summary>
+    Task<IReadOnlyList<Sessao.PessoaDto>> PessoasAsync(CancellationToken ct);
 }

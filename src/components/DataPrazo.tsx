@@ -1,7 +1,8 @@
 import type { DataISO } from '@/domain/tipos'
 import { cn } from '@/lib/cn'
-import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
+import { formatarData, prazoRelativo } from '@/lib/datas'
 import { TextoSecundario } from './TextoSecundario'
+import { useHoje } from '@/features/sessao/sessao'
 
 interface Props {
   data: DataISO
@@ -18,8 +19,9 @@ interface Props {
 
 /** Data de prazo no formato 15/01/2027, com o prazo relativo quando ajuda. */
 export function DataPrazo({ data, relativo = true, concluida = false, peso = 'forte', emLinha = false, prefixo }: Props) {
+  const hoje = useHoje()
   const classeData = cn('numeros', peso === 'forte' && 'font-semibold')
-  const textoRelativo = concluida ? 'concluída' : prazoRelativo(data, HOJE_DEMO, 'atrasada')
+  const textoRelativo = concluida ? 'concluída' : prazoRelativo(data, hoje, 'atrasada')
   if (emLinha) {
     return (
       <span className={classeData}>

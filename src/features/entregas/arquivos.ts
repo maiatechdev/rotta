@@ -1,17 +1,8 @@
 import { api } from '@/lib/api'
 
-/**
- * Arquivos enviados nesta sessão do navegador. O protótipo não tem armazenamento: o que a
- * pessoa envia fica em memória, e as evidências de exemplo vêm de um PDF gerado pela API falsa.
- */
-const enviados = new Map<string, Blob>()
-
-export function guardarArquivo(evidenciaId: string, arquivo: Blob): void {
-  enviados.set(evidenciaId, arquivo)
-}
-
-export async function obterArquivo(evidenciaId: string): Promise<Blob> {
-  return enviados.get(evidenciaId) ?? api.arquivo(`/api/evidencias/${evidenciaId}/arquivo`)
+/** O arquivo sai só pelo endpoint autorizado da API, nunca por URL pública (CLAUDE.md, seção 8). */
+export function obterArquivo(evidenciaId: string): Promise<Blob> {
+  return api.arquivo(`/api/evidencias/${evidenciaId}/arquivo`)
 }
 
 export function baixar(arquivo: Blob, nome: string): void {

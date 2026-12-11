@@ -16,6 +16,9 @@ dist/
 *.log
 .env
 .env.*
+# Sem segredos: só as variáveis dos modos de desenvolvimento, com a senha fictícia do seed.
+!.env.development
+!.env.simulada
 
 # Sistema
 .DS_Store

@@ -4,9 +4,12 @@ import App from './App'
 import './styles/index.css'
 
 async function iniciar() {
-  // Na fase de protótipo a API REST é simulada no navegador. No MVP este passo sai.
-  const { iniciarMocks } = await import('./mocks/navegador')
-  await iniciarMocks()
+  // API simulada (MSW) só com VITE_API_SIMULADA=true: desenvolvimento sem backend e plano B da
+  // banca. A variável é trocada no build; sem ela, o import some do pacote publicado.
+  if (import.meta.env.VITE_API_SIMULADA === 'true') {
+    const { iniciarMocks } = await import('./mocks/navegador')
+    await iniciarMocks()
+  }
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

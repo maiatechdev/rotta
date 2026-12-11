@@ -1,18 +1,19 @@
 import { TituloPagina } from '@/components/TituloPagina'
 import { Botao } from '@/components/Botao'
+import { Carregando } from '@/components/EstadoTela'
 import { BotaoAtalho } from '@/components/BotaoAtalho'
 import { Campo } from '@/components/Campo'
 import { Divisoria } from '@/components/Divisoria'
 import { MensagemErro } from '@/components/MensagemErro'
 import { PainelMarca } from '@/components/PainelMarca'
 import { TituloSecao } from '@/components/TituloSecao'
-import { ApiError, api } from '@/lib/api'
-import { PESSOAS } from '@/mocks/dados'
+import { ApiError } from '@/lib/api'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
+import { MODO_DEMO, PERSONAS_DEMO, SENHA_DEMO } from './demo'
 import { paginaInicialDo, useSessao } from './sessao'
 
 const esquema = z.object({
@@ -20,8 +21,6 @@ const esquema = z.object({
   senha: z.string().min(1, 'Informe a senha.'),
 })
 type Dados = z.infer<typeof esquema>
-
-const ATALHOS = ['marina', 'rafael', 'carlos'].map((id) => PESSOAS.find((p) => p.id === id)!)
 
 export function Entrar() {
   const { usuario, entrar } = useSessao()
@@ -32,14 +31,11 @@ export function Entrar() {
   const { register, handleSubmit, formState } = useForm<Dados>({ resolver: zodResolver(esquema) })
 
   const login = useMutation({
-    mutationFn: (dados: Dados) => api.post<{ id: string }>('/api/sessao', dados),
-    onSuccess: ({ id }) => {
-      entrar(id)
-      const pessoa = PESSOAS.find((p) => p.id === id)
-      navegar(destino ?? (pessoa ? paginaInicialDo(pessoa.papel) : '/'), { replace: true })
-    },
+    mutationFn: (dados: Dados) => entrar(dados.email.trim(), dados.senha),
+    onSuccess: (pessoa) => navegar(destino ?? paginaInicialDo(pessoa.papel), { replace: true }),
   })
 
+  if (usuario === undefined) return <Carregando />
   if (usuario) return <Navigate to={destino ?? paginaInicialDo(usuario.papel)} replace />
 
   return (
@@ -78,26 +74,28 @@ export function Entrar() {
             </Botao>
           </form>
 
+          {MODO_DEMO && (
+          <>
           <Divisoria />
           <section aria-labelledby="atalhos" className="flex flex-col gap-2">
             <TituloSecao id="atalhos" tamanho="rotulo">
               Atalhos da demonstração
             </TituloSecao>
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {ATALHOS.map((pessoa) => (
-                <li key={pessoa.id}>
+              {PERSONAS_DEMO.map((pessoa) => (
+                <li key={pessoa.email}>
                   <BotaoAtalho
-                    acao={`Entrar como ${pessoa.nome.split(' ')[0]}`}
+                    acao={`Entrar como ${pessoa.primeiroNome}`}
                     detalhe={pessoa.cargo}
-                    onClick={() => {
-                      entrar(pessoa.id)
-                      navegar(destino ?? paginaInicialDo(pessoa.papel), { replace: true })
-                    }}
+                    disabled={login.isPending}
+                    onClick={() => login.mutate({ email: pessoa.email, senha: SENHA_DEMO })}
                   />
                 </li>
               ))}
             </ul>
           </section>
+          </>
+          )}
         </div>
       </main>
     </div>

@@ -14,8 +14,8 @@ import { Trilha } from '@/components/Trilha'
 import { RotaDeMarcos } from '@/components/RotaDeMarcos'
 import { Erro } from '@/components/EstadoTela'
 import type { NovoProjeto as DadosNovoProjeto } from '@/domain/tipos'
-import { formatarData, HOJE_DEMO } from '@/lib/datas'
-import { EMPRESAS } from '@/mocks/dados'
+import { formatarData } from '@/lib/datas'
+import { useEmpresas } from '@/lib/pessoas'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -24,6 +24,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { useCriarProjeto } from './consultas'
 import { MODELOS, padroesDoModelo, type Modelo } from './modelos'
+import { useHoje } from '@/features/sessao/sessao'
 
 const MAX_MARCOS = 8
 const data = z.string().min(1, 'Informe a data.')
@@ -78,6 +79,7 @@ const CAMPOS_DO_PASSO_2: FieldPath<Dados>[] = ['nome', 'inicio', 'fim', 'trlAtua
 
 /** Pré-visualização da rota enquanto os marcos são editados. Só aparece com datas válidas e em ordem. */
 function RotaPrevia({ marcos, inicio, prestacao }: { marcos: Array<{ titulo: string; prazo: string }>; inicio: string; prestacao: string }) {
+  const hoje = useHoje()
   if (!inicio || marcos.length === 0) return null
   const emOrdem = marcos.every((m, i) => m.prazo > inicio && (i === 0 || m.prazo >= (marcos[i - 1]?.prazo ?? '')))
   if (!emOrdem) {
@@ -93,12 +95,14 @@ function RotaPrevia({ marcos, inicio, prestacao }: { marcos: Array<{ titulo: str
       <TituloSecao nivel={3} tamanho="subsecao" espaco="medio">
         Rota do projeto
       </TituloSecao>
-      <RotaDeMarcos marcos={lista} inicio={inicio} hoje={HOJE_DEMO} prestacao={prestacao || undefined} compacta />
+      <RotaDeMarcos marcos={lista} inicio={inicio} hoje={hoje} prestacao={prestacao || undefined} compacta />
     </div>
   )
 }
 
 export function NovoProjeto() {
+  const empresas = useEmpresas()
+  const hoje = useHoje()
   const navegar = useNavigate()
   const criar = useCriarProjeto()
   const [passo, setPasso] = useState(0)
@@ -109,7 +113,7 @@ export function NovoProjeto() {
   const { register, handleSubmit, trigger, control, setValue, watch, clearErrors, formState } = useForm<Dados>({
     resolver: zodResolver(esquema),
     mode: 'onTouched',
-    defaultValues: { modelo: 'EMBRAPII', inicio: HOJE_DEMO, marcos: [], nome: '', empresaNome: '', emailConvite: '' },
+    defaultValues: { modelo: 'EMBRAPII', inicio: hoje, marcos: [], nome: '', empresaNome: '', emailConvite: '' },
   })
   const { fields, append, remove, replace } = useFieldArray({ control, name: 'marcos' })
   const { errors } = formState
@@ -265,7 +269,7 @@ export function NovoProjeto() {
               <div>
                 <Campo rotulo="Empresa parceira" list="empresas-conhecidas" erro={errors.empresaNome?.message} autoComplete="off" {...register('empresaNome')} />
                 <datalist id="empresas-conhecidas">
-                  {EMPRESAS.map((e) => (
+                  {empresas.map((e) => (
                     <option key={e.id} value={e.nome} />
                   ))}
                 </datalist>

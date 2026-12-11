@@ -61,8 +61,12 @@ function useInvalidarEntrega() {
 export function useRegistrarEvidencia(entregaId: string) {
   const invalidar = useInvalidarEntrega()
   return useMutation({
-    mutationFn: (dados: { nomeArquivo: string; tamanhoKb: number; descricao: string }) =>
-      api.post<Entrega>(`/api/entregas/${entregaId}/evidencias`, dados),
+    mutationFn: ({ arquivo, descricao, aoProgresso }: { arquivo: File; descricao: string; aoProgresso?: (fracao: number) => void }) => {
+      const formulario = new FormData()
+      formulario.append('arquivo', arquivo)
+      formulario.append('descricao', descricao)
+      return api.enviarFormulario<Entrega>(`/api/entregas/${entregaId}/evidencias`, formulario, aoProgresso)
+    },
     onSuccess: invalidar,
   })
 }

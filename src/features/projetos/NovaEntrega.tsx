@@ -6,13 +6,11 @@ import { PainelLateral } from '@/components/PainelLateral'
 import { Selecao } from '@/components/Selecao'
 import type { MarcoDetalhe, ProjetoDetalhe } from '@/domain/tipos'
 import { formatarData } from '@/lib/datas'
-import { PESSOAS } from '@/mocks/dados'
+import { usePesquisadores } from '@/lib/pessoas'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useCriarEntrega } from './consultas'
-
-const PESQUISADORES = PESSOAS.filter((p) => p.papel === 'Pesquisador')
 
 interface Props {
   projeto: ProjetoDetalhe
@@ -23,6 +21,7 @@ interface Props {
 }
 
 export function NovaEntrega({ projeto, marco, aberto, onFechar, devolverFoco }: Props) {
+  const pesquisadores = usePesquisadores()
   const criar = useCriarEntrega(projeto.id)
   const esquema = z.object({
     titulo: z.string().trim().min(3, 'Dê um título com pelo menos 3 letras.'),
@@ -38,7 +37,7 @@ export function NovaEntrega({ projeto, marco, aberto, onFechar, devolverFoco }: 
   const { register, handleSubmit, control, reset, formState } = useForm<Dados>({
     resolver: zodResolver(esquema),
     mode: 'onTouched',
-    values: { titulo: '', descricao: '', responsavelId: PESQUISADORES[0]?.id ?? '', prazo: marco.prazo },
+    values: { titulo: '', descricao: '', responsavelId: pesquisadores[0]?.id ?? '', prazo: marco.prazo },
   })
   const { errors } = formState
 
@@ -70,9 +69,9 @@ export function NovaEntrega({ projeto, marco, aberto, onFechar, devolverFoco }: 
           render={({ field }) => (
             <Selecao
               rotulo="Responsável"
-              opcoes={PESQUISADORES.map((p) => p.nome)}
-              valor={PESQUISADORES.find((p) => p.id === field.value)?.nome ?? ''}
-              aoMudar={(nome) => field.onChange(PESQUISADORES.find((p) => p.nome === nome)?.id ?? '')}
+              opcoes={pesquisadores.map((p) => p.nome)}
+              valor={pesquisadores.find((p) => p.id === field.value)?.nome ?? ''}
+              aoMudar={(nome) => field.onChange(pesquisadores.find((p) => p.nome === nome)?.id ?? '')}
             />
           )}
         />

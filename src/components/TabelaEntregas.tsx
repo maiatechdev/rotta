@@ -1,7 +1,5 @@
 import type { DataISO, EstadoEntrega } from '@/domain/tipos'
 import { atrasoNoSelo } from '@/domain/estados'
-import { HOJE_DEMO } from '@/lib/datas'
-import { primeiroNome } from '@/lib/pessoas'
 import { caminhoEntrega } from '@/lib/rotas'
 import type { ReactNode } from 'react'
 import { DataPrazo } from './DataPrazo'
@@ -9,6 +7,8 @@ import { LinkTexto } from './LinkTexto'
 import { SeloEntrega } from './SeloEntrega'
 import { Cabeca, Linha, Tabela, Td, Th } from './Tabela'
 import { TextoSecundario } from './TextoSecundario'
+import { useHoje } from '@/features/sessao/sessao'
+import { useNomes } from '@/lib/pessoas'
 
 export interface ItemEntrega {
   id: string
@@ -41,6 +41,8 @@ const CABECAS: Record<Coluna, string> = { responsavel: 'Responsável', prazo: 'P
 
 /** Tabela de entregas usada em todas as telas: uma só forma de mostrar entrega, prazo e estado. */
 export function TabelaEntregas({ legenda, itens, colunas, usuarioId, mostrarProjeto = false, acao }: Props) {
+  const hoje = useHoje()
+  const { primeiroNome } = useNomes()
   return (
     <Tabela legenda={legenda}>
       <Cabeca>
@@ -73,7 +75,7 @@ export function TabelaEntregas({ legenda, itens, colunas, usuarioId, mostrarProj
                       <DataPrazo
                         data={item.prazo}
                         concluida={item.estado === 'Aprovada'}
-                        relativo={!(colunas.includes('estado') && atrasoNoSelo(item, HOJE_DEMO))}
+                        relativo={!(colunas.includes('estado') && atrasoNoSelo(item, hoje))}
                       />
                     </Td>
                   )

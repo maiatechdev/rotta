@@ -1,10 +1,9 @@
 import type { DataISO } from '@/domain/tipos'
 
-/**
- * Data de referência da demonstração. Fica fixa para que "vence em 61 dias"
- * seja o mesmo em toda apresentação. Troque por `new Date()` no MVP.
+/*
+ * "Hoje" vem do servidor (GET /api/sessao, hook useHoje). No ambiente de demonstração ele é uma
+ * data de referência fixa, para que "vence em 61 dias" seja o mesmo em toda apresentação.
  */
-export const HOJE_DEMO: DataISO = '2026-12-01'
 
 const MS_DIA = 86_400_000
 
@@ -29,7 +28,7 @@ function plural(n: number, singular: string, pluralForma: string): string {
 }
 
 /** "vence em 6 dias", "vence hoje", "atrasada há 3 dias". */
-export function prazoRelativo(prazo: DataISO, hoje: DataISO = HOJE_DEMO, atrasoRotulo = 'atrasada'): string {
+export function prazoRelativo(prazo: DataISO, hoje: DataISO, atrasoRotulo = 'atrasada'): string {
   const dias = diasEntre(hoje, prazo)
   if (dias === 0) return 'vence hoje'
   if (dias > 0) return `vence em ${plural(dias, 'dia', 'dias')}`

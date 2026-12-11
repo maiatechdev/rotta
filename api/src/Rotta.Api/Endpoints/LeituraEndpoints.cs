@@ -34,6 +34,9 @@ public static class LeituraEndpoints
         app.MapGet("/api/minhas-entregas", async (IConsultas consultas, CancellationToken ct) =>
             Results.Ok(await consultas.MinhasEntregasAsync(ct)));
 
+        app.MapGet("/api/pessoas", async (IConsultas consultas, CancellationToken ct) =>
+            Results.Ok(await consultas.PessoasAsync(ct)));
+
         return app;
     }
 

@@ -11,14 +11,26 @@ Precisa de Node 22 ou mais novo.
 
 ```bash
 npm install
-npm run dev
+npm run dev:simulada          # sem backend: API simulada no navegador (MSW)
+npm run dev                   # com backend: precisa da API local rodando (veja abaixo)
 ```
 
-Abra http://localhost:5173. Outros comandos:
+Abra http://localhost:5173. O front tem três modos, escolhidos por variáveis de ambiente (`VITE_*`, lidas no build):
+
+| Modo | Como | API | Atalhos e seletor de papel |
+| --- | --- | --- | --- |
+| Produção | `npm run build` | Real, em `/api` | Não aparecem |
+| Desenvolvimento | `npm run dev` (`.env.development`) | Real: o Vite encaminha `/api` para `https://localhost:7210` | Aparecem |
+| Simulado, plano B da banca | `npm run dev:simulada` ou `npm run build:simulada` (`.env.simulada`) | MSW no navegador, com os dados de `src/mocks/dados.ts` | Aparecem |
+
+O build de produção não leva nada da API simulada: nem o código, nem o `mockServiceWorker.js`, nem a senha da demonstração.
+
+Outros comandos:
 
 | Comando | O que faz |
 | --- | --- |
 | `npm run build` | Confere os tipos e gera a versão de produção em `dist/` |
+| `npm run build:simulada` | Gera a versão com a API simulada (plano B), em `dist/` |
 | `npm run lint` | Roda o oxlint |
 | `npm run preview` | Serve a versão de produção localmente |
 
@@ -31,10 +43,10 @@ docker compose up -d          # PostgreSQL 17 local, porta 5432
 cd api
 dotnet tool restore           # instala o dotnet-ef da pasta
 dotnet user-secrets set "ConnectionStrings:Rotta"   "Host=localhost;Port=5432;Database=rotta;Username=rotta;Password=rotta_local"   --project src/Rotta.Api      # só na primeira vez
-dotnet run --project src/Rotta.Api
+dotnet run --project src/Rotta.Api --launch-profile https
 ```
 
-A API sobe em http://localhost:5260, e `GET /saude` responde `ok`. Em desenvolvimento, ela aplica as migrations e o seed de demonstração ao subir: as mesmas organizações, pessoas, projetos, marcos e entregas fictícios do protótipo, com o "hoje" fixo em 01/12/2026. O seed só roda nos ambientes `Development` e `Demonstracao`, com `Banco:SeedDemonstracao=true`, e nunca duplica dados. Ele também cria as contas de Marina, Rafael, Júlia, Carlos, Helena e Otávio com a senha de `Banco:SenhaDemonstracao` (`rotta2026` em desenvolvimento), guardada só como hash.
+A API sobe em https://localhost:7210 (e http://localhost:5260), e `GET /saude` responde `ok`. O front em `npm run dev` fala com ela pelo HTTPS: os cookies saem com `Secure`, e o antiforgery recusa requisição sem HTTPS. Na primeira vez, rode `dotnet dev-certs https` se ainda não houver certificado de desenvolvimento. Em desenvolvimento, ela aplica as migrations e o seed de demonstração ao subir: as mesmas organizações, pessoas, projetos, marcos e entregas fictícios do protótipo, com o "hoje" fixo em 01/12/2026. O seed só roda nos ambientes `Development` e `Demonstracao`, com `Banco:SeedDemonstracao=true`, e nunca duplica dados. Ele também cria as contas de Marina, Rafael, Júlia, Carlos, Helena e Otávio com a senha de `Banco:SenhaDemonstracao` (`rotta2026` em desenvolvimento), guardada só como hash.
 
 O login usa sessão em cookie (`HttpOnly`, `Secure`, `SameSite=Strict`) e proteção CSRF em toda rota que altera dados: primeiro `GET /api/antiforgery`, depois o valor do cookie `XSRF-TOKEN` no cabeçalho `X-XSRF-TOKEN`. Detalhes em `docs/adr/2026-12-09-sessao-em-cookie.md`.
 
@@ -66,19 +78,19 @@ O CI (`.github/workflows/ci.yml`) roda em todo PR: build e testes do backend, li
 
 ## Como usar a demonstração
 
-1. Na tela de entrada, use os atalhos **Entrar como Marina**, **Rafael** ou **Carlos**. Também dá para entrar com e-mail e senha: `marina@instituto.exemplo`, `rafael@instituto.exemplo` ou `carlos@empresa.exemplo`, todos com a senha `rotta2026`.
-2. Com a sessão aberta, o seletor **Modo demonstração**, no topo, troca de papel sem sair da página.
+1. Na tela de entrada, use os atalhos **Entrar como Marina**, **Rafael** ou **Carlos** (só nos modos com `VITE_MODO_DEMO=true`). Também dá para entrar com e-mail e senha: `marina@instituto.exemplo`, `rafael@instituto.exemplo`, `carlos@empresa.exemplo` e, para a prova de isolamento, `helena@empresa.exemplo`, todos com a senha `rotta2026` (contas fictícias do seed).
+2. Com a sessão aberta, o seletor **Modo demonstração**, no topo, troca de papel sem sair da página. A troca é um login de verdade com a conta escolhida, não um id trocado no navegador.
 3. Cada papel vê só o que lhe cabe. Marina (gestora do PMO) vê tudo, Rafael (pesquisador) vê os projetos em que participa e Carlos (empresa parceira) vê os projetos da empresa dele.
 4. O protótipo abre sempre no tema claro. O ícone de lua ou sol no topo troca para o escuro e de volta, e a escolha fica guardada no navegador.
-5. Recarregar a página volta os dados ao estado inicial.
-6. Na entrega, **Abrir arquivo** mostra a evidência e permite baixar. As de exemplo são PDFs fictícios gerados na hora.
+5. Com a API real, os dados ficam no banco. No modo simulado, recarregar a página volta os dados ao estado inicial; para trocar de papel sem perder o que foi feito, use o seletor.
+6. Na entrega, **Abrir arquivo** mostra a evidência e permite baixar, sempre pelo endpoint autorizado da API. As de exemplo são PDFs fictícios gerados na hora.
 7. A gestora cadastra entregas pelo botão **Nova entrega**, no marco escolhido do projeto.
 
-A data de referência é fixa em **01/12/2026** (`src/lib/datas.ts`), para que prazos como "vence em 61 dias" sejam os mesmos em toda apresentação.
+O "hoje" dos prazos vem do servidor (`GET /api/sessao`). Em desenvolvimento e na demonstração ele é fixo em **01/12/2026** (`Relogio:DataReferencia` na API; `HOJE_DEMO` em `src/mocks/dados.ts` no modo simulado), para que prazos como "vence em 61 dias" sejam os mesmos em toda apresentação.
 
 ### Simular estados de tela
 
-Acrescente `?estado=` à URL de qualquer tela com dados:
+No modo simulado, acrescente `?estado=` à URL de qualquer tela com dados:
 
 | Valor | Efeito |
 | --- | --- |

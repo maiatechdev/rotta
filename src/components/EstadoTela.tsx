@@ -4,6 +4,7 @@ import { CircleAlert, Inbox } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Botao } from './Botao'
 import { Cartao } from './Cartao'
+import { NaoEncontrada } from './NaoEncontrada'
 
 interface CarregandoProps {
   rotulo?: string
@@ -106,6 +107,15 @@ interface PorConsultaProps<T> {
 export function PorConsulta<T>({ consulta, vazio, estadoVazio, tituloDePagina, recurso, formatoCarregando, contexto, children }: PorConsultaProps<T>) {
   if (consulta.isPending) return <Carregando formato={formatoCarregando} comoTitulo={tituloDePagina} rotulo={recurso ? `Carregando ${recurso}` : 'Carregando'} />
   if (consulta.isError) {
+    // 403 e 404: a pessoa não pode ver isto (ou não existe). A mensagem da API diz o quê.
+    if (consulta.error instanceof ApiError && (consulta.error.status === 403 || consulta.error.status === 404)) {
+      return (
+        <NaoEncontrada
+          titulo={consulta.error.message.replace(/\.$/, '')}
+          orientacao="Confira o link ou volte para a lista de projetos. Se precisa deste acesso, fale com a gestão do projeto."
+        />
+      )
+    }
     const deNegocio = consulta.error instanceof ApiError && consulta.error.status < 500
     return (
       <>

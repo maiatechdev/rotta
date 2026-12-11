@@ -13,17 +13,17 @@ import { TabelaEntregas } from '@/components/TabelaEntregas'
 import { TextoSecundario } from '@/components/TextoSecundario'
 import { TituloSecao } from '@/components/TituloSecao'
 import { estaAtrasada } from '@/domain/estados'
-import type { EstadoEntrega, MarcoDetalhe, Papel, Pessoa, ProjetoDetalhe } from '@/domain/tipos'
-import { useSessao } from '@/features/sessao/sessao'
-import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
+import type { DataISO, EstadoEntrega, MarcoDetalhe, Papel, Pessoa, ProjetoDetalhe } from '@/domain/tipos'
+import { useHoje, useSessao } from '@/features/sessao/sessao'
+import { formatarData, prazoRelativo } from '@/lib/datas'
 import { ROTULO_PAPEL } from '@/lib/papeis'
-import { primeiroNome } from '@/lib/pessoas'
 import { caminhoEntrega, caminhoProjeto } from '@/lib/rotas'
 import { Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useProjeto } from './consultas'
 import { NovaEntrega } from './NovaEntrega'
+import { useNomes } from '@/lib/pessoas'
 
 const ABAS = ['marcos', 'entregas', 'participantes', 'historico'] as const
 const COLUNAS: EstadoEntrega[] = ['Planejada', 'Em execução', 'Aguardando aprovação', 'Devolvida', 'Aprovada']
@@ -32,12 +32,12 @@ const COLUNAS: EstadoEntrega[] = ['Planejada', 'Em execução', 'Aguardando apro
  * Marco que mais pede atenção. Para a empresa, o que tem entrega aguardando a aprovação dela;
  * para os demais, o que tem entrega atrasada. Senão, o primeiro em execução.
  */
-function marcoInicial(marcos: MarcoDetalhe[], papel: Papel, historico: ProjetoDetalhe['historico']): string {
+function marcoInicial(marcos: MarcoDetalhe[], papel: Papel, historico: ProjetoDetalhe['historico'], hoje: DataISO): string {
   if (papel === 'RepresentanteEmpresa') {
     const aguardando = marcos.find((m) => m.entregas.some((e) => e.estado === 'Aguardando aprovação'))
     if (aguardando) return aguardando.id
   }
-  const comAtraso = marcos.find((m) => m.entregas.some((e) => estaAtrasada(e, HOJE_DEMO)))
+  const comAtraso = marcos.find((m) => m.entregas.some((e) => estaAtrasada(e, hoje)))
   // Sem atraso, abre onde algo acabou de acontecer: depois de uma aprovação, é o marco que avançou.
   const ultimaEntrega = historico.find((h) => h.entregaId)?.entregaId
   const comNovidade = marcos.find((m) => m.entregas.some((e) => e.id === ultimaEntrega))
@@ -84,8 +84,9 @@ function EntregasDoMarco({ projeto, marco, usuario }: { projeto: ProjetoDetalhe;
 }
 
 function AbaMarcos({ projeto, usuario }: { projeto: ProjetoDetalhe; usuario: Pessoa }) {
+  const hoje = useHoje()
   const [busca, setBusca] = useSearchParams()
-  const marcoId = busca.get('marco') ?? marcoInicial(projeto.marcos, usuario.papel, projeto.historico)
+  const marcoId = busca.get('marco') ?? marcoInicial(projeto.marcos, usuario.papel, projeto.historico, hoje)
   const marco = projeto.marcos.find((m) => m.id === marcoId) ?? projeto.marcos[0]
   if (!marco) return null
 
@@ -101,7 +102,7 @@ function AbaMarcos({ projeto, usuario }: { projeto: ProjetoDetalhe; usuario: Pes
         <RotaDeMarcos
           marcos={projeto.marcos}
           inicio={projeto.inicio}
-          hoje={HOJE_DEMO}
+          hoje={hoje}
           prestacao={projeto.proximaPrestacaoContas}
           selecionadoId={marco.id}
           onSelecionar={selecionar}
@@ -113,6 +114,7 @@ function AbaMarcos({ projeto, usuario }: { projeto: ProjetoDetalhe; usuario: Pes
 }
 
 function AbaEntregas({ projeto }: { projeto: ProjetoDetalhe }) {
+  const { primeiroNome } = useNomes()
   const todas = projeto.marcos.flatMap((m) => m.entregas)
   return (
     <div className="overflow-x-auto">
@@ -186,6 +188,8 @@ function AbaHistorico({ projeto }: { projeto: ProjetoDetalhe }) {
 }
 
 function AprovacoesDoProjeto({ projeto }: { projeto: ProjetoDetalhe }) {
+  const hoje = useHoje()
+  const { primeiroNome } = useNomes()
   const itens = projeto.marcos.flatMap((marco) =>
     marco.entregas
       .filter((e) => e.estado === 'Aguardando aprovação')
@@ -193,7 +197,7 @@ function AprovacoesDoProjeto({ projeto }: { projeto: ProjetoDetalhe }) {
         const ultima = entrega.evidencias.at(-1)
         return {
           ...entrega,
-          contexto: `Marco ${marco.ordem} · ${primeiroNome(entrega.responsavelId)} enviou ${ultima ? formatarData(ultima.enviadaEm) : 'a evidência'} · prazo ${formatarData(entrega.prazo)} (${prazoRelativo(entrega.prazo, HOJE_DEMO, 'atrasada')})`,
+          contexto: `Marco ${marco.ordem} · ${primeiroNome(entrega.responsavelId)} enviou ${ultima ? formatarData(ultima.enviadaEm) : 'a evidência'} · prazo ${formatarData(entrega.prazo)} (${prazoRelativo(entrega.prazo, hoje, 'atrasada')})`,
         }
       }),
   )

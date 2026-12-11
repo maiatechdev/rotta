@@ -39,6 +39,7 @@ public class LeituraTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBan
     [InlineData("/api/projetos/baterias")]
     [InlineData("/api/entregas/bat-e1")]
     [InlineData("/api/minhas-entregas")]
+    [InlineData("/api/pessoas")]
     public async Task Sem_sessao_responde_401(string rota)
     {
         using var cliente = fabrica.NovoCliente();
@@ -259,5 +260,22 @@ public class LeituraTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBan
             System.Text.RegularExpressions.Regex.Replace(await r.Content.ReadAsStringAsync(), "\"traceId\":\"[^\"]*\"", "");
         Assert.Equal(alheio.StatusCode, inexistente.StatusCode);
         Assert.Equal(await SemTrace(alheio), await SemTrace(inexistente));
+    }
+
+    // ── Pessoas (nomes na interface) ─────────────────────────────────────────────────────
+
+    [Theory]
+    [InlineData("marina", new[] { "carlos", "helena", "julia", "marina", "otavio", "rafael" })] // o instituto e quem participa
+    [InlineData("rafael", new[] { "carlos", "julia", "marina", "otavio", "rafael" })]           // baterias e soldas
+    [InlineData("carlos", new[] { "carlos", "julia", "marina", "rafael" })]                     // projetos da Horizonte
+    [InlineData("helena", new[] { "helena", "julia", "marina" })]                               // só corrosão
+    public async Task Pessoas_sao_so_as_que_aparecem_nos_projetos_visiveis(string pessoa, string[] esperadas)
+    {
+        using var cliente = await ComoAsync(pessoa);
+
+        var lista = await Ok(await cliente.Http.GetAsync("/api/pessoas"));
+
+        Contrato.ValidaLista("Pessoa", lista);
+        Assert.Equal(esperadas, Ids(lista).Order().ToArray());
     }
 }
