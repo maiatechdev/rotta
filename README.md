@@ -113,7 +113,29 @@ Exemplo: http://localhost:5173/projetos?estado=vazio
 
 ## Publicação e mapa do código
 
-- Publicado na Vercel (projeto `rotta`, time `maiatech`). `vercel.json` reescreve as rotas para o `index.html`. Antes de enviar para o `main`, rode `npm run build`.
+O ambiente da banca tem três partes (`docs/adr/2026-12-11-hospedagem-da-api.md`):
+
+| Parte | Onde | Como publica |
+| --- | --- | --- |
+| Front | Vercel, projeto `rotta` (time `maiatech`) | A cada push na `main`. `vercel.json` encaminha `/api/*` para a API e o resto para o `index.html` |
+| API | Render, serviço `rotta-api` (`render.yaml`, imagem de `api/Dockerfile`) | A cada push na `main` que mexe em `api/src` |
+| Banco e arquivos | Supabase, projeto `rotta-demo` (São Paulo) | A API aplica as migrations e o seed ao subir |
+| Plano B | Vercel, projeto `rotta-plano-b` | O mesmo front com `VITE_API_SIMULADA=true`, sem depender da Render nem do Supabase |
+
+No front da banca, as variáveis da Vercel são `VITE_MODO_DEMO=true` e `VITE_SENHA_DEMO`. No plano B, também `VITE_API_SIMULADA=true`.
+
+**Antes da banca:**
+1. Abra o site uns 2 minutos antes e entre com uma conta: a Render dorme depois de 15 minutos sem uso e leva cerca de 1 minuto para acordar.
+2. O Supabase gratuito pausa depois de 1 semana sem uso. Abra o site na semana da apresentação.
+3. Deixe o endereço do plano B aberto numa aba, para usar se a rede ou a hospedagem falharem.
+
+**Reiniciar a demonstração.** O fluxo da demo muda os dados (a entrega vai para aprovação e é aprovada). Para ensaiar de novo:
+1. rode `scripts/reiniciar-demo.sql` no SQL Editor do projeto `rotta-demo`;
+2. reinicie o serviço `rotta-api` na Render (Manual Deploy, Restart service). Na subida, a API recria as tabelas e o seed.
+
+**Testes contra o ambiente publicado:** `E2E_URL=https://<endereço-da-vercel> npm run e2e`. Eles mudam os dados, então reinicie a demonstração depois.
+
+Antes de enviar para o `main`, rode `npm run build`.
 - Mapa do código: `graphify update .` gera `graphify-out/` (fora do repositório).
 
 ## Estrutura

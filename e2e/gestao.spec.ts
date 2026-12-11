@@ -19,7 +19,7 @@ async function capturar(page: Page, nome: string) {
 
 /** Sem sessão: um contexto novo, como outra pessoa abrindo o link no próprio navegador. */
 async function semSessao(browser: Browser) {
-  const contexto = await browser.newContext({ baseURL: 'http://localhost:4173', locale: 'pt-BR' })
+  const contexto = await browser.newContext({ baseURL: process.env.E2E_URL ?? 'http://localhost:4173', locale: 'pt-BR' })
   return { contexto, page: await contexto.newPage() }
 }
 

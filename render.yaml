@@ -1,0 +1,48 @@
+# API da Rotta na Render, ambiente de demonstração da banca (ADR docs/adr/2026-12-11-hospedagem-da-api.md).
+# Os valores com `sync: false` são preenchidos no painel da Render, nunca aqui: o repositório é público.
+services:
+  - type: web
+    name: rotta-api
+    runtime: docker
+    plan: free
+    region: virginia # a região da Render mais perto do Supabase (São Paulo)
+    branch: main
+    autoDeploy: true
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    buildFilter:
+      paths:
+        - api/src/**
+        - api/Dockerfile
+        - api/Directory.Build.props
+    healthCheckPath: /saude
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Demonstracao
+      # "Hoje" fixo, para os prazos da demo não envelhecerem (CLAUDE.md, seção 5).
+      - key: Relogio__DataReferencia
+        value: "2026-12-01"
+      # Migrations e seed na subida (só nos ambientes Development e Demonstracao).
+      - key: Banco__SeedDemonstracao
+        value: "true"
+      # Navegador → Vercel → borda da Render → API: dois proxies (ADR, "IP do cliente").
+      - key: Proxy__Saltos
+        value: "2"
+      # Na banca, a mesma pessoa troca de papel várias vezes em poucos minutos.
+      - key: Login__TentativasPorMinuto
+        value: "20"
+      - key: Armazenamento__Provedor
+        value: Supabase
+      - key: Supabase__Bucket
+        value: evidencias
+      # Pooler do Supabase em modo sessão (porta 5432), com SSL Mode=Require.
+      - key: ConnectionStrings__Rotta
+        sync: false
+      - key: Supabase__Url
+        sync: false
+      - key: Supabase__ChaveSecreta
+        sync: false
+      - key: Banco__SenhaDemonstracao
+        sync: false

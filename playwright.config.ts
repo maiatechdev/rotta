@@ -1,6 +1,12 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /**
+ * Com E2E_URL (por exemplo, o endereço da Vercel), os testes rodam contra o ambiente publicado,
+ * sem subir API nem front. Eles mudam os dados: depois, reinicie a demo (README, "Reiniciar a demonstração").
+ */
+const publicado = process.env.E2E_URL
+
+/**
  * Testes de ponta a ponta (CLAUDE.md, seção 11): o fluxo da demo contra a API real, com o build
  * de produção do front (sem API simulada nem modo demonstração). O `vite preview` encaminha
  * /api para a API em HTTPS, como a Vercel fará no ambiente publicado.
@@ -14,7 +20,7 @@ export default defineConfig({
   timeout: 60_000,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: publicado ?? 'http://localhost:4173',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     locale: 'pt-BR',
@@ -22,7 +28,7 @@ export default defineConfig({
     ...(process.env.CI ? {} : { channel: 'chrome' }),
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: [
+  webServer: publicado ? [] : [
     {
       command: 'node e2e/subir-api.mjs',
       url: 'http://localhost:5260/saude',

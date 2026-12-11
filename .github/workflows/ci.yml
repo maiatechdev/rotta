@@ -24,6 +24,14 @@ jobs:
       - run: dotnet build Rotta.slnx --no-restore --configuration Release
       - run: dotnet test Rotta.slnx --no-build --configuration Release
 
+  imagem:
+    name: Imagem Docker da API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build da imagem que a Render publica
+        run: docker build -t rotta-api:ci api
+
   frontend:
     name: Front (tipos, lint e build)
     runs-on: ubuntu-latest
