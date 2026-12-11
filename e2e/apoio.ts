@@ -25,6 +25,9 @@ export async function entrar(page: Page, pessoa: keyof typeof EMAIL): Promise<vo
  * (CLAUDE.md, seção 11). Em caso de falha, a mensagem lista regra, impacto e elementos.
  */
 export async function semViolacoesDeAcessibilidade(page: Page, tela: string): Promise<void> {
+  // Espera as animações (painel lateral entrando com opacidade) terminarem: no meio da transição,
+  // o axe mede cores misturadas com o fundo e acusa contraste baixo que a tela parada não tem.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))))
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   const resumo = violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
   expect(resumo, `violações de acessibilidade em ${tela}`).toEqual([])
