@@ -39,7 +39,7 @@ public static class DependencyInjection
 
         // ConnectionStrings:Rotta vem de user secrets (local) ou de variável de ambiente (hospedado).
         services.AddDbContext<RottaDbContext>(opcoes => opcoes
-            .UseNpgsql(configuracao.GetConnectionString("Rotta"),
+            .UseNpgsql(StringDeConexao(configuracao.GetConnectionString("Rotta")),
                 npgsql => npgsql.MigrationsHistoryTable("__ef_migracoes"))
             .UseSnakeCaseNamingConvention());
 
@@ -77,6 +77,21 @@ public static class DependencyInjection
         }
 
         return services;
+    }
+
+    /// <summary>
+    /// Sem Kerberos: o Npgsql tenta criptografia GSS antes do TLS por padrão, o que custa uma ida e
+    /// volta a mais em cada conexão nova (e uma biblioteca que a imagem Docker não tem). O Supabase
+    /// usa TLS (<c>SSL Mode=Require</c> na string de conexão). Quem definir o modo na string vence.
+    /// </summary>
+    internal static string? StringDeConexao(string? original)
+    {
+        if (string.IsNullOrWhiteSpace(original)) return original;
+        var construtor = new Npgsql.NpgsqlConnectionStringBuilder(original);
+        if (!original.Contains("GSS Encryption Mode", StringComparison.OrdinalIgnoreCase)
+            && !original.Contains("GssEncryptionMode", StringComparison.OrdinalIgnoreCase))
+            construtor.GssEncryptionMode = Npgsql.GssEncryptionMode.Disable;
+        return construtor.ConnectionString;
     }
 
     /// <summary>

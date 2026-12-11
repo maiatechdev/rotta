@@ -20,11 +20,16 @@ builder.Services.AddInfraestrutura(builder.Configuration);
 builder.Services.AddSessaoEmCookie();
 builder.Services.AddAntiforgeryRotta();
 builder.Services.AddLimiteDeTentativas(builder.Configuration);
+builder.Services.AddProxyConfiavel(builder.Configuration);
 
 var app = builder.Build();
 
 // Migrations e seed de demonstração: só em Development e Demonstracao, com Banco:SeedDemonstracao=true.
 await PreparacaoBanco.PrepararAsync(app.Services);
+
+// Primeiro de tudo: o esquema e o IP do cliente vêm dos proxies confiáveis (Proxy:Saltos).
+var atrasDeProxy = Proxy.Saltos(app.Configuration) is not null;
+if (atrasDeProxy) app.UseForwardedHeaders();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -32,7 +37,9 @@ app.UseStatusCodePages();
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
-    app.UseHttpsRedirection();
+    // Atrás da Render, a borda já redireciona HTTP para HTTPS; redirecionar aqui também
+    // quebraria a verificação de saúde, que chega por HTTP dentro da rede da Render.
+    if (!atrasDeProxy) app.UseHttpsRedirection();
 }
 
 app.UseCabecalhosSeguranca();

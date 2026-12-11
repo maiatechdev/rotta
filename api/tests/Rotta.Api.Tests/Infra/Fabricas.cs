@@ -80,3 +80,17 @@ public class FabricaComLimiteBaixo : FabricaComBanco
 
 /// <summary>Contexto de usuário fixo, para os testes que falam direto com o banco.</summary>
 public sealed record Como(string? UsuarioId, string? OrganizacaoId, Papel? Papel) : IContextoUsuario;
+
+/// <summary>
+/// A API como no ambiente publicado: ambiente Demonstracao, atrás de dois proxies (Vercel e Render)
+/// que encerram o HTTPS, e com o limite de login baixo.
+/// </summary>
+public class FabricaAtrasDeProxy : FabricaComLimiteBaixo
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.UseEnvironment(PreparacaoBanco.AmbienteDemonstracao);
+        builder.UseSetting("Proxy:Saltos", "2");
+    }
+}

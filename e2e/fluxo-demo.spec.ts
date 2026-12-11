@@ -44,6 +44,7 @@ const marco2 = (page: import('@playwright/test').Page) =>
   page.getByRole('list', { name: 'Marcos do projeto' }).getByRole('listitem').filter({ hasText: 'Bancada e coleta de dados' })
 
 test('0. a tela de entrada não tem atalhos de demonstração no build de produção', async ({ page }) => {
+  test.skip(Boolean(process.env.E2E_URL), 'o ambiente da banca tem o modo demonstração ligado de propósito')
   await page.goto('/entrar')
   await expect(page.getByRole('heading', { name: 'Entrar', level: 1 })).toBeVisible()
   await expect(page.getByText('Atalhos da demonstração')).toHaveCount(0)
