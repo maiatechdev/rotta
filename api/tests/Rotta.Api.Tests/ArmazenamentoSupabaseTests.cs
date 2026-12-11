@@ -42,6 +42,19 @@ public class ArmazenamentoSupabaseTests
     }
 
     [Fact]
+    public async Task Gravar_nao_fecha_o_stream_de_quem_chamou()
+    {
+        // O envio de evidência lê o tamanho do stream depois de gravar (falhou com 500 na Render).
+        var (armazenamento, _) = Criar(HttpStatusCode.OK);
+        var conteudo = new MemoryStream([1, 2, 3]);
+
+        await armazenamento.GravarAsync("abc", conteudo, "application/pdf", CancellationToken.None);
+
+        Assert.True(conteudo.CanRead);
+        Assert.Equal(3, conteudo.Length);
+    }
+
+    [Fact]
     public async Task Falha_na_gravacao_vira_excecao()
     {
         var (armazenamento, _) = Criar(HttpStatusCode.InternalServerError);
