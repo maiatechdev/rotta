@@ -413,7 +413,7 @@ paths:
         '404':
           $ref: '#/components/responses/NaoEncontrado'
         '422':
-          description: Comentário vazio.
+          description: Comentário vazio ou com mais de 4.000 caracteres.
           content:
             application/problem+json:
               schema:
@@ -457,7 +457,9 @@ paths:
         '404':
           $ref: '#/components/responses/NaoEncontrado'
         '409':
-          description: A entrega não está aguardando aprovação.
+          description: |
+            A entrega não está aguardando aprovação, ou outra decisão foi gravada ao mesmo tempo
+            (controle de concorrência: só a primeira passa).
           content:
             application/problem+json:
               schema:
@@ -467,7 +469,7 @@ paths:
                 title: Conflict
                 mensagem: Esta entrega não está mais aguardando aprovação. Atualize a página para ver o estado atual.
         '422':
-          description: Devolução sem motivo.
+          description: Devolução sem motivo, ou `decisao` diferente de `aprovar` e `devolver`.
           content:
             application/problem+json:
               schema:

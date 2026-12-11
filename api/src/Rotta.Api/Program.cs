@@ -47,6 +47,7 @@ app.MapGet("/saude", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapSessao();
 app.MapLeitura();
 app.MapEvidencias();
+app.MapEntregas();
 
 await app.RunAsync();
 

@@ -50,20 +50,40 @@ public class RottaDbContext(DbContextOptions<RottaDbContext> opcoes, IContextoUs
     private bool ComoEmpresa => contexto.Autenticado && contexto.Papel == Papel.RepresentanteEmpresa;
 
     /// <summary>
+    /// Outra pessoa mudou o mesmo registro entre a leitura e a gravação (por exemplo, duas
+    /// decisões na mesma entrega ao mesmo tempo): a segunda vira 409, sem gravar nada.
+    /// </summary>
+    private const string MensagemConcorrencia = "Outra pessoa mudou esta entrega agora há pouco. Atualize a página para ver o estado atual.";
+
+    /// <summary>
     /// Grava a ação e o evento de auditoria dela juntos: o SaveChanges é uma transação só.
     /// </summary>
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         AuditoriaAutomatica.GarantirSomenteInsercao(this);
         await AuditoriaAutomatica.RegistrarAsync(this, UsuarioAtual, relogio.Agora, cancellationToken);
-        return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        try
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new RegraVioladaException(MensagemConcorrencia);
+        }
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         AuditoriaAutomatica.GarantirSomenteInsercao(this);
         AuditoriaAutomatica.RegistrarAsync(this, UsuarioAtual, relogio.Agora, CancellationToken.None).GetAwaiter().GetResult();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        try
+        {
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new RegraVioladaException(MensagemConcorrencia);
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
