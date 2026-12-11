@@ -452,6 +452,12 @@ namespace Rotta.Infrastructure.Dados.Migracoes
                         .HasColumnType("character varying(200)")
                         .HasColumnName("titulo");
 
+                    b.Property<uint>("Versao")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id")
                         .HasName("pk_entregas");
 

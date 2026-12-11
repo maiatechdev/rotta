@@ -5,9 +5,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Rotta.Application.Abstracoes;
+using Rotta.Application.Entregas;
 using Rotta.Application.Evidencias;
 using Rotta.Application.Leitura;
 using Rotta.Infrastructure.Armazenamento;
+using Rotta.Infrastructure.Entregas;
 using Rotta.Infrastructure.Evidencias;
 using Rotta.Application.Sessao;
 using Rotta.Infrastructure.Consultas;
@@ -55,6 +57,7 @@ public static class DependencyInjection
         services.AddScoped<IServicoSessao, ServicoSessao>();
         services.AddScoped<IConsultas, Consultas.Consultas>();
         services.AddScoped<IServicoEvidencias, ServicoEvidencias>();
+        services.AddScoped<IServicoEntregas, ServicoEntregas>();
         AddArmazenamento(services, configuracao);
 
         var dataReferencia = configuracao["Relogio:DataReferencia"];

@@ -67,6 +67,9 @@ internal sealed class EntregaConfig : IEntityTypeConfiguration<Entrega>
         b.Property(e => e.Titulo).HasMaxLength(200).IsRequired();
         b.Property(e => e.Descricao).HasMaxLength(4000).IsRequired();
         b.Property(e => e.Estado).ComoRotulo(b, Rotulos.EstadoEntrega, "entregas", "estado");
+        // Controle de concorrência pela coluna de sistema xmin do PostgreSQL (não cria coluna):
+        // duas decisões ou dois envios simultâneos na mesma entrega não passam os dois.
+        b.Property<uint>("Versao").IsRowVersion();
         b.HasOne<Projeto>().WithMany().HasForeignKey(e => e.ProjetoId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne<Marco>().WithMany().HasForeignKey(e => e.MarcoId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne<Usuario>().WithMany().HasForeignKey(e => e.ResponsavelId).OnDelete(DeleteBehavior.Restrict);
