@@ -22,6 +22,45 @@ public class ConviteEProjetoTests
     public void Convite_de_representante_exige_empresa() =>
         Assert.Throws<RegraVioladaException>(() => new Convite("c1", "ict", "a@b.c", Papel.RepresentanteEmpresa, null, "marina", Agora));
 
+    private static Convite NovoConvite() => new("c1", "ict", "nova@instituto.exemplo", Papel.Pesquisador, null, "marina", Agora);
+
+    [Fact]
+    public void Convite_aceito_nao_pode_ser_usado_de_novo()
+    {
+        var convite = NovoConvite();
+        convite.DefinirToken("hash", Agora);
+
+        convite.Aceitar(Agora.AddDays(1));
+
+        Assert.Equal(Agora.AddDays(1), convite.AceitoEm);
+        Assert.False(convite.Pendente(Agora.AddDays(1)));
+        var erro = Assert.Throws<RegraVioladaException>(() => convite.Aceitar(Agora.AddDays(2)));
+        Assert.Contains("já foi usado", erro.Message);
+        Assert.Throws<RegraVioladaException>(() => convite.DefinirToken("outro", Agora.AddDays(2)));
+    }
+
+    [Fact]
+    public void Convite_expirado_nao_pode_ser_aceito_nem_ganhar_link_novo()
+    {
+        var convite = NovoConvite();
+        convite.DefinirToken("hash", Agora);
+
+        var erro = Assert.Throws<RegraVioladaException>(() => convite.Aceitar(Agora + Convite.Validade));
+        Assert.Contains("expirou", erro.Message);
+        Assert.Null(convite.AceitoEm);
+        Assert.Throws<RegraVioladaException>(() => convite.DefinirToken("outro", Agora.AddDays(8)));
+    }
+
+    [Fact]
+    public void Link_novo_substitui_o_anterior()
+    {
+        var convite = NovoConvite();
+        convite.DefinirToken("primeiro", Agora);
+        convite.DefinirToken("segundo", Agora.AddHours(1));
+
+        Assert.Equal("segundo", convite.TokenHash);
+    }
+
     [Fact]
     public void Projeto_recusa_trl_meta_menor_que_a_atual() =>
         Assert.Throws<RegraVioladaException>(() => new Projeto("p", "ict", "emp", "Nome", Financiador.EMBRAPII, StatusProjeto.Planejado,

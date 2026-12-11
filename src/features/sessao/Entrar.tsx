@@ -1,4 +1,5 @@
 import { TituloPagina } from '@/components/TituloPagina'
+import { Aviso } from '@/components/Aviso'
 import { Botao } from '@/components/Botao'
 import { Carregando } from '@/components/EstadoTela'
 import { BotaoAtalho } from '@/components/BotaoAtalho'
@@ -26,9 +27,15 @@ export function Entrar() {
   const { usuario, entrar } = useSessao()
   const navegar = useNavigate()
   const local = useLocation()
-  const destino = (local.state as { de?: string } | null)?.de
+  const estado = local.state as { de?: string; contaCriada?: string } | null
+  const destino = estado?.de
+  // Quem acabou de aceitar um convite chega com o e-mail já preenchido.
+  const contaCriada = estado?.contaCriada
 
-  const { register, handleSubmit, formState } = useForm<Dados>({ resolver: zodResolver(esquema) })
+  const { register, handleSubmit, formState } = useForm<Dados>({
+    resolver: zodResolver(esquema),
+    defaultValues: { email: contaCriada ?? '', senha: '' },
+  })
 
   const login = useMutation({
     mutationFn: (dados: Dados) => entrar(dados.email.trim(), dados.senha),
@@ -51,6 +58,7 @@ export function Entrar() {
             className="flex flex-col gap-4"
           >
             <TituloPagina>Entrar</TituloPagina>
+            {contaCriada && <Aviso>Conta criada. Entre com o seu e-mail e a senha que você escolheu.</Aviso>}
             <Campo
               rotulo="E-mail"
               type="email"

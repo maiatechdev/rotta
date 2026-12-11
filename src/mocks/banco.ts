@@ -3,6 +3,8 @@ import type {
   Entrega,
   EventoHistorico,
   Convite,
+  ConviteCriado,
+  LinkConvite,
   EntregaPessoal,
   Financiador,
   NovaEntrega,
@@ -23,8 +25,27 @@ const estado = {
   entregas: structuredClone(ENTREGAS),
   historico: structuredClone(HISTORICO),
   convites: [
-    { id: 'conv-1', email: 'ana.souza@instituto.exemplo', papel: 'Pesquisador', enviadoEm: '2026-11-28' },
+    { id: 'conv-1', email: 'ana.souza@instituto.exemplo', papel: 'Pesquisador', enviadoEm: '2026-11-28', expiraEm: '2026-12-05' },
   ] as Convite[],
+  /** Token do link → id do convite. Como na API, gerar um link novo troca o anterior. */
+  tokens: new Map<string, string>(),
+  /** Senhas de quem entrou por convite (as contas do seed usam a senha da demonstração). */
+  senhas: new Map<string, string>(),
+}
+
+const VALIDADE_CONVITE_DIAS = 7
+
+function somarDias(data: string, dias: number): string {
+  const d = new Date(`${data}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + dias)
+  return d.toISOString().slice(0, 10)
+}
+
+function novoToken(conviteId: string): string {
+  for (const [token, id] of estado.tokens) if (id === conviteId) estado.tokens.delete(token)
+  const token = crypto.randomUUID().replaceAll('-', '')
+  estado.tokens.set(token, conviteId)
+  return token
 }
 
 let contador = 100
@@ -180,7 +201,7 @@ export function obterOrganizacao(): Organizacao {
 }
 
 /** Devolve `null` quando o e-mail já é de um membro ou já tem convite pendente. */
-export function convidar(dados: NovoConvite): Convite | null {
+export function convidar(dados: NovoConvite): ConviteCriado | null {
   const email = dados.email.trim().toLowerCase()
   const jaExiste = PESSOAS.some((p) => p.email === email) || estado.convites.some((c) => c.email === email)
   if (jaExiste) return null
@@ -190,9 +211,41 @@ export function convidar(dados: NovoConvite): Convite | null {
     papel: dados.papel,
     empresaNome: dados.papel === 'RepresentanteEmpresa' ? EMPRESAS.find((e) => e.id === dados.empresaId)?.nome : undefined,
     enviadoEm: HOJE_DEMO,
+    expiraEm: somarDias(HOJE_DEMO, VALIDADE_CONVITE_DIAS),
   }
   estado.convites.push(convite)
-  return convite
+  return { ...convite, token: novoToken(convite.id) }
+}
+
+/** Link novo para um convite pendente; `null` se ele não existe mais. */
+export function gerarLinkDoConvite(conviteId: string): LinkConvite | null {
+  const convite = estado.convites.find((c) => c.id === conviteId)
+  return convite ? { token: novoToken(convite.id), expiraEm: convite.expiraEm } : null
+}
+
+/** Aceite simulado: cria a pessoa e tira o convite da lista. `null` para token desconhecido. */
+export function aceitarConvite(token: string, nome: string, cargo: string, senha: string): string | null {
+  const conviteId = estado.tokens.get(token)
+  const convite = estado.convites.find((c) => c.id === conviteId)
+  if (!convite) return null
+  const empresa = EMPRESAS.find((e) => e.nome === convite.empresaNome)
+  PESSOAS.push({
+    id: novoId('pessoa'),
+    email: convite.email,
+    nome,
+    cargo,
+    papel: convite.papel,
+    organizacao: empresa?.nome ?? PESSOAS[0]?.organizacao ?? '',
+    empresaId: empresa?.id,
+  })
+  estado.senhas.set(convite.email, senha)
+  estado.convites = estado.convites.filter((c) => c.id !== convite.id)
+  estado.tokens.delete(token)
+  return convite.email
+}
+
+export function senhaConfere(email: string, senha: string, senhaDemo: string): boolean {
+  return senha === (estado.senhas.get(email) ?? senhaDemo)
 }
 
 export function comentar(entrega: Entrega, autor: Pessoa, texto: string): Entrega {

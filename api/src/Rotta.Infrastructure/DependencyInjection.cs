@@ -10,6 +10,9 @@ using Rotta.Application.Evidencias;
 using Rotta.Application.Leitura;
 using Rotta.Infrastructure.Armazenamento;
 using Rotta.Infrastructure.Entregas;
+using Rotta.Application.Convites;
+using Rotta.Application.Gestao;
+using Rotta.Infrastructure.Gestao;
 using Rotta.Infrastructure.Evidencias;
 using Rotta.Application.Sessao;
 using Rotta.Infrastructure.Consultas;
@@ -58,6 +61,8 @@ public static class DependencyInjection
         services.AddScoped<IConsultas, Consultas.Consultas>();
         services.AddScoped<IServicoEvidencias, ServicoEvidencias>();
         services.AddScoped<IServicoEntregas, ServicoEntregas>();
+        services.AddScoped<IServicoGestao, ServicoGestao>();
+        services.AddScoped<IServicoConvites, ServicoConvites>();
         AddArmazenamento(services, configuracao);
 
         var dataReferencia = configuracao["Relogio:DataReferencia"];

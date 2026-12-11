@@ -142,6 +142,28 @@ export interface Convite {
   /** Só para RepresentanteEmpresa. */
   empresaNome?: string
   enviadoEm: DataISO
+  expiraEm: DataISO
+}
+
+/** O convite recém-criado, com o token do link (só nesta resposta). */
+export interface ConviteCriado extends Convite {
+  token: string
+}
+
+export interface LinkConvite {
+  token: string
+  expiraEm: DataISO
+}
+
+export interface AceiteConvite {
+  token: string
+  nome: string
+  cargo: string
+  senha: string
+}
+
+export interface ContaCriada {
+  email: string
 }
 
 export interface Organizacao {

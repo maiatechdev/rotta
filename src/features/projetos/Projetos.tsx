@@ -151,7 +151,7 @@ export function Projetos() {
     <>
       <CabecalhoPagina titulo="Projetos" descricao={usuario ? DESCRICAO_POR_PAPEL[usuario.papel] : undefined} acoes={ehGestora ? novoProjeto : undefined} />
 
-      {criado && <Aviso>Projeto "{criado}" criado. O convite foi enviado à empresa parceira.</Aviso>}
+      {criado && <Aviso>Projeto "{criado}" criado. Se o representante ainda não tem conta, o convite dele está em Organização, com o link para enviar.</Aviso>}
 
       {usuario?.papel === 'Pesquisador' && <SuasEntregas />}
       {usuario?.papel === 'RepresentanteEmpresa' && <AguardandoVoce />}

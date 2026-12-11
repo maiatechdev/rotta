@@ -8,6 +8,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 // Cada tela vira um pacote próprio, baixado só quando alguém navega até ela.
 const Entrar = lazy(() => import('@/features/sessao/Entrar').then((m) => ({ default: m.Entrar })))
+const AceitarConvite = lazy(() => import('@/features/sessao/AceitarConvite').then((m) => ({ default: m.AceitarConvite })))
 const VisaoGeral = lazy(() => import('@/features/projetos/VisaoGeral').then((m) => ({ default: m.VisaoGeral })))
 const Projetos = lazy(() => import('@/features/projetos/Projetos').then((m) => ({ default: m.Projetos })))
 const NovoProjeto = lazy(() => import('@/features/projetos/NovoProjeto').then((m) => ({ default: m.NovoProjeto })))
@@ -48,6 +49,14 @@ export default function App() {
               element={
                 <Suspense fallback={<Carregando />}>
                   <Entrar />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/convite"
+              element={
+                <Suspense fallback={<Carregando />}>
+                  <AceitarConvite />
                 </Suspense>
               }
             />
