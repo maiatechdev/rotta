@@ -74,7 +74,16 @@ A string de conexão e as chaves vão em user secrets ou em variáveis de ambien
 | `api/src/Rotta.Domain` | Entidades e regras, sem dependência de framework |
 | `api/src/Rotta.Infrastructure` | Banco, arquivos e relógio |
 
-O CI (`.github/workflows/ci.yml`) roda em todo PR: build e testes do backend, lint e build do front, e a verificação do contrato da API.
+### Testes de ponta a ponta
+
+`npm run e2e` roda o fluxo da demo inteiro (CLAUDE.md, seção 6) com o Playwright, em `e2e/`. O fluxo vai do login de Marina à aprovação de Carlos, inclui a prova de isolamento com Helena e passa o axe-core em cada tela, que precisa ter 0 violações. O comando sobe sozinho:
+
+- a API em HTTPS, num banco **separado e limpo** (`rotta_e2e`, apagado a cada rodada e recriado com o seed);
+- o build de produção do front, sem API simulada nem modo demonstração, servido pelo `vite preview` com `/api` encaminhado para a API.
+
+Precisa do PostgreSQL do `docker-compose.yml` no ar e do certificado de desenvolvimento do .NET (`dotnet dev-certs https`). No Windows, os testes usam o Chrome instalado; no CI, o Chromium do Playwright (`npx playwright install chromium`). Para outro banco, defina `E2E_CONEXAO`. Se um teste falhar, a captura e o trace ficam em `test-results/`.
+
+O CI (`.github/workflows/ci.yml`) roda em todo PR: build e testes do backend, lint e build do front, os testes de ponta a ponta e a verificação do contrato da API.
 
 ## Como usar a demonstração
 

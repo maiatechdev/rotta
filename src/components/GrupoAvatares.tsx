@@ -24,8 +24,13 @@ export function GrupoAvatares({ pessoas, rotulo }: Props) {
           <li key={p.id}>
             <Tooltip.Root>
               <Tooltip.Trigger asChild>
-                <button type="button" aria-label={`${p.nome}, ${p.rotuloPapel}`} className="rounded-md">
+                {/* O nome vai como texto (oculto) do botão, não em aria-label: as iniciais visíveis
+                    são decorativas, e o nome acessível não pode contradizer o texto visível (WCAG 2.5.3). */}
+                <button type="button" className="rounded-md">
                   <Avatar nome={p.nome} organizacao={p.papel === 'RepresentanteEmpresa' ? 'empresa' : 'instituto'} tamanho="pequeno" />
+                  <span className="sr-only">
+                    {p.nome}, {p.rotuloPapel}
+                  </span>
                 </button>
               </Tooltip.Trigger>
               <Tooltip.Portal>

@@ -20,6 +20,10 @@ dist/
 !.env.development
 !.env.simulada
 
+# Playwright
+test-results/
+playwright-report/
+
 # Sistema
 .DS_Store
 Thumbs.db
