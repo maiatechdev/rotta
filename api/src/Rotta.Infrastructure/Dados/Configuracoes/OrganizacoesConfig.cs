@@ -58,6 +58,8 @@ internal sealed class ConviteConfig : IEntityTypeConfiguration<Convite>
         b.HasOne<Organizacao>().WithMany().HasForeignKey(c => c.EmpresaId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<Usuario>().WithMany().HasForeignKey(c => c.CriadoPorId).OnDelete(DeleteBehavior.Restrict);
         b.HasIndex(c => new { c.InstitutoId, c.Email });
+        b.Property(c => c.TokenHash).HasMaxLength(64);
+        b.HasIndex(c => c.TokenHash).IsUnique();
         b.ToTable(t => t.HasCheckConstraint("ck_convites_empresa",
             "(papel = 'RepresentanteEmpresa') = (empresa_id IS NOT NULL)"));
     }

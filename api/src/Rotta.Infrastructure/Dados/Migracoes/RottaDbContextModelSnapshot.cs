@@ -209,6 +209,11 @@ namespace Rotta.Infrastructure.Dados.Migracoes
                         .HasColumnType("character varying(40)")
                         .HasColumnName("papel");
 
+                    b.Property<string>("TokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
                     b.HasKey("Id")
                         .HasName("pk_convites");
 
@@ -217,6 +222,10 @@ namespace Rotta.Infrastructure.Dados.Migracoes
 
                     b.HasIndex("EmpresaId")
                         .HasDatabaseName("ix_convites_empresa_id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_convites_token_hash");
 
                     b.HasIndex("InstitutoId", "Email")
                         .HasDatabaseName("ix_convites_instituto_id_email");

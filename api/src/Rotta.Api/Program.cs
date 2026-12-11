@@ -48,6 +48,7 @@ app.MapSessao();
 app.MapLeitura();
 app.MapEvidencias();
 app.MapEntregas();
+app.MapGestao();
 
 await app.RunAsync();
 

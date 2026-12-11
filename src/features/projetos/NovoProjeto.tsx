@@ -263,7 +263,7 @@ export function NovoProjeto() {
               <TituloSecao id="passo-titulo" ref={titulo} tabIndex={-1} espaco="curto">
                 Empresa parceira
               </TituloSecao>
-              <TextoSecundario as="p" tamanho="corpo">A empresa recebe um convite por e-mail e passa a acompanhar o projeto e aprovar entregas.</TextoSecundario>
+              <TextoSecundario as="p" tamanho="corpo">O representante recebe um convite e passa a acompanhar o projeto e aprovar entregas. Se o e-mail já tem conta, não precisa de convite.</TextoSecundario>
             </div>
             <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
               <div>

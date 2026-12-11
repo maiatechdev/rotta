@@ -1,9 +1,12 @@
 import { estadoDoMarco } from '@/domain/estados'
 import { ACOES_POR_ESTADO } from '@/domain/estados'
-import type { Financiador, NovaEntrega, NovoConvite, NovoProjeto, StatusProjeto } from '@/domain/tipos'
+import type { AceiteConvite, Financiador, NovaEntrega, NovoConvite, NovoProjeto, StatusProjeto } from '@/domain/tipos'
 import { delay, http, HttpResponse } from 'msw'
 import {
+  aceitarConvite,
   comentar,
+  gerarLinkDoConvite,
+  senhaConfere,
   convidar,
   criarEntrega,
   obterEvidencia,
@@ -77,7 +80,7 @@ export const handlers = [
     await delay(ATRASO_MS)
     const { email, senha } = (await request.json()) as { email: string; senha: string }
     const pessoa = PESSOAS.find((p) => p.email === email.trim().toLowerCase())
-    if (!pessoa || senha !== SENHA_DEMO) {
+    if (!pessoa || !senhaConfere(pessoa.email, senha, SENHA_DEMO)) {
       return HttpResponse.json(
         { mensagem: 'E-mail ou senha incorretos. Confira os dados e tente de novo.' },
         { status: 401 },
@@ -230,6 +233,23 @@ export const handlers = [
       return HttpResponse.json({ mensagem: 'Esse e-mail já é de um membro ou já tem convite pendente.' }, { status: 409 })
     }
     return HttpResponse.json(convite, { status: 201 })
+  }),
+
+  http.post('/api/organizacao/convites/:id/link', async ({ request, params }) => {
+    await delay(ATRASO_MS)
+    const usuario = usuarioDe(request)
+    if (!usuario) return naoAutenticado()
+    if (usuario.papel !== 'GestorPMO') return semPermissao()
+    const link = gerarLinkDoConvite(String(params.id))
+    return link ? HttpResponse.json(link) : naoEncontrado('Este convite não existe mais ou já foi usado. Convide a pessoa de novo.')
+  }),
+
+  http.post('/api/convites/aceite', async ({ request }) => {
+    await delay(ATRASO_MS)
+    const { token, nome, cargo, senha } = (await request.json()) as AceiteConvite
+    const email = aceitarConvite(token, nome.trim(), cargo.trim(), senha)
+    if (!email) return naoEncontrado('Este link de convite não vale mais. Peça um link novo à gestão do projeto.')
+    return HttpResponse.json({ email }, { status: 201 })
   }),
 
   http.post('/api/projetos', async ({ request }) => {

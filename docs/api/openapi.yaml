@@ -179,7 +179,13 @@ paths:
       tags: [Projetos]
       operationId: criarProjeto
       summary: Cria um projeto pelo assistente (T9)
-      description: Só `GestorPMO`. O projeto pertence ao instituto de quem cria. Gera evento de auditoria.
+      description: |
+        Só `GestorPMO`. O projeto pertence ao instituto de quem cria e começa como `Planejado`, com
+        quem criou entre os participantes. A empresa parceira é achada pelo nome (sem diferenciar
+        maiúsculas) ou criada. O representante recebe um convite pendente (`RepresentanteEmpresa`),
+        a menos que o e-mail já tenha conta ou convite pendente; o link sai por
+        `POST /api/organizacao/convites/{conviteId}/link`. Gera evento de auditoria do projeto e do convite.
+        Muda no MVP: responde com o projeto completo (`ProjetoDetalhe`), que inclui os campos de `Projeto`.
       parameters:
         - $ref: '#/components/parameters/Antiforgery'
       requestBody:
@@ -194,7 +200,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Projeto'
+                $ref: '#/components/schemas/ProjetoDetalhe'
         '400':
           $ref: '#/components/responses/SemAntiforgery'
         '401':
@@ -231,7 +237,10 @@ paths:
       tags: [Entregas]
       operationId: criarEntrega
       summary: Cria uma entrega num marco (T4)
-      description: Só `GestorPMO`. O responsável passa a participar do projeto. Gera evento de auditoria.
+      description: |
+        Só `GestorPMO`; outro papel recebe `403` antes de qualquer outra checagem. Projeto de outro
+        instituto responde `404`. O marco precisa ser do projeto e o responsável, pesquisador do
+        instituto; ele passa a participar do projeto. Gera evento de auditoria.
       parameters:
         - $ref: '#/components/parameters/ProjetoId'
         - $ref: '#/components/parameters/Antiforgery'
@@ -545,8 +554,9 @@ paths:
       operationId: convidar
       summary: Convida uma pessoa por e-mail (T10)
       description: |
-        Só `GestorPMO`. O convite expira e só pode ser usado uma vez. Se o envio de e-mail não
-        entrar no MVP, o convite gera um link para a gestora repassar. Gera evento de auditoria.
+        Só `GestorPMO`. O convite expira em 7 dias e só pode ser usado uma vez. O MVP não envia
+        e-mail: a resposta traz o `token` do link (`/convite#<token>`), que a gestora repassa.
+        O token aparece só nesta resposta; o banco guarda o hash dele. Gera evento de auditoria.
       parameters:
         - $ref: '#/components/parameters/Antiforgery'
       requestBody:
@@ -557,11 +567,11 @@ paths:
               $ref: '#/components/schemas/NovoConvite'
       responses:
         '201':
-          description: Convite criado.
+          description: Convite criado, com o token do link.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Convite'
+                $ref: '#/components/schemas/ConviteCriado'
         '400':
           $ref: '#/components/responses/SemAntiforgery'
         '401':
@@ -580,6 +590,91 @@ paths:
                 mensagem: Esse e-mail já é de um membro ou já tem convite pendente.
         '422':
           $ref: '#/components/responses/DadosInvalidos'
+
+  /api/organizacao/convites/{conviteId}/link:
+    post:
+      tags: [Organização]
+      operationId: gerarLinkDoConvite
+      summary: Gera um link novo para um convite pendente (T10)
+      description: |
+        Novo no MVP. Só `GestorPMO` do instituto que convidou. O link anterior deixa de valer.
+        Convite de outro instituto, usado ou vencido responde `404`. Não muda o prazo do convite.
+      parameters:
+        - name: conviteId
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Antiforgery'
+      responses:
+        '200':
+          description: Link novo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinkConvite'
+        '400':
+          $ref: '#/components/responses/SemAntiforgery'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '403':
+          $ref: '#/components/responses/SemPermissao'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /api/convites/aceite:
+    post:
+      tags: [Organização]
+      operationId: aceitarConvite
+      summary: Aceita o convite e cria a conta
+      description: |
+        Novo no MVP. Rota anônima, para quem ainda não tem conta. O token vem do link (no fragmento
+        da URL, que não chega a servidor nenhum) e segue no corpo. Cria a pessoa com o vínculo do
+        convite: representante na empresa, gestão e pesquisa no instituto. Não abre sessão: em
+        seguida a pessoa entra com o e-mail do convite e a senha escolhida. Tem o mesmo limite de
+        tentativas do login.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Antiforgery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AceiteConvite'
+      responses:
+        '201':
+          description: Conta criada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContaCriada'
+        '400':
+          $ref: '#/components/responses/SemAntiforgery'
+        '404':
+          description: Nenhum convite com este token (link errado ou trocado por um mais novo).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                status: 404
+                title: Not Found
+                mensagem: Este link de convite não vale mais. Peça um link novo à gestão do projeto.
+        '409':
+          description: Convite já usado ou vencido, ou e-mail que já tem conta.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problema'
+              example:
+                status: 409
+                title: Conflict
+                mensagem: Este convite expirou. Peça um convite novo à gestão do projeto.
+        '422':
+          $ref: '#/components/responses/DadosInvalidos'
+        '429':
+          $ref: '#/components/responses/MuitasTentativas'
 
 components:
   securitySchemes:
@@ -1105,7 +1200,7 @@ components:
 
     Convite:
       type: object
-      required: [id, email, papel, enviadoEm]
+      required: [id, email, papel, enviadoEm, expiraEm]
       properties:
         id:
           type: string
@@ -1119,6 +1214,55 @@ components:
           description: Só para `RepresentanteEmpresa`.
         enviadoEm:
           $ref: '#/components/schemas/DataISO'
+        expiraEm:
+          $ref: '#/components/schemas/DataISO'
+
+    ConviteCriado:
+      description: Novo no MVP. O convite e o token do link, que só aparece nesta resposta.
+      allOf:
+        - $ref: '#/components/schemas/Convite'
+        - type: object
+          required: [token]
+          properties:
+            token:
+              type: string
+
+    LinkConvite:
+      type: object
+      description: Novo no MVP.
+      required: [token, expiraEm]
+      properties:
+        token:
+          type: string
+        expiraEm:
+          $ref: '#/components/schemas/DataISO'
+
+    AceiteConvite:
+      type: object
+      description: Novo no MVP.
+      required: [token, nome, cargo, senha]
+      properties:
+        token:
+          type: string
+        nome:
+          type: string
+          minLength: 3
+        cargo:
+          type: string
+          minLength: 2
+        senha:
+          type: string
+          minLength: 8
+          maxLength: 128
+
+    ContaCriada:
+      type: object
+      description: Novo no MVP.
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
 
     NovoConvite:
       type: object
