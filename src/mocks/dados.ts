@@ -10,6 +10,9 @@ import type {
   Projeto,
 } from '@/domain/tipos'
 
+/** "Hoje" da API simulada: o mesmo da data de referência do servidor em desenvolvimento. */
+export const HOJE_DEMO = '2026-12-01'
+
 /** Dados fictícios. Nenhum nome aqui é de pessoa, empresa ou instituição real. */
 
 export const EMPRESAS: Empresa[] = [

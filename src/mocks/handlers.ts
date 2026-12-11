@@ -18,7 +18,7 @@ import {
   registrarEvidencia,
   visaoGeral,
 } from './banco'
-import { PESSOAS, SENHA_DEMO } from './dados'
+import { HOJE_DEMO, PESSOAS, SENHA_DEMO } from './dados'
 import { pdfDeDemonstracao } from './pdf'
 
 /** Atraso artificial para os estados de carregamento ficarem visíveis. */
@@ -41,10 +41,36 @@ const erro500 = () =>
   HttpResponse.json({ mensagem: 'Não foi possível carregar os dados. Tente de novo em instantes.' }, { status: 500 })
 
 const naoAutenticado = () => HttpResponse.json({ mensagem: 'Entre para continuar.' }, { status: 401 })
-const naoEncontrado = () => HttpResponse.json({ mensagem: 'Não encontramos este item.' }, { status: 404 })
+const naoEncontrado = (mensagem = 'Você não tem acesso a este item ou ele não existe.') =>
+  HttpResponse.json({ mensagem }, { status: 404 })
+const conflito = (mensagem: string) => HttpResponse.json({ mensagem }, { status: 409 })
 const semPermissao = () => HttpResponse.json({ mensagem: 'Seu papel não permite esta ação.' }, { status: 403 })
 
-const usuarioDe = (request: Request) => obterPessoa(request.headers.get('X-Usuario'))
+/**
+ * Sessão da API simulada. O servidor de verdade usa cookie HttpOnly; aqui, sem servidor, a
+ * identidade fica na memória da aba (sessionStorage), só para o plano B e o desenvolvimento.
+ */
+const CHAVE_SESSAO = 'rotta.simulada.usuario'
+function lerSessao(): string | null {
+  try {
+    return window.sessionStorage.getItem(CHAVE_SESSAO)
+  } catch {
+    return null
+  }
+}
+function gravarSessao(id: string | null): void {
+  try {
+    if (id) window.sessionStorage.setItem(CHAVE_SESSAO, id)
+    else window.sessionStorage.removeItem(CHAVE_SESSAO)
+  } catch {
+    /* sem armazenamento: vale até recarregar */
+  }
+}
+const usuarioDe = (_request: Request) => obterPessoa(lerSessao())
+const sessaoDe = (id: string) => ({ usuario: obterPessoa(id), hoje: HOJE_DEMO })
+
+/** Arquivos enviados nesta aba: a API simulada não tem armazenamento. */
+const arquivosEnviados = new Map<string, File>()
 
 export const handlers = [
   http.post('/api/sessao', async ({ request }) => {
@@ -57,7 +83,30 @@ export const handlers = [
         { status: 401 },
       )
     }
-    return HttpResponse.json({ id: pessoa.id })
+    gravarSessao(pessoa.id)
+    return HttpResponse.json(sessaoDe(pessoa.id))
+  }),
+
+  http.get('/api/sessao', async ({ request }) => {
+    const usuario = usuarioDe(request)
+    return usuario ? HttpResponse.json(sessaoDe(usuario.id)) : naoAutenticado()
+  }),
+
+  http.delete('/api/sessao', async () => {
+    gravarSessao(null)
+    return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.get('/api/antiforgery', () => new HttpResponse(null, { status: 204 })),
+
+  http.get('/api/pessoas', async ({ request }) => {
+    await delay(ATRASO_MS)
+    const usuario = usuarioDe(request)
+    if (!usuario) return naoAutenticado()
+    const ids = new Set(listarProjetos(usuario, {}).flatMap((p) => p.participantesIds))
+    ids.add(usuario.id)
+    if (usuario.papel === 'GestorPMO') PESSOAS.filter((p) => p.organizacao === usuario.organizacao).forEach((p) => ids.add(p.id))
+    return HttpResponse.json(PESSOAS.filter((p) => ids.has(p.id)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')))
   }),
 
   http.get('/api/visao-geral', async ({ request }) => {
@@ -104,7 +153,7 @@ export const handlers = [
     const usuario = usuarioDe(request)
     if (!usuario) return naoAutenticado()
     const projeto = obterProjeto(String(params.id), usuario)
-    if (!projeto) return naoEncontrado()
+    if (!projeto) return naoEncontrado('Você não tem acesso a este projeto ou ele não existe.')
     if (simulado === 'vazio') {
       return HttpResponse.json({
         ...projeto,
@@ -121,7 +170,7 @@ export const handlers = [
     const usuario = usuarioDe(request)
     if (!usuario) return naoAutenticado()
     const entrega = obterEntrega(String(params.id), usuario)
-    if (!entrega) return naoEncontrado()
+    if (!entrega) return naoEncontrado('Você não tem acesso a esta entrega ou ela não existe.')
     if (simulado === 'vazio') return HttpResponse.json({ ...entrega, evidencias: [], comentarios: [] })
     return HttpResponse.json(entrega)
   }),
@@ -131,16 +180,25 @@ export const handlers = [
     const usuario = usuarioDe(request)
     if (!usuario) return naoAutenticado()
     const entrega = obterEntrega(String(params.id), usuario)
-    if (!entrega) return naoEncontrado()
-    if (usuario.papel !== 'Pesquisador' || !ACOES_POR_ESTADO[entrega.estado].pesquisadorRegistra) return semPermissao()
-    const dados = (await request.json()) as { nomeArquivo: string; tamanhoKb: number; descricao: string }
+    if (!entrega) return naoEncontrado('Você não tem acesso a esta entrega ou ela não existe.')
+    if (usuario.papel !== 'Pesquisador') return semPermissao()
+    if (!ACOES_POR_ESTADO[entrega.estado].pesquisadorRegistra) {
+      return conflito('Esta entrega já foi enviada para aprovação. Atualize a página para ver o estado atual.')
+    }
+    const formulario = await request.formData()
+    const arquivo = formulario.get('arquivo')
+    if (!(arquivo instanceof File)) return HttpResponse.json({ mensagem: 'Selecione um arquivo para enviar.' }, { status: 422 })
+    const dados = { nomeArquivo: arquivo.name, tamanhoKb: Math.ceil(arquivo.size / 1024), descricao: String(formulario.get('descricao') ?? '').trim() }
     if (dados.tamanhoKb > 20 * 1024) {
       return HttpResponse.json(
         { mensagem: 'Não foi possível enviar o arquivo. Ele precisa ter até 20 MB.' },
         { status: 413 },
       )
     }
-    return HttpResponse.json(registrarEvidencia(entrega, usuario, dados), { status: 201 })
+    const atualizada = registrarEvidencia(entrega, usuario, dados)
+    const nova = atualizada.evidencias.at(-1)
+    if (nova) arquivosEnviados.set(nova.id, arquivo)
+    return HttpResponse.json(atualizada, { status: 201 })
   }),
 
   http.get('/api/minhas-entregas', async ({ request }) => {
@@ -192,8 +250,14 @@ export const handlers = [
     const usuario = usuarioDe(request)
     if (!usuario) return naoAutenticado()
     const achada = obterEvidencia(String(params.id), usuario)
-    if (!achada) return naoEncontrado()
+    if (!achada) return naoEncontrado('Você não tem acesso a este arquivo ou ele não existe.')
     const { entrega, evidencia } = achada
+    const enviado = arquivosEnviados.get(evidencia.id)
+    if (enviado) {
+      return new HttpResponse(enviado, {
+        headers: { 'Content-Type': enviado.type || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' },
+      })
+    }
     const autor = PESSOAS.find((p) => p.id === evidencia.enviadaPor)?.nome ?? ''
     const pdf = pdfDeDemonstracao([
       evidencia.nomeArquivo,
@@ -210,7 +274,7 @@ export const handlers = [
     const usuario = usuarioDe(request)
     if (!usuario) return naoAutenticado()
     const entrega = obterEntrega(String(params.id), usuario)
-    if (!entrega) return naoEncontrado()
+    if (!entrega) return naoEncontrado('Você não tem acesso a esta entrega ou ela não existe.')
     const { texto } = (await request.json()) as { texto: string }
     if (!texto.trim()) return HttpResponse.json({ mensagem: 'Escreva o comentário antes de enviar.' }, { status: 422 })
     return HttpResponse.json(comentar(entrega, usuario, texto.trim()), { status: 201 })
@@ -230,8 +294,11 @@ export const handlers = [
     const usuario = usuarioDe(request)
     if (!usuario) return naoAutenticado()
     const entrega = obterEntrega(String(params.id), usuario)
-    if (!entrega) return naoEncontrado()
-    if (usuario.papel !== 'RepresentanteEmpresa' || !ACOES_POR_ESTADO[entrega.estado].empresaDecide) return semPermissao()
+    if (!entrega) return naoEncontrado('Você não tem acesso a esta entrega ou ela não existe.')
+    if (usuario.papel !== 'RepresentanteEmpresa') return semPermissao()
+    if (!ACOES_POR_ESTADO[entrega.estado].empresaDecide) {
+      return conflito('Esta entrega não está mais aguardando aprovação. Atualize a página para ver o estado atual.')
+    }
     const { decisao, comentario } = (await request.json()) as { decisao: 'aprovar' | 'devolver'; comentario: string }
     if (decisao === 'devolver' && !comentario.trim()) {
       return HttpResponse.json({ mensagem: 'Escreva o que precisa mudar para devolver a entrega.' }, { status: 422 })

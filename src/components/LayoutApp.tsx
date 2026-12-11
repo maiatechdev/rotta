@@ -78,7 +78,7 @@ export function LayoutApp() {
           >
             {tema === 'claro' ? <Moon aria-hidden size={18} strokeWidth={1.75} /> : <Sun aria-hidden size={18} strokeWidth={1.75} />}
           </Botao>
-          <Botao variante="texto" onClick={sair}>
+          <Botao variante="texto" onClick={() => void sair()}>
             <LogOut aria-hidden size={16} strokeWidth={1.75} />
             Sair
           </Botao>

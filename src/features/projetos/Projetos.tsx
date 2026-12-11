@@ -16,9 +16,9 @@ import { TabelaEntregas } from '@/components/TabelaEntregas'
 import { TextoSecundario } from '@/components/TextoSecundario'
 import { TituloSecao } from '@/components/TituloSecao'
 import { estaAtrasada } from '@/domain/estados'
-import type { EntregaPessoal, Financiador, ProjetoResumo, StatusProjeto as Status } from '@/domain/tipos'
-import { useSessao } from '@/features/sessao/sessao'
-import { formatarData, HOJE_DEMO, prazoRelativo } from '@/lib/datas'
+import type { DataISO, EntregaPessoal, Financiador, ProjetoResumo, StatusProjeto as Status } from '@/domain/tipos'
+import { useHoje, useSessao } from '@/features/sessao/sessao'
+import { formatarData, prazoRelativo } from '@/lib/datas'
 import { caminhoEntrega, caminhoProjeto } from '@/lib/rotas'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useMinhasEntregas, useProjetos } from './consultas'
@@ -70,14 +70,15 @@ const DESCRICAO_POR_PAPEL = {
 } as const
 
 /** O que pede ação agora: atrasada, devolvida ou já em execução. */
-const pedeAcao = (e: EntregaPessoal) => e.estado !== 'Aguardando aprovação' && (e.estado !== 'Planejada' || estaAtrasada(e, HOJE_DEMO))
+const pedeAcao = (e: EntregaPessoal, hoje: DataISO) => e.estado !== 'Aguardando aprovação' && (e.estado !== 'Planejada' || estaAtrasada(e, hoje))
 
 /** Home do pesquisador: o que fazer agora vem primeiro, com o registro a um clique. */
 function SuasEntregas() {
+  const hoje = useHoje()
   const consulta = useMinhasEntregas(true)
   if (consulta.isPending || consulta.isError) return null
-  const agora = consulta.data.filter(pedeAcao)
-  const depois = consulta.data.filter((e) => !pedeAcao(e))
+  const agora = consulta.data.filter((e) => pedeAcao(e, hoje))
+  const depois = consulta.data.filter((e) => !pedeAcao(e, hoje))
   return (
     <section aria-labelledby="suas-entregas" className="mb-8">
       <TituloNumerico id="suas-entregas" valor={agora.length}>
@@ -109,13 +110,14 @@ function SuasEntregas() {
 
 /** Home da empresa: o que espera a decisão dela, de todos os projetos. */
 function AguardandoVoce() {
+  const hoje = useHoje()
   const consulta = useMinhasEntregas(true)
   if (consulta.isPending || consulta.isError) return null
   return (
     <div className="mb-8">
       <ListaAprovacoes
         id="aguardando-voce"
-        itens={consulta.data.map((e) => ({ ...e, contexto: `${e.projetoNome} · prazo ${formatarData(e.prazo)} (${prazoRelativo(e.prazo, HOJE_DEMO, 'atrasada')})` }))}
+        itens={consulta.data.map((e) => ({ ...e, contexto: `${e.projetoNome} · prazo ${formatarData(e.prazo)} (${prazoRelativo(e.prazo, hoje, 'atrasada')})` }))}
       />
     </div>
   )

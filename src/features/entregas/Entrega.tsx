@@ -15,9 +15,8 @@ import { Trilha } from '@/components/Trilha'
 import { ACOES_POR_ESTADO, atrasoNoSelo, passosDaEntrega } from '@/domain/estados'
 import type { Entrega as EntregaTipo, Evidencia, Pessoa, ProjetoDetalhe } from '@/domain/tipos'
 import { useEntrega, useProjeto } from '@/features/projetos/consultas'
-import { useSessao } from '@/features/sessao/sessao'
-import { formatarData, HOJE_DEMO } from '@/lib/datas'
-import { nomeDe, primeiroNome } from '@/lib/pessoas'
+import { useHoje, useSessao } from '@/features/sessao/sessao'
+import { formatarData } from '@/lib/datas'
 import { caminhoProjeto } from '@/lib/rotas'
 import { useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
@@ -25,8 +24,10 @@ import { DecisaoDaEmpresa } from './DecisaoDaEmpresa'
 import { NovoComentario } from './NovoComentario'
 import { RegistrarEvidencia } from './RegistrarEvidencia'
 import { VerEvidencia } from './VerEvidencia'
+import { useNomes } from '@/lib/pessoas'
 
 function Evidencias({ entrega }: { entrega: EntregaTipo }) {
+  const { primeiroNome } = useNomes()
   const [aberta, setAberta] = useState<Evidencia | null>(null)
   const gatilho = useRef<HTMLElement | null>(null)
   if (entrega.evidencias.length === 0) {
@@ -53,6 +54,7 @@ function Evidencias({ entrega }: { entrega: EntregaTipo }) {
 }
 
 function Comentarios({ entrega }: { entrega: EntregaTipo }) {
+  const { nomeDe } = useNomes()
   return (
     <>
       {entrega.comentarios.length === 0 ? (
@@ -91,6 +93,7 @@ type Retorno = Decisao | null
 
 /** Aviso do que acabou de acontecer: a mudança precisa ser visível na hora. */
 function AvisoDeRetorno({ retorno, entrega, projeto }: { retorno: Retorno; entrega: EntregaTipo; projeto: ProjetoDetalhe }) {
+  const { primeiroNome } = useNomes()
   if (!retorno) return null
   const marco = projeto.marcos.find((m) => m.id === entrega.marcoId)
   const aprovadas = marco?.entregas.filter((e) => e.estado === 'Aprovada').length ?? 0
@@ -144,6 +147,8 @@ function Acoes({
 }
 
 export function Entrega() {
+  const hoje = useHoje()
+  const { nomeDe } = useNomes()
   const { projetoId = '', entregaId = '' } = useParams()
   const { usuario } = useSessao()
   const consultaEntrega = useEntrega(entregaId)
@@ -177,7 +182,7 @@ export function Entrega() {
                     <span className="inline-flex flex-wrap items-center gap-x-4 gap-y-1">
                       <SeloEntrega entrega={entrega} />
                       <span>Responsável: {nomeDe(entrega.responsavelId)}</span>
-                      <DataPrazo data={entrega.prazo} emLinha prefixo="Prazo: " peso="normal" relativo={entrega.estado !== 'Aprovada' && !atrasoNoSelo(entrega, HOJE_DEMO)} />
+                      <DataPrazo data={entrega.prazo} emLinha prefixo="Prazo: " peso="normal" relativo={entrega.estado !== 'Aprovada' && !atrasoNoSelo(entrega, hoje)} />
                       {marco && (
                         <span>
                           Marco {marco.ordem}: {marco.titulo}

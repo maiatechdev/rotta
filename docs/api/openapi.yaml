@@ -499,6 +499,28 @@ paths:
         '401':
           $ref: '#/components/responses/NaoAutenticado'
 
+  /api/pessoas:
+    get:
+      tags: [Sessão]
+      operationId: listarPessoas
+      summary: Pessoas que quem está logado pode ver
+      description: |
+        Novo no MVP. As entregas, evidências e comentários trazem só ids de pessoas (`responsavelId`,
+        `autorId`, `enviadaPor`); a interface usa esta lista para mostrar os nomes. Vêm quem participa
+        dos projetos visíveis, a própria pessoa e, para `GestorPMO`, todo o instituto. Ninguém de
+        projeto que a pessoa não enxerga aparece aqui.
+      responses:
+        '200':
+          description: Lista ordenada por nome.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pessoa'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+
   /api/organizacao:
     get:
       tags: [Organização]

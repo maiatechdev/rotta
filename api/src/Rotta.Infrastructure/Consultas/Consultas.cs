@@ -179,4 +179,25 @@ public sealed class Consultas(RottaDbContext db, IContextoUsuario contexto, IRel
         var ids = projetos.Select(p => p.EmpresaId).Distinct().ToList();
         return db.Organizacoes.AsNoTracking().Where(o => ids.Contains(o.Id)).ToDictionaryAsync(o => o.Id, o => o.Nome, ct);
     }
+
+    public async Task<IReadOnlyList<Application.Sessao.PessoaDto>> PessoasAsync(CancellationToken ct)
+    {
+        if (contexto.UsuarioId is not { } eu) return [];
+
+        // Projetos já vêm filtrados pela visibilidade; os participantes saem deles.
+        var ids = (await db.Projetos.SelectMany(p => p.Participacoes.Select(x => x.UsuarioId)).ToListAsync(ct)).ToHashSet();
+        ids.Add(eu);
+        if (contexto.Papel == Papel.GestorPMO && contexto.OrganizacaoId is { } instituto)
+            ids.UnionWith(await db.Vinculos.Where(v => v.OrganizacaoId == instituto).Select(v => v.UsuarioId).ToListAsync(ct));
+
+        return (await db.Usuarios.AsNoTracking()
+                .Include(u => u.Vinculos).ThenInclude(v => v.Organizacao)
+                .Where(u => ids.Contains(u.Id))
+                .ToListAsync(ct))
+            .Select(u => (Usuario: u, Vinculo: Mapeamento.VinculoPrincipal(u.Vinculos)))
+            .Where(x => x.Vinculo is not null)
+            .OrderBy(x => x.Usuario.Nome, StringComparer.Create(System.Globalization.CultureInfo.InvariantCulture, ignoreCase: true))
+            .Select(x => Mapeamento.Pessoa(x.Usuario, x.Vinculo!))
+            .ToList();
+    }
 }

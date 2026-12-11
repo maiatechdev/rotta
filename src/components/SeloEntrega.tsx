@@ -1,7 +1,8 @@
 import { atrasoNoSelo, estaAtrasada } from '@/domain/estados'
 import type { DataISO, EstadoEntrega } from '@/domain/tipos'
-import { HOJE_DEMO, prazoRelativo } from '@/lib/datas'
+import { prazoRelativo } from '@/lib/datas'
 import { SeloEstado } from './SeloEstado'
+import { useHoje } from '@/features/sessao/sessao'
 
 interface Props {
   entrega: { estado: EstadoEntrega; prazo: DataISO }
@@ -17,11 +18,12 @@ interface Props {
  * aprovação da empresa, porque aí a próxima ação é de outra pessoa. O prazo fica escrito ao lado.
  */
 export function SeloEntrega({ entrega, rotuloAtraso = 'relativo', soAtraso = false }: Props) {
-  const atrasada = estaAtrasada(entrega, HOJE_DEMO)
+  const hoje = useHoje()
+  const atrasada = estaAtrasada(entrega, hoje)
   const seloAtraso = atrasada && (
-    <SeloEstado estado="Atrasada" rotulo={rotuloAtraso === 'relativo' ? prazoRelativo(entrega.prazo, HOJE_DEMO, 'Atrasada') : undefined} />
+    <SeloEstado estado="Atrasada" rotulo={rotuloAtraso === 'relativo' ? prazoRelativo(entrega.prazo, hoje, 'Atrasada') : undefined} />
   )
   if (soAtraso) return seloAtraso || null
-  if (seloAtraso && atrasoNoSelo(entrega, HOJE_DEMO)) return seloAtraso
+  if (seloAtraso && atrasoNoSelo(entrega, hoje)) return seloAtraso
   return <SeloEstado estado={entrega.estado} />
 }

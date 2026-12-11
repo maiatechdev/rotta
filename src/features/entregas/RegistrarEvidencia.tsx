@@ -10,7 +10,6 @@ import { useRegistrarEvidencia } from '@/features/projetos/consultas'
 import { ApiError } from '@/lib/api'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { guardarArquivo } from './arquivos'
 import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -38,8 +37,6 @@ interface Props {
   devolverFoco?: () => void
 }
 
-const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
 /** T6: registrar uma evidência precisa ser mais rápido do que mandar um e-mail. */
 export function RegistrarEvidencia({ entrega, aberto, onFechar, onRegistrada, devolverFoco }: Props) {
   const registrar = useRegistrarEvidencia(entrega.id)
@@ -51,18 +48,13 @@ export function RegistrarEvidencia({ entrega, aberto, onFechar, onRegistrada, de
   const descricao = watch('descricao') ?? ''
   const ocupado = progresso !== null || registrar.isPending
 
-  async function enviar(dados: Dados) {
-    // Envio simulado: o arquivo não sai do navegador. A barra mostra o retorno imediato.
-    for (const passo of [20, 45, 70, 100]) {
-      setProgresso(passo)
-      await esperar(150)
-    }
+  function enviar(dados: Dados) {
+    // O arquivo vai de verdade para a API; a barra mostra o progresso real do envio.
+    setProgresso(0)
     registrar.mutate(
-      { nomeArquivo: dados.arquivo.name, tamanhoKb: Math.ceil(dados.arquivo.size / 1024), descricao: dados.descricao },
+      { arquivo: dados.arquivo, descricao: dados.descricao, aoProgresso: (fracao) => setProgresso(Math.round(fracao * 100)) },
       {
-        onSuccess: (atualizada) => {
-          const enviada = atualizada.evidencias.at(-1)
-          if (enviada) guardarArquivo(enviada.id, dados.arquivo)
+        onSuccess: () => {
           reset()
           onFechar()
           onRegistrada()

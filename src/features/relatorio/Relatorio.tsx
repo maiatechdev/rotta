@@ -16,12 +16,13 @@ import { Trilha } from '@/components/Trilha'
 import { entraNoPeriodo, estadoDoMarco, estaAtrasada } from '@/domain/estados'
 import type { Entrega, MarcoDetalhe, ProjetoDetalhe } from '@/domain/tipos'
 import { useProjeto } from '@/features/projetos/consultas'
-import { adicionarMeses, diasEntre, formatarData, HOJE_DEMO } from '@/lib/datas'
+import { adicionarMeses, diasEntre, formatarData } from '@/lib/datas'
 import { formatarTamanho } from '@/lib/formato'
-import { primeiroNome } from '@/lib/pessoas'
 import { caminhoProjeto } from '@/lib/rotas'
 import { Printer } from 'lucide-react'
 import { useParams } from 'react-router-dom'
+import { useHoje } from '@/features/sessao/sessao'
+import { useNomes } from '@/lib/pessoas'
 
 /** Prestação de contas semestral: o período termina na data da prestação e começa no máximo seis meses antes. */
 function periodoDoRelatorio(projeto: ProjetoDetalhe) {
@@ -36,6 +37,7 @@ function diasAposOPrazo(entrega: Entrega): number {
 }
 
 function Resumo({ projeto }: { projeto: ProjetoDetalhe }) {
+  const hoje = useHoje()
   const entregas = projeto.marcos.flatMap((m) => m.entregas)
   const evidencias = entregas.reduce((total, e) => total + e.evidencias.length, 0)
   return (
@@ -44,7 +46,7 @@ function Resumo({ projeto }: { projeto: ProjetoDetalhe }) {
         { rotulo: 'Entregas aprovadas', valor: `${entregas.filter((e) => e.estado === 'Aprovada').length} de ${entregas.length}` },
         { rotulo: 'Evidências registradas', valor: String(evidencias) },
         { rotulo: 'Marcos concluídos', valor: `${projeto.marcos.filter((m) => estadoDoMarco(m.entregas) === 'Concluído').length} de ${projeto.marcos.length}` },
-        { rotulo: 'Entregas atrasadas', valor: String(entregas.filter((e) => estaAtrasada(e, HOJE_DEMO)).length) },
+        { rotulo: 'Entregas atrasadas', valor: String(entregas.filter((e) => estaAtrasada(e, hoje)).length) },
         { rotulo: 'Aprovadas após o prazo', valor: String(entregas.filter((e) => diasAposOPrazo(e) > 0).length) },
       ]}
     />
@@ -73,6 +75,8 @@ function Evidencias({ entrega, codigos }: { entrega: Entrega; codigos: Map<strin
 }
 
 function Aprovacao({ entrega }: { entrega: Entrega }) {
+  const hoje = useHoje()
+  const { primeiroNome } = useNomes()
   if (entrega.aprovacao) {
     const atraso = diasAposOPrazo(entrega)
     return (
@@ -100,7 +104,7 @@ function Aprovacao({ entrega }: { entrega: Entrega }) {
       </>
     )
   }
-  const texto = entrega.estado === 'Aguardando aprovação' ? 'Aguardando decisão da empresa' : estaAtrasada(entrega, HOJE_DEMO) ? 'Pendente, prazo vencido' : 'Pendente'
+  const texto = entrega.estado === 'Aguardando aprovação' ? 'Aguardando decisão da empresa' : estaAtrasada(entrega, hoje) ? 'Pendente, prazo vencido' : 'Pendente'
   return (
     <TextoSecundario as="span" tamanho="corpo">
       {texto}
@@ -109,6 +113,7 @@ function Aprovacao({ entrega }: { entrega: Entrega }) {
 }
 
 function SecaoMarco({ marco, codigos }: { marco: MarcoDetalhe; codigos: Map<string, string> }) {
+  const { primeiroNome } = useNomes()
   return (
     <section aria-labelledby={`marco-${marco.id}`} className="break-inside-avoid-page">
       <TituloSecao id={`marco-${marco.id}`} espaco="curto" complemento={<SeloEstado estado={marco.estado} />}>
@@ -196,6 +201,7 @@ function ProximosPeriodos({ marcos }: { marcos: MarcoDetalhe[] }) {
 }
 
 export function Relatorio() {
+  const hoje = useHoje()
   const { projetoId = '' } = useParams()
   const consulta = useProjeto(projetoId)
 
@@ -251,7 +257,7 @@ export function Relatorio() {
                 origem={`Instituto de Tecnologia Exemplo · Relatório do período para ${projeto.financiador}`}
                 titulo={projeto.nome}
                 codigo={`${projeto.id.slice(0, 3).toUpperCase()}-${projeto.inicio.slice(0, 4)}`}
-                geradoEm={formatarData(HOJE_DEMO)}
+                geradoEm={formatarData(hoje)}
                 dados={
                   <>
                     Empresa parceira: {projeto.empresaNome} · Período:{' '}

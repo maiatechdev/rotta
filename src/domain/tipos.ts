@@ -28,6 +28,13 @@ export interface Pessoa {
   empresaId?: string
 }
 
+/** Resposta de POST e GET /api/sessao: quem está logado e o "hoje" das regras de prazo. */
+export interface Sessao {
+  usuario: Pessoa
+  /** Hoje do servidor. No ambiente de demonstração é uma data de referência fixa. */
+  hoje: DataISO
+}
+
 export interface Empresa {
   id: string
   nome: string

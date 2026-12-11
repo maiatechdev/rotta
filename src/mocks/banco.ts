@@ -16,8 +16,7 @@ import type {
   StatusProjeto,
   VisaoGeral,
 } from '@/domain/tipos'
-import { HOJE_DEMO } from '@/lib/datas'
-import { EMPRESAS, ENTREGAS, HISTORICO, MARCOS, PESSOAS, PROJETOS } from './dados'
+import { EMPRESAS, ENTREGAS, HISTORICO, HOJE_DEMO, MARCOS, PESSOAS, PROJETOS } from './dados'
 
 /** Banco em memória. Recarregar a página volta ao estado inicial. */
 const estado = {
