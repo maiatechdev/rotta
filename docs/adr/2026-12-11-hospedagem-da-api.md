@@ -40,7 +40,7 @@ Nunca use o modo transação (porta 6543), que não aceita prepared statements. 
 
 ### Mesmo site, por um rewrite
 
-A Vercel encaminha `/api/*` para `https://rotta-api.onrender.com/api/*` (`vercel.json`). Para o navegador, existe um domínio só: o cookie de sessão é primário, o `SameSite=Strict` funciona e não é preciso abrir CORS (`2026-12-09-sessao-em-cookie.md`).
+A Vercel encaminha `/api/*` para `https://rotta-api-115l.onrender.com/api/*` (`vercel.json`). Para o navegador, existe um domínio só: o cookie de sessão é primário, o `SameSite=Strict` funciona e não é preciso abrir CORS (`2026-12-09-sessao-em-cookie.md`).
 
 ### HTTPS e IP do cliente atrás de dois proxies
 
@@ -69,6 +69,6 @@ Os valores fixos estão no `render.yaml`. Estes quatro são preenchidos no paine
 
 - **Partida a frio na banca.** Abra o site uns 2 minutos antes da apresentação e entre com uma conta, para a API acordar. O plano B (API simulada, #63) cobre o caso de a Render não responder.
 - **Latência.** A Render não tem região na América do Sul. A API fica em Virginia (EUA) e o banco em São Paulo, então cada consulta ao banco leva umas centenas de milissegundos a mais. Para a demo, isso é aceitável. No piloto, banco e API devem ficar na mesma região.
-- **Acesso direto à Render.** Quem chamar `rotta-api.onrender.com` sem passar pela Vercel pula um salto, e aí consegue escolher o IP que o limite de login enxerga. O isolamento, a sessão e o antiforgery não mudam com isso. No piloto, a API deve aceitar só requisições da Vercel (cabeçalho secreto ou rede privada).
+- **Acesso direto à Render.** Quem chamar `rotta-api-115l.onrender.com` sem passar pela Vercel pula um salto, e aí consegue escolher o IP que o limite de login enxerga. O isolamento, a sessão e o antiforgery não mudam com isso. No piloto, a API deve aceitar só requisições da Vercel (cabeçalho secreto ou rede privada).
 - **Seed na subida.** No ambiente `Demonstracao`, a API aplica as migrations e o seed ao subir, e não duplica nada se o banco já tiver dados. Para recomeçar a demo do zero, apague as tabelas no Supabase e reinicie o serviço.
 - **O Supabase gratuito pausa** depois de 1 semana sem uso. Abra o site na semana da banca.
