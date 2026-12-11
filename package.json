@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "build:simulada": "tsc -b && vite build --mode simulada",
     "lint": "oxlint",
+    "e2e": "playwright test",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -29,6 +30,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",

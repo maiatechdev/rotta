@@ -22,6 +22,10 @@ function semWorkerDaApiSimulada(simulada: boolean): Plugin {
   }
 }
 
+const proxyDaApi = {
+  '/api': { target: process.env.ROTTA_API ?? 'https://localhost:7210', changeOrigin: false, secure: false },
+}
+
 export default defineConfig(({ mode }) => {
   const simulada = loadEnv(mode, process.cwd(), 'VITE_').VITE_API_SIMULADA === 'true'
   return {
@@ -33,8 +37,8 @@ export default defineConfig(({ mode }) => {
     // site para o navegador, como na Vercel: o cookie de sessão é primário e não precisa de CORS.
     // A API recebe HTTPS, porque os cookies saem com Secure e o antiforgery recusa HTTP;
     // `secure: false` só aceita o certificado de desenvolvimento do ASP.NET neste proxy local.
-    server: {
-      proxy: { '/api': { target: process.env.ROTTA_API ?? 'https://localhost:7210', changeOrigin: false, secure: false } },
-    },
+    server: { proxy: proxyDaApi },
+    // `vite preview` (testes de ponta a ponta) serve o build de produção com o mesmo encaminhamento.
+    preview: { proxy: proxyDaApi },
   }
 })

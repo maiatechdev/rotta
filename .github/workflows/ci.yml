@@ -37,6 +37,46 @@ jobs:
       - run: npm run lint
       - run: npm run build
 
+  e2e:
+    name: Ponta a ponta (fluxo da demo e acessibilidade)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: rotta
+          POSTGRES_PASSWORD: rotta_local # senha só do banco descartável do CI
+          POSTGRES_DB: rotta
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rotta"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Certificado de desenvolvimento (a API sobe em HTTPS)
+        run: dotnet dev-certs https
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: relatorio-playwright
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
   contrato:
     name: Contrato da API
     runs-on: ubuntu-latest
