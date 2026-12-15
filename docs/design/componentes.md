@@ -48,8 +48,8 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | `MensagemErro` | `MensagemErro.tsx` | Erro em texto, anunciado quando vem de uma ação | T1, T5, T6, T9, painel de nova entrega |
 | `DataPrazo` | `DataPrazo.tsx` | Data com prazo relativo ("vence em 6 dias", "atrasada há 3 dias"). Não repete o atraso quando o selo já diz (`atrasoNoSelo`) | T2, T3, T4, T5, T8 |
 | `Avatar` | `Avatar.tsx` | Iniciais em quadrado; instituto em azul de apoio (visível nos dois temas), empresa em contorno | T4, T10, `GrupoAvatares` |
-| `BarraProgresso` | `BarraProgresso.tsx` | Progresso contínuo; tom sobre fundo azul; decorativa quando o número está escrito | `RotaDeMarcos`, T6 |
-| `SegmentosChevron` | `SegmentosChevron.tsx` | Progresso em chevrons para contagens pequenas; aceita pesos | T2, T3, T9 |
+| `BarraProgresso` | `BarraProgresso.tsx` | Progresso contínuo; o trilho vazio é uma linha fina `line-strong`, com 3:1 contra o fundo (#38); tom sobre fundo azul; decorativa quando o número está escrito | `RotaDeMarcos`, T6 |
+| `SegmentosChevron` | `SegmentosChevron.tsx` | Progresso em chevrons para contagens pequenas; aceita pesos; o segmento cheio é o chevron, e o vazio, uma linha fina `line-strong` com 3:1 contra o fundo (#38) | T2, T3, T9 |
 | `EscalaTRL` | `EscalaTRL.tsx` | TRL de 1 a 9 com atual e meta: "TRL 3, meta 6". Níveis vazios em contorno visível | T3, T4 |
 | `MarcaChevron` | `MarcaChevron.tsx` | O chevron da marca como desenho (item ativo do menu) | `LayoutApp` |
 | `Divisoria` | `Divisoria.tsx` | Linha fina entre dois blocos | T1 |
