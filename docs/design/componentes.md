@@ -71,7 +71,7 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | `Confirmacao` | `Confirmacao.tsx` | Segundo passo de uma ação que não se desfaz: pergunta com o objeto, resumo do que vai ser registrado, confirmar e voltar. Aparece no lugar dos botões, em fade; o foco vai para a pergunta; Esc volta | T5 (aprovar entrega, #34) |
 | `Lista`, `ItemLista` | `Lista.tsx` | Listas abertas (linhas finas), densas, simples ou em cartão (só para itens clicáveis) | T2, T4, T5, T8 |
 | `ItemEvidencia` | `ItemEvidencia.tsx` | Arquivo de evidência: nome como link e botão "Abrir" | T5 |
-| `PreVisualizacao` | `PreVisualizacao.tsx` | PDF em quadro com borda fina ou imagem, no painel da evidência | T5 (`VerEvidencia`) |
+| `PreVisualizacao` | `PreVisualizacao.tsx` | PDF em quadro com borda fina ou imagem, no painel da evidência. O PDF fica fora da ordem do Tab, para o Esc continuar fechando o painel (#37) | T5 (`VerEvidencia`) |
 | `ItemComentario` | `ItemComentario.tsx` | Comentário com autor e data | T5 |
 | `ItemAtividade` | `ItemAtividade.tsx` | Evento da atividade recente, sem ícone; o texto é link quando há entrega | T2 |
 | `IdentidadePessoa` | `IdentidadePessoa.tsx` | Avatar, nome e detalhe | T10 |
