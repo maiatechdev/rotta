@@ -51,3 +51,17 @@ O front (Vercel) e a API ficam no mesmo site: a Vercel encaminha `/api/*` para a
 | Senha só como hash | `Senhas_ficam_so_como_hash_do_Identity` |
 
 Os três testes de antiforgery foram conferidos com a proteção desligada: os três falham.
+
+## Adendo de 15/12/2026: chaves do Data Protection no banco (#90)
+
+O cookie de sessão e o token antiforgery são cifrados com as chaves do Data Protection do ASP.NET. Por padrão, essas chaves ficam no disco. Na Render o disco do contêiner some quando a API dorme ou é publicada de novo, e então as chaves mudam e todas as sessões caem.
+
+- **Decisão:** guardar as chaves no PostgreSQL (`PersistKeysToDbContext`, tabela `data_protection_keys`), com o nome de aplicação fixo `rotta`.
+- **Proteção da tabela:** RLS ligado e nenhuma política. A API REST automática do Supabase não lê a tabela, mesmo que alguém conceda acesso ao papel `anon` por engano. A API é dona da tabela e não passa pelo RLS.
+- **Limite conhecido:** as chaves não são cifradas em repouso por um segredo à parte. Quem tem a senha do banco consegue forjar uma sessão, mas essa pessoa já tem acesso a todos os dados. Na fase de piloto, avaliar `ProtectKeysWith...` com um segredo fora do banco.
+- **Reinício da demo:** o `scripts/reiniciar-demo.sql` apaga as chaves junto com o esquema. Depois dele, todo mundo entra de novo, como já acontecia.
+
+| Regra | Teste (`api/tests/Rotta.Api.Tests/ChavesDataProtectionTests.cs`) |
+| --- | --- |
+| As chaves ficam no banco | `As_chaves_ficam_no_banco` |
+| Sessão e token de uma instância valem numa instância nova | `Sessao_e_token_de_uma_instancia_valem_na_instancia_nova` |

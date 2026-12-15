@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Rotta.Application.Abstracoes;
@@ -27,7 +28,7 @@ namespace Rotta.Infrastructure.Dados;
 /// Consultas internas que precisam ver tudo usam <c>IgnoreQueryFilters()</c> de propósito.
 /// </summary>
 public class RottaDbContext(DbContextOptions<RottaDbContext> opcoes, IContextoUsuario contexto, IRelogio relogio)
-    : IdentityUserContext<ContaUsuario>(opcoes)
+    : IdentityUserContext<ContaUsuario>(opcoes), IDataProtectionKeyContext
 {
     public DbSet<Organizacao> Organizacoes => Set<Organizacao>();
     public DbSet<Usuario> Usuarios => Set<Usuario>();
@@ -41,6 +42,12 @@ public class RottaDbContext(DbContextOptions<RottaDbContext> opcoes, IContextoUs
     public DbSet<Comentario> Comentarios => Set<Comentario>();
     public DbSet<Decisao> Decisoes => Set<Decisao>();
     public DbSet<EventoAuditoria> EventosAuditoria => Set<EventoAuditoria>();
+
+    /// <summary>
+    /// Chaves do Data Protection, que cifram o cookie de sessão e o token antiforgery. No banco, e não
+    /// na memória do contêiner, as sessões sobrevivem quando a API reinicia (#90).
+    /// </summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     // Lidos a cada consulta (o EF parametriza membros do contexto nos filtros).
     private string? UsuarioAtual => contexto.Autenticado ? contexto.UsuarioId : null;
