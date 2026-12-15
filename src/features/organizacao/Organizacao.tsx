@@ -15,6 +15,7 @@ import { UserPlus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { ConvidarPessoa } from './ConvidarPessoa'
 import { copiar, linkDoConvite, useGerarLink, useOrganizacao } from './consultas'
+import { useTituloAba } from '@/lib/useTituloAba'
 
 function Membros({ membros, idUsuario }: { membros: Membro[]; idUsuario?: string }) {
   const organizacoes = [...new Set(membros.map((m) => m.organizacao))]
@@ -123,6 +124,7 @@ function Convites({ convites, aoGerarLink }: { convites: Convite[]; aoGerarLink:
 export function Organizacao() {
   const { usuario } = useSessao()
   const consulta = useOrganizacao()
+  useTituloAba('Organização')
   const [aberto, setAberto] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
   const gatilho = useRef<HTMLButtonElement>(null)

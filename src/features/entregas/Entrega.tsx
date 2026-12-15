@@ -25,6 +25,7 @@ import { NovoComentario } from './NovoComentario'
 import { RegistrarEvidencia } from './RegistrarEvidencia'
 import { VerEvidencia } from './VerEvidencia'
 import { useNomes } from '@/lib/pessoas'
+import { useTituloAba } from '@/lib/useTituloAba'
 
 function Evidencias({ entrega }: { entrega: EntregaTipo }) {
   const { primeiroNome } = useNomes()
@@ -153,6 +154,7 @@ export function Entrega() {
   const { usuario } = useSessao()
   const consultaEntrega = useEntrega(entregaId)
   const consultaProjeto = useProjeto(projetoId)
+  useTituloAba(consultaEntrega.data?.titulo)
   const [decisaoTomada, setDecisaoTomada] = useState<{ decisao: Decisao; usuarioId: string } | null>(null)
   // A lista do pesquisador abre a entrega já com o painel de registro (?registrar=1).
   const [painelAberto, setPainelAberto] = useState(() => new URLSearchParams(window.location.search).get('registrar') === '1')

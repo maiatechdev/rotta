@@ -19,6 +19,8 @@ export interface ItemEntrega {
   responsavelId?: string
   projetoNome?: string
   evidencias?: number
+  /** Entrega devolvida: o motivo aparece abaixo do nome, para a lista já dizer o que refazer. */
+  motivoDevolucao?: string | null
 }
 
 /** `prazo`: data e prazo relativo. `data`: só a data. */
@@ -59,6 +61,11 @@ export function TabelaEntregas({ legenda, itens, colunas, usuarioId, mostrarProj
                 {item.titulo}
               </LinkTexto>
               {mostrarProjeto && item.projetoNome && <TextoSecundario>{item.projetoNome}</TextoSecundario>}
+              {item.estado === 'Devolvida' && item.motivoDevolucao && (
+                <TextoSecundario tom="principal" className="mt-1 max-w-prose">
+                  Motivo da devolução: {item.motivoDevolucao}
+                </TextoSecundario>
+              )}
             </Td>
             {colunas.map((c) => {
               switch (c) {

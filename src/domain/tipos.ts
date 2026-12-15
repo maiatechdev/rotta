@@ -185,6 +185,8 @@ export interface EntregaPessoal {
   projetoNome: string
   estado: EstadoEntrega
   prazo: DataISO
+  /** Só na entrega devolvida: o que a empresa pediu. */
+  motivoDevolucao: string | null
 }
 
 export interface NovaEntrega {

@@ -64,7 +64,8 @@ function projetoVisivel(projeto: Projeto, usuario: Pessoa): boolean {
 function resumir(projeto: Projeto): ProjetoResumo {
   const marcos = MARCOS.filter((m) => m.projetoId === projeto.id)
   const entregas = estado.entregas.filter((e) => e.projetoId === projeto.id)
-  const abertas = entregas.filter((e) => e.estado !== 'Aprovada').map((e) => e.prazo).sort()
+  // O próximo prazo é o primeiro que ainda não venceu; os vencidos já aparecem em entregasAtrasadas (#40).
+  const abertas = entregas.filter((e) => e.estado !== 'Aprovada' && e.prazo >= HOJE_DEMO).map((e) => e.prazo).sort()
   return {
     ...projeto,
     empresaNome: EMPRESAS.find((e) => e.id === projeto.empresaId)?.nome ?? '',
@@ -190,6 +191,7 @@ export function minhasEntregas(usuario: Pessoa): EntregaPessoal[] {
       projetoNome: PROJETOS.find((p) => p.id === e.projetoId)?.nome ?? '',
       estado: e.estado,
       prazo: e.prazo,
+      motivoDevolucao: e.estado === 'Devolvida' ? (e.devolucao?.motivo ?? null) : null,
     }))
 }
 

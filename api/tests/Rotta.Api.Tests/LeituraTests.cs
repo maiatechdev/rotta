@@ -147,7 +147,7 @@ public class LeituraTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBan
         Assert.Equal(1, baterias.GetProperty("entregasAtrasadas").GetInt32());
         Assert.Equal(1, baterias.GetProperty("aguardandoAprovacao").GetInt32());
         Assert.Equal(0, baterias.GetProperty("marcosConcluidos").GetInt32());
-        Assert.Equal("2026-11-27", baterias.GetProperty("proximoPrazo").GetString());
+        Assert.Equal("2026-12-08", baterias.GetProperty("proximoPrazo").GetString());
         Assert.Equal(["carlos", "julia", "marina", "rafael"], baterias.GetProperty("participantesIds").EnumerateArray().Select(x => x.GetString()));
 
         Assert.Equal(3, composito.GetProperty("marcosConcluidos").GetInt32());
@@ -216,6 +216,10 @@ public class LeituraTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBan
         var ids = Ids(lista);
         Assert.Equal(["bat-e4", "bat-e3"], ids[..2]); // atrasada, depois devolvida
         Assert.DoesNotContain("bat-e1", ids);         // aprovada não entra
+        var devolvida = lista.EnumerateArray().Single(e => e.GetProperty("id").GetString() == "bat-e3");
+        Assert.Equal("Faltou o diagrama de aterramento. Anexe o diagrama e envie de novo.", devolvida.GetProperty("motivoDevolucao").GetString());
+        var atrasada = lista.EnumerateArray().Single(e => e.GetProperty("id").GetString() == "bat-e4");
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, atrasada.GetProperty("motivoDevolucao").ValueKind);
         Assert.All(ids, id => Assert.True(id.StartsWith("bat-") || id.StartsWith("sol-")));
     }
 

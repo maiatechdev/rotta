@@ -22,6 +22,7 @@ import { formatarData, prazoRelativo } from '@/lib/datas'
 import { caminhoEntrega, caminhoProjeto } from '@/lib/rotas'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useMinhasEntregas, useProjetos } from './consultas'
+import { useTituloAba } from '@/lib/useTituloAba'
 
 const FINANCIADORES: readonly Financiador[] = ['EMBRAPII', 'ANP', 'Genérico']
 const STATUS: readonly Status[] = ['Planejado', 'Em execução', 'Concluindo', 'Concluído']
@@ -124,6 +125,7 @@ function AguardandoVoce() {
 }
 
 export function Projetos() {
+  useTituloAba('Projetos')
   const { usuario } = useSessao()
   const [busca, setBusca] = useSearchParams()
   const criado = (useLocation().state as { criado?: string } | null)?.criado

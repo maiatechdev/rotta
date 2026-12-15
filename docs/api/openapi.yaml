@@ -1053,6 +1053,7 @@ components:
               type: integer
               description: Entregas na fila de decisão da empresa.
             proximoPrazo:
+              description: Prazo da entrega não aprovada que vence primeiro a partir de hoje. Prazos vencidos não entram; eles contam em entregasAtrasadas.
               oneOf:
                 - $ref: '#/components/schemas/DataISO'
                 - type: 'null'
@@ -1173,7 +1174,7 @@ components:
     EntregaPessoal:
       type: object
       description: Entrega de quem está logado, com o projeto a que pertence.
-      required: [id, titulo, projetoId, projetoNome, estado, prazo]
+      required: [id, titulo, projetoId, projetoNome, estado, prazo, motivoDevolucao]
       properties:
         id:
           type: string
@@ -1187,6 +1188,11 @@ components:
           $ref: '#/components/schemas/EstadoEntrega'
         prazo:
           $ref: '#/components/schemas/DataISO'
+        motivoDevolucao:
+          description: Só na entrega devolvida, o motivo que a empresa escreveu; nos outros estados, null.
+          oneOf:
+            - type: string
+            - type: 'null'
 
     Membro:
       allOf:

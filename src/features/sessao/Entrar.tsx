@@ -16,6 +16,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 import { MODO_DEMO, PERSONAS_DEMO, SENHA_DEMO } from './demo'
 import { paginaInicialDo, useSessao } from './sessao'
+import { useTituloAba } from '@/lib/useTituloAba'
 
 const esquema = z.object({
   email: z.string().min(1, 'Informe o e-mail.').pipe(z.email('Informe um e-mail válido, como nome@empresa.com.br.')),
@@ -24,6 +25,7 @@ const esquema = z.object({
 type Dados = z.infer<typeof esquema>
 
 export function Entrar() {
+  useTituloAba('Entrar')
   const { usuario, entrar } = useSessao()
   const navegar = useNavigate()
   const local = useLocation()
