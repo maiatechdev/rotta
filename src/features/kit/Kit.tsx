@@ -58,6 +58,7 @@ import type { EstadoEntrega, MarcoDetalhe, ProjetoDetalhe } from '@/domain/tipos
 import { ROTULO_PAPEL } from '@/lib/papeis'
 import { ENTREGAS, HOJE_DEMO, MARCOS, PESSOAS } from '@/mocks/dados'
 import { useState, type ReactNode } from 'react'
+import { useTituloAba } from '@/lib/useTituloAba'
 
 /* Dados de amostra: os mesmos fictícios da demonstração (seção 11 do CLAUDE.md). */
 const marcos: MarcoDetalhe[] = MARCOS.filter((m) => m.projetoId === 'baterias').map((m) => {
@@ -166,6 +167,7 @@ function AbasDeExemplo() {
 
 /** Rota de desenvolvedor: cada componente com seus estados e variações, nos temas claro e escuro. */
 export function Kit() {
+  useTituloAba('Kit de componentes')
   const [arquivo, setArquivo] = useState<File | null>(null)
   return (
     <main className="mx-auto flex max-w-[1280px] flex-col gap-6 bg-surface p-6 text-ink">

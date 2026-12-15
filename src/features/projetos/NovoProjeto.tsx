@@ -25,6 +25,7 @@ import { z } from 'zod'
 import { useCriarProjeto } from './consultas'
 import { MODELOS, padroesDoModelo, type Modelo } from './modelos'
 import { useHoje } from '@/features/sessao/sessao'
+import { useTituloAba } from '@/lib/useTituloAba'
 
 const MAX_MARCOS = 8
 const data = z.string().min(1, 'Informe a data.')
@@ -101,6 +102,7 @@ function RotaPrevia({ marcos, inicio, prestacao }: { marcos: Array<{ titulo: str
 }
 
 export function NovoProjeto() {
+  useTituloAba('Novo projeto')
   const empresas = useEmpresas()
   const hoje = useHoje()
   const navegar = useNavigate()

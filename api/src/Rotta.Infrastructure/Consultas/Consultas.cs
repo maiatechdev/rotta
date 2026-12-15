@@ -119,21 +119,23 @@ public sealed class Consultas(RottaDbContext db, IContextoUsuario contexto, IRel
             ? db.Entregas.Where(e => e.Estado == EstadoEntrega.AguardandoAprovacao)
             : db.Entregas.Where(e => e.ResponsavelId == usuarioId && e.Estado != EstadoEntrega.Aprovada);
 
-        var entregas = await consulta.AsNoTracking().ToListAsync(ct);
+        var entregas = await consulta.Include(e => e.Decisoes).AsNoTracking().ToListAsync(ct);
         var ids = entregas.Select(e => e.ProjetoId).Distinct().ToList();
         var nomes = await db.Projetos.AsNoTracking().Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id, p => p.Nome, ct);
 
         int Urgencia(Entrega e) => e.EstaAtrasada(Hoje) ? 0 : e.Estado == EstadoEntrega.Devolvida ? 1 : 2;
         return entregas
             .OrderBy(Urgencia).ThenBy(e => e.Prazo).ThenBy(e => e.Id)
-            .Select(e => new EntregaPessoalDto(e.Id, e.Titulo, e.ProjetoId, nomes[e.ProjetoId], Rotulos.EstadoEntrega[e.Estado], Mapeamento.Iso(e.Prazo)))
+            .Select(e => new EntregaPessoalDto(e.Id, e.Titulo, e.ProjetoId, nomes[e.ProjetoId], Rotulos.EstadoEntrega[e.Estado], Mapeamento.Iso(e.Prazo),
+                e.Estado == EstadoEntrega.Devolvida ? e.DecisaoVigente?.Motivo : null))
             .ToList();
     }
 
     private ProjetoResumoDto Resumir(Projeto p, IReadOnlyList<Entrega> entregas, IReadOnlyDictionary<string, string> empresas)
     {
         var marcos = p.Marcos.ToList();
-        var abertas = entregas.Where(e => e.Estado != EstadoEntrega.Aprovada).Select(e => e.Prazo).Order().ToList();
+        // O próximo prazo é o primeiro que ainda não venceu; os vencidos já aparecem em EntregasAtrasadas (#40).
+        var abertas = entregas.Where(e => e.Estado != EstadoEntrega.Aprovada && e.Prazo >= Hoje).Select(e => e.Prazo).Order().ToList();
         return new ProjetoResumoDto(
             p.Id,
             p.Nome,

@@ -93,4 +93,5 @@ public sealed record VisaoGeralDto(
     IReadOnlyList<EntregaComProjetoDto> ProximosPrazos,
     IReadOnlyList<EventoHistoricoDto> Atividade);
 
-public sealed record EntregaPessoalDto(string Id, string Titulo, string ProjetoId, string ProjetoNome, string Estado, string Prazo);
+/// <param name="MotivoDevolucao">Só na entrega devolvida: o que a empresa pediu, para a lista já dizer o que refazer (#40).</param>
+public sealed record EntregaPessoalDto(string Id, string Titulo, string ProjetoId, string ProjetoNome, string Estado, string Prazo, string? MotivoDevolucao);

@@ -1,7 +1,7 @@
 import type { EstadoEntrega, EstadoMarco, StatusProjeto } from '@/domain/tipos'
 import { cn } from '@/lib/cn'
 import { useMudanca } from '@/lib/useMudanca'
-import { CircleCheck, CircleDashed, CircleDot, Clock, CornerUpLeft, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { CircleCheck, CircleChevronRight, CircleDashed, CircleDot, Clock, CornerUpLeft, TriangleAlert, type LucideIcon } from 'lucide-react'
 
 export type EstadoSelo = EstadoEntrega | EstadoMarco | StatusProjeto | 'Atrasada'
 
@@ -12,7 +12,7 @@ const ESTILO: Record<EstadoSelo, { cor: string; Icone: LucideIcon }> = {
   'Aguardando aprovação': { cor: 'text-acento-ink', Icone: Clock },
   Devolvida: { cor: 'text-ink', Icone: CornerUpLeft },
   Aprovada: { cor: 'text-aprovado', Icone: CircleCheck },
-  Concluindo: { cor: 'text-apoio', Icone: CircleDot },
+  Concluindo: { cor: 'text-apoio', Icone: CircleChevronRight }, // ícone próprio: não se confunde com "Em execução" (#40)
   Concluído: { cor: 'text-aprovado', Icone: CircleCheck },
   Atrasada: { cor: 'text-atrasado', Icone: TriangleAlert },
 }

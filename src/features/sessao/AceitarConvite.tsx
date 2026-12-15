@@ -12,6 +12,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
+import { useTituloAba } from '@/lib/useTituloAba'
 
 const esquema = z
   .object({
@@ -29,6 +30,7 @@ type Dados = z.infer<typeof esquema>
  * A conta criada não abre sessão: a pessoa entra em seguida, com o e-mail do convite.
  */
 export function AceitarConvite() {
+  useTituloAba('Aceitar convite')
   const local = useLocation()
   const navegar = useNavigate()
   const token = local.hash.replace(/^#/, '')

@@ -23,6 +23,7 @@ import { Printer } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 import { useHoje } from '@/features/sessao/sessao'
 import { useNomes } from '@/lib/pessoas'
+import { useTituloAba } from '@/lib/useTituloAba'
 
 /** Prestação de contas semestral: o período termina na data da prestação e começa no máximo seis meses antes. */
 function periodoDoRelatorio(projeto: ProjetoDetalhe) {
@@ -204,6 +205,7 @@ export function Relatorio() {
   const hoje = useHoje()
   const { projetoId = '' } = useParams()
   const consulta = useProjeto(projetoId)
+  useTituloAba(consulta.data ? `Relatório · ${consulta.data.nome}` : 'Relatório do período')
 
   return (
     <PorConsulta

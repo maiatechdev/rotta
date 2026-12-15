@@ -41,7 +41,7 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | --- | --- | --- | --- |
 | `Botao`, `classesBotao` | `Botao.tsx` | Variantes primário, secundário, perigo e texto. `classesBotao` aplica o estilo a um `Link` | Todas |
 | `BotaoAtalho` | `BotaoAtalho.tsx` | Atalho em lista: ação à esquerda, detalhe à direita | T1 |
-| `SeloEstado` | `SeloEstado.tsx` | Estado de entrega, marco ou projeto, sempre com ícone e texto. Aparece em fade quando o estado muda com a tela aberta | Por meio de `SeloEntrega`, `StatusProjeto`, relatório |
+| `SeloEstado` | `SeloEstado.tsx` | Estado de entrega, marco ou projeto, sempre com ícone e texto; cada estado tem o seu ícone ("Concluindo" usa o chevron, #40). Aparece em fade quando o estado muda com a tela aberta | Por meio de `SeloEntrega`, `StatusProjeto`, relatório |
 | `LinkTexto` | `LinkTexto.tsx` | Link de navegação em texto, com alvo de 24 px | T2, T3, T4, listas |
 | `TextoSecundario` | `TextoSecundario.tsx` | Segunda linha de célula, nota, data de evento. Tons secundário, principal e atrasado; alinhamento no fim para contadores | Todas |
 | `TituloPagina` | `TituloPagina.tsx` | O h1 da página | `CabecalhoPagina`, T1 |
@@ -84,7 +84,7 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | `ResumoNumeros` | `ResumoNumeros.tsx` | Números em linha, sem caixa | T8 |
 | `GrupoCampos` | `GrupoCampos.tsx` | `fieldset` com legenda visível ou só para leitor de tela | T9 |
 | `Recolhivel` | `Recolhivel.tsx` | Conteúdo secundário em `details` | T3 |
-| `BlocoAssinatura` | `BlocoAssinatura.tsx` | Linha de quem aprovou, no relatório | T8 |
+| `BlocoAssinatura` | `BlocoAssinatura.tsx` | Quem aprovou e quando, no relatório; sem traço de assinatura desde a #40 | T8 |
 | `Carregando`, `Vazio`, `VazioSecao`, `Erro`, `PorConsulta` | `EstadoTela.tsx` | Estados da tela, sem caixa. O erro diz o que falhou. `PorConsulta` aceita `contexto` (trilha e título) acima do erro e do vazio | Todas |
 | `Abas` | `Abas.tsx` | Abas Radix com teclado | T2, T4 |
 | `PainelLateral` | `PainelLateral.tsx` | Painel Radix: foco preso, Esc fecha, foco volta. Aparece e some em fade, sem deslizar | T5, T6, T10 |
@@ -95,7 +95,7 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | --- | --- | --- | --- |
 | `LayoutApp` | `LayoutApp.tsx` | Menu lateral liso (sem textura nem contagem de prazo), barra superior, tema | Todas após o login |
 | `Tabela`, `Cabeca`, `Th`, `Linha`, `LinhaGrupo`, `Td` | `Tabela.tsx` | Tabela padrão (cartão) ou documento (relatório). `LinhaGrupo` agrupa linhas numa tabela só. `Td` tem `forte`, `numerico`, `semQuebra` e `larga` (no documento, abaixo de 1024 px, a célula desce com o nome da coluna) | T2, T3, T4, T8, T10 |
-| `TabelaEntregas` | `TabelaEntregas.tsx` | A única tabela de entregas, com colunas configuráveis | T2, T3, T4 |
+| `TabelaEntregas` | `TabelaEntregas.tsx` | A única tabela de entregas, com colunas configuráveis; a entrega devolvida mostra o motivo abaixo do nome (#40) | T2, T3, T4 |
 | `ListaAprovacoes` | `ListaAprovacoes.tsx` | O que espera a decisão da empresa | T3 (Carlos), T7 |
 | `RotaDeMarcos` | `RotaDeMarcos.tsx` | Marcos no tempo, "hoje" e prestação de contas. Abaixo de 1024 px vira lista vertical, sem rolagem lateral | T2, T4, T9 |
 | `CabecalhoPagina` | `CabecalhoPagina.tsx` | Título, descrição e ações da página | Todas |

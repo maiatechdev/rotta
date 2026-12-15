@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { classesBotao } from './Botao'
 import { Vazio } from './EstadoTela'
+import { useTituloAba } from '@/lib/useTituloAba'
 
 interface Props {
   titulo?: string
@@ -16,6 +17,7 @@ export function NaoEncontrada({
   titulo = 'Página não encontrada',
   orientacao = 'O endereço não existe ou o item foi removido. Confira o link ou volte para a lista de projetos.',
 }: Props) {
+  useTituloAba(titulo)
   return (
     <Vazio
       comoTitulo

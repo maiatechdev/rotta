@@ -18,6 +18,7 @@ import { caminhoEntrega, caminhoProjeto } from '@/lib/rotas'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useProjeto, useProjetos, useVisaoGeral } from './consultas'
 import { useHoje } from '@/features/sessao/sessao'
+import { useTituloAba } from '@/lib/useTituloAba'
 
 function RotaDoProjeto({ projetoId, prestacao }: { projetoId: string; prestacao: string }) {
   const hoje = useHoje()
@@ -103,6 +104,7 @@ function Atividade({ eventos }: { eventos: EventoHistorico[] }) {
 const ABAS = ['atrasadas', 'aguardando', 'ativos'] as const
 
 export function VisaoGeral() {
+  useTituloAba('Visão geral')
   const consulta = useVisaoGeral()
   const [busca, setBusca] = useSearchParams()
 

@@ -24,6 +24,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useProjeto } from './consultas'
 import { NovaEntrega } from './NovaEntrega'
 import { useNomes } from '@/lib/pessoas'
+import { useTituloAba } from '@/lib/useTituloAba'
 
 const ABAS = ['marcos', 'entregas', 'participantes', 'historico'] as const
 const COLUNAS: EstadoEntrega[] = ['Planejada', 'Em execução', 'Aguardando aprovação', 'Devolvida', 'Aprovada']
@@ -213,6 +214,7 @@ export function Workspace() {
   const { usuario } = useSessao()
   const [busca, setBusca] = useSearchParams()
   const consulta = useProjeto(projetoId)
+  useTituloAba(consulta.data?.nome)
   const aba = ABAS.find((a) => a === busca.get('aba')) ?? 'marcos'
 
   function trocarAba(valor: string) {
