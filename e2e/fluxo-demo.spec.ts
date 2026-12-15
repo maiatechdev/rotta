@@ -135,7 +135,10 @@ test('5. Marina vê o marco avançar e o relatório com a evidência e a aprova�
   await page.goto(PROJETO)
   await expect(marco2(page)).toContainText('1 de 2 aprovadas')
 
+  // O relatório vem montado do servidor (#62), não calculado no navegador.
+  const relatorio = page.waitForResponse((r) => r.url().endsWith('/api/projetos/baterias/relatorio'))
   await page.goto(`${PROJETO}/relatorio`)
+  expect((await relatorio).status()).toBe(200)
   await expect(page.getByText(ARQUIVO).first()).toBeVisible()
   await expect(page.getByText(/Aprovada por Carlos/).first()).toBeVisible()
   await semViolacoesDeAcessibilidade(page, 'Relatório')

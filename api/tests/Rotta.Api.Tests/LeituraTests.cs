@@ -37,6 +37,7 @@ public class LeituraTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBan
     [InlineData("/api/visao-geral")]
     [InlineData("/api/projetos")]
     [InlineData("/api/projetos/baterias")]
+    [InlineData("/api/projetos/baterias/relatorio")]
     [InlineData("/api/entregas/bat-e1")]
     [InlineData("/api/minhas-entregas")]
     [InlineData("/api/pessoas")]
@@ -201,6 +202,61 @@ public class LeituraTests(FabricaComBanco fabrica) : IClassFixture<FabricaComBan
         Assert.StartsWith("Faltou o diagrama de aterramento", devolvida.GetProperty("devolucao").GetProperty("motivo").GetString());
         Assert.False(aguardando.TryGetProperty("aprovacao", out _));
         Assert.False(aguardando.TryGetProperty("devolucao", out _));
+    }
+
+    // ── Relatório do período (#62) ───────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Relatorio_traz_so_o_que_entra_no_periodo()
+    {
+        using var marina = await ComoAsync("marina");
+
+        var relatorio = await Ok(await marina.Http.GetAsync("/api/projetos/baterias/relatorio"));
+
+        Contrato.Valida("Relatorio", relatorio);
+        // Prestação em 31/01/2027; seis meses antes seria 31/07/2026, mas o projeto começa em 03/08/2026.
+        Assert.Equal("2026-08-03", relatorio.GetProperty("periodo").GetProperty("inicio").GetString());
+        Assert.Equal("2027-01-31", relatorio.GetProperty("periodo").GetProperty("fim").GetString());
+        Assert.Equal("baterias", relatorio.GetProperty("projeto").GetProperty("id").GetString());
+
+        var marcos = relatorio.GetProperty("marcos");
+        Assert.Equal(["bat-m1", "bat-m2"], Ids(marcos));
+        Assert.Equal(["bat-e1", "bat-e2"], Ids(marcos[0].GetProperty("entregas")));
+        Assert.Equal(["bat-e4", "bat-e3"], Ids(marcos[1].GetProperty("entregas"))); // por prazo
+        Assert.Equal(["bat-e5", "bat-e6", "bat-e7", "bat-e8"], Ids(relatorio.GetProperty("proximosPeriodos")));
+
+        var resumo = relatorio.GetProperty("resumo");
+        Assert.Equal(1, resumo.GetProperty("entregasAprovadas").GetInt32());
+        Assert.Equal(4, resumo.GetProperty("totalEntregas").GetInt32());
+        Assert.Equal(1, resumo.GetProperty("entregasAtrasadas").GetInt32());
+        Assert.Equal(0, resumo.GetProperty("marcosConcluidos").GetInt32());
+        Assert.Equal(2, resumo.GetProperty("totalMarcos").GetInt32());
+        Assert.Equal(3, relatorio.GetProperty("pendencias").GetProperty("naoAprovadas").GetInt32());
+
+        var aprovada = marcos[0].GetProperty("entregas")[0];
+        Assert.Equal("carlos", aprovada.GetProperty("aprovacao").GetProperty("porId").GetString());
+    }
+
+    [Fact]
+    public async Task Relatorio_abre_para_a_empresa_do_projeto()
+    {
+        using var carlos = await ComoAsync("carlos");
+
+        await Ok(await carlos.Http.GetAsync("/api/projetos/baterias/relatorio"));
+    }
+
+    [Theory]
+    [InlineData("helena", "baterias")]  // representante de outra empresa
+    [InlineData("rafael", "corrosao")]  // pesquisador fora do projeto
+    [InlineData("marina", "nao-existe")]
+    public async Task Relatorio_de_projeto_que_a_pessoa_nao_enxerga_responde_404(string pessoa, string projeto)
+    {
+        using var cliente = await ComoAsync(pessoa);
+
+        var resposta = await cliente.Http.GetAsync($"/api/projetos/{projeto}/relatorio");
+
+        Esperado(HttpStatusCode.NotFound, resposta);
+        Assert.Equal("Você não tem acesso a este projeto ou ele não existe.", await ClienteRotta.MensagemAsync(resposta));
     }
 
     // ── Minhas entregas ──────────────────────────────────────────────────────────────────

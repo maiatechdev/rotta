@@ -13,10 +13,10 @@ import { Cabeca, Linha, Tabela, Td, Th } from '@/components/Tabela'
 import { TextoSecundario } from '@/components/TextoSecundario'
 import { TituloSecao } from '@/components/TituloSecao'
 import { Trilha } from '@/components/Trilha'
-import { entraNoPeriodo, estadoDoMarco, estaAtrasada } from '@/domain/estados'
-import type { Entrega, MarcoDetalhe, ProjetoDetalhe } from '@/domain/tipos'
-import { useProjeto } from '@/features/projetos/consultas'
-import { adicionarMeses, diasEntre, formatarData } from '@/lib/datas'
+import { estaAtrasada } from '@/domain/estados'
+import type { Entrega, MarcoDetalhe, Relatorio as DadosRelatorio } from '@/domain/tipos'
+import { useRelatorio } from '@/features/projetos/consultas'
+import { diasEntre, formatarData } from '@/lib/datas'
 import { formatarTamanho } from '@/lib/formato'
 import { caminhoProjeto } from '@/lib/rotas'
 import { Printer } from 'lucide-react'
@@ -25,30 +25,21 @@ import { useHoje } from '@/features/sessao/sessao'
 import { useNomes } from '@/lib/pessoas'
 import { useTituloAba } from '@/lib/useTituloAba'
 
-/** Prestação de contas semestral: o período termina na data da prestação e começa no máximo seis meses antes. */
-function periodoDoRelatorio(projeto: ProjetoDetalhe) {
-  const fim = projeto.proximaPrestacaoContas
-  const seisMeses = adicionarMeses(fim, -6)
-  return { inicio: seisMeses > projeto.inicio ? seisMeses : projeto.inicio, fim }
-}
-
 /** Dias entre o prazo e a aprovação. Zero ou menos quando foi no prazo ou não foi aprovada. */
 function diasAposOPrazo(entrega: Entrega): number {
   return entrega.aprovacao ? diasEntre(entrega.prazo, entrega.aprovacao.em) : 0
 }
 
-function Resumo({ projeto }: { projeto: ProjetoDetalhe }) {
-  const hoje = useHoje()
-  const entregas = projeto.marcos.flatMap((m) => m.entregas)
-  const evidencias = entregas.reduce((total, e) => total + e.evidencias.length, 0)
+/** Os números vêm do servidor, só das entregas que entram no período. */
+function Resumo({ resumo }: { resumo: DadosRelatorio['resumo'] }) {
   return (
     <ResumoNumeros
       itens={[
-        { rotulo: 'Entregas aprovadas', valor: `${entregas.filter((e) => e.estado === 'Aprovada').length} de ${entregas.length}` },
-        { rotulo: 'Evidências registradas', valor: String(evidencias) },
-        { rotulo: 'Marcos concluídos', valor: `${projeto.marcos.filter((m) => estadoDoMarco(m.entregas) === 'Concluído').length} de ${projeto.marcos.length}` },
-        { rotulo: 'Entregas atrasadas', valor: String(entregas.filter((e) => estaAtrasada(e, hoje)).length) },
-        { rotulo: 'Aprovadas após o prazo', valor: String(entregas.filter((e) => diasAposOPrazo(e) > 0).length) },
+        { rotulo: 'Entregas aprovadas', valor: `${resumo.entregasAprovadas} de ${resumo.totalEntregas}` },
+        { rotulo: 'Evidências registradas', valor: String(resumo.evidencias) },
+        { rotulo: 'Marcos concluídos', valor: `${resumo.marcosConcluidos} de ${resumo.totalMarcos}` },
+        { rotulo: 'Entregas atrasadas', valor: String(resumo.entregasAtrasadas) },
+        { rotulo: 'Aprovadas após o prazo', valor: String(resumo.aprovadasAposPrazo) },
       ]}
     />
   )
@@ -158,17 +149,16 @@ function SecaoMarco({ marco, codigos }: { marco: MarcoDetalhe; codigos: Map<stri
   )
 }
 
-function Pendencias({ projeto }: { projeto: ProjetoDetalhe }) {
-  const abertas = projeto.marcos.flatMap((m) => m.entregas).filter((e) => e.estado !== 'Aprovada')
-  if (abertas.length === 0) return null
-  const semEvidencia = abertas.filter((e) => e.evidencias.length === 0).length
+function Pendencias({ pendencias }: { pendencias: DadosRelatorio['pendencias'] }) {
+  const { naoAprovadas, semEvidencia } = pendencias
+  if (naoAprovadas === 0) return null
   return (
     <section aria-labelledby="pendencias">
       <TituloSecao id="pendencias" espaco="curto">
         Pendências para a prestação de contas
       </TituloSecao>
       <p className="m-0">
-        {abertas.length} {abertas.length === 1 ? 'entrega ainda não foi aprovada' : 'entregas ainda não foram aprovadas'}
+        {naoAprovadas} {naoAprovadas === 1 ? 'entrega ainda não foi aprovada' : 'entregas ainda não foram aprovadas'}
         {semEvidencia > 0 && `; ${semEvidencia} ${semEvidencia === 1 ? 'está' : 'estão'} sem evidência registrada`}.
       </p>
     </section>
@@ -176,36 +166,33 @@ function Pendencias({ projeto }: { projeto: ProjetoDetalhe }) {
 }
 
 /** O que ainda não entra neste período aparece à parte, sem contar como pendência. */
-function ProximosPeriodos({ marcos }: { marcos: MarcoDetalhe[] }) {
-  if (marcos.length === 0) return null
+function ProximosPeriodos({ entregas }: { entregas: DadosRelatorio['proximosPeriodos'] }) {
+  if (entregas.length === 0) return null
   return (
     <section aria-labelledby="proximos-periodos" className="break-inside-avoid-page">
       <TituloSecao id="proximos-periodos" espaco="curto">
         Próximos períodos
       </TituloSecao>
       <Lista variante="densa">
-        {marcos.flatMap((m) =>
-          m.entregas.map((e) => (
-            <ItemLista key={e.id} disposicao="par">
-              <span>
-                Marco {m.ordem}: {e.titulo}
-              </span>
-              <TextoSecundario as="span" tamanho="pequeno" numeros>
-                prazo {formatarData(e.prazo)}
-              </TextoSecundario>
-            </ItemLista>
-          )),
-        )}
+        {entregas.map((e) => (
+          <ItemLista key={e.id} disposicao="par">
+            <span>
+              Marco {e.marcoOrdem}: {e.titulo}
+            </span>
+            <TextoSecundario as="span" tamanho="pequeno" numeros>
+              prazo {formatarData(e.prazo)}
+            </TextoSecundario>
+          </ItemLista>
+        ))}
       </Lista>
     </section>
   )
 }
 
 export function Relatorio() {
-  const hoje = useHoje()
   const { projetoId = '' } = useParams()
-  const consulta = useProjeto(projetoId)
-  useTituloAba(consulta.data ? `Relatório · ${consulta.data.nome}` : 'Relatório do período')
+  const consulta = useRelatorio(projetoId)
+  useTituloAba(consulta.data ? `Relatório · ${consulta.data.projeto.nome}` : 'Relatório do período')
 
   return (
     <PorConsulta
@@ -217,21 +204,17 @@ export function Relatorio() {
         </>
       }
       consulta={consulta}
-      vazio={(p) => p.marcos.every((m) => m.entregas.length === 0)}
+      vazio={(r) => r.marcos.length === 0 && r.proximosPeriodos.length === 0}
       estadoVazio={{
         titulo: 'Sem entregas para o relatório',
         orientacao: 'O relatório sai das entregas e evidências registradas. Registre as primeiras entregas do projeto.',
       }}
     >
-      {(projeto) => {
-        const periodo = periodoDoRelatorio(projeto)
-        const separar = (dentro: boolean) =>
-          projeto.marcos
-            .map((m) => ({ ...m, entregas: m.entregas.filter((e) => entraNoPeriodo(e, periodo.fim) === dentro) }))
-            .filter((m) => m.entregas.length > 0)
-        const doPeriodo = { ...projeto, marcos: separar(true) }
+      {(relatorio) => {
+        const { projeto, periodo } = relatorio
+        // Evidência sempre entra no período, então numerar as do relatório numera todas as do projeto.
         const codigos = new Map(
-          projeto.marcos.flatMap((m) => m.entregas.flatMap((e) => e.evidencias)).map((ev, i) => [ev.id, `E-${String(i + 1).padStart(2, '0')}`] as const),
+          relatorio.marcos.flatMap((m) => m.entregas.flatMap((e) => e.evidencias)).map((ev, i) => [ev.id, `E-${String(i + 1).padStart(2, '0')}`] as const),
         )
         return (
           <>
@@ -259,7 +242,7 @@ export function Relatorio() {
                 origem={`Instituto de Tecnologia Exemplo · Relatório do período para ${projeto.financiador}`}
                 titulo={projeto.nome}
                 codigo={`${projeto.id.slice(0, 3).toUpperCase()}-${projeto.inicio.slice(0, 4)}`}
-                geradoEm={formatarData(hoje)}
+                geradoEm={formatarData(relatorio.geradoEm)}
                 dados={
                   <>
                     Empresa parceira: {projeto.empresaNome} · Período:{' '}
@@ -270,12 +253,12 @@ export function Relatorio() {
                   </>
                 }
               />
-              <Resumo projeto={doPeriodo} />
-              {doPeriodo.marcos.map((marco) => (
+              <Resumo resumo={relatorio.resumo} />
+              {relatorio.marcos.map((marco) => (
                 <SecaoMarco key={marco.id} marco={marco} codigos={codigos} />
               ))}
-              <Pendencias projeto={doPeriodo} />
-              <ProximosPeriodos marcos={separar(false)} />
+              <Pendencias pendencias={relatorio.pendencias} />
+              <ProximosPeriodos entregas={relatorio.proximosPeriodos} />
             </FolhaDocumento>
           </>
         )

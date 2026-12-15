@@ -225,3 +225,25 @@ export interface VisaoGeral {
   proximosPrazos: Array<{ entrega: Entrega; projetoNome: string }>
   atividade: EventoHistorico[]
 }
+
+/** Relatório do período (T8), montado no servidor (#62). */
+export interface Relatorio {
+  projeto: ProjetoResumo
+  periodo: { inicio: DataISO; fim: DataISO }
+  geradoEm: DataISO
+  /** Números só das entregas que entram no período. */
+  resumo: {
+    entregasAprovadas: number
+    totalEntregas: number
+    evidencias: number
+    marcosConcluidos: number
+    totalMarcos: number
+    entregasAtrasadas: number
+    aprovadasAposPrazo: number
+  }
+  /** Marcos com entrega no período, só com essas entregas; o estado do marco considera todas. */
+  marcos: MarcoDetalhe[]
+  pendencias: { naoAprovadas: number; semEvidencia: number }
+  /** O que ainda não entra neste período, à parte, sem contar como pendência. */
+  proximosPeriodos: Array<{ id: string; marcoOrdem: number; titulo: string; prazo: DataISO }>
+}

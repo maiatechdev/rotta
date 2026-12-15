@@ -95,3 +95,28 @@ public sealed record VisaoGeralDto(
 
 /// <param name="MotivoDevolucao">Só na entrega devolvida: o que a empresa pediu, para a lista já dizer o que refazer (#40).</param>
 public sealed record EntregaPessoalDto(string Id, string Titulo, string ProjetoId, string ProjetoNome, string Estado, string Prazo, string? MotivoDevolucao);
+
+// ── Relatório do período (#62) ───────────────────────────────────────────────────────────
+
+public sealed record PeriodoDto(string Inicio, string Fim);
+
+public sealed record ResumoRelatorioDto(
+    int EntregasAprovadas, int TotalEntregas, int Evidencias, int MarcosConcluidos, int TotalMarcos, int EntregasAtrasadas, int AprovadasAposPrazo);
+
+public sealed record PendenciasRelatorioDto(int NaoAprovadas, int SemEvidencia);
+
+/// <summary>Entrega que ainda não entra no período: aparece à parte, sem contar como pendência.</summary>
+public sealed record EntregaFuturaDto(string Id, int MarcoOrdem, string Titulo, string Prazo);
+
+/// <summary>
+/// Relatório do período montado no servidor: só as entregas que entram no período, com evidências e
+/// aprovações, os números do resumo e o que fica para os próximos períodos.
+/// </summary>
+public sealed record RelatorioDto(
+    ProjetoResumoDto Projeto,
+    PeriodoDto Periodo,
+    string GeradoEm,
+    ResumoRelatorioDto Resumo,
+    IReadOnlyList<MarcoDetalheDto> Marcos,
+    PendenciasRelatorioDto Pendencias,
+    IReadOnlyList<EntregaFuturaDto> ProximosPeriodos);

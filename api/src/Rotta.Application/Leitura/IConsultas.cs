@@ -16,6 +16,9 @@ public interface IConsultas
 
     Task<ProjetoDetalheDto?> ProjetoAsync(string id, CancellationToken ct);
 
+    /// <summary>Relatório do período (#62). Quem enxerga o projeto; nulo quando não enxerga.</summary>
+    Task<RelatorioDto?> RelatorioAsync(string projetoId, CancellationToken ct);
+
     Task<EntregaDto?> EntregaAsync(string id, CancellationToken ct);
 
     Task<IReadOnlyList<EntregaPessoalDto>> MinhasEntregasAsync(CancellationToken ct);
