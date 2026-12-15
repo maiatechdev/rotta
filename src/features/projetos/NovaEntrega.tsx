@@ -38,6 +38,9 @@ export function NovaEntrega({ projeto, marco, aberto, onFechar, devolverFoco }: 
     resolver: zodResolver(esquema),
     mode: 'onTouched',
     values: { titulo: '', descricao: '', responsavelId: pesquisadores[0]?.id ?? '', prazo: marco.prazo },
+    // Os valores iniciais vêm do projeto, que pode ser recarregado com o painel aberto: o que a
+    // pessoa já digitou não pode sumir.
+    resetOptions: { keepDirtyValues: true },
   })
   const { errors } = formState
 

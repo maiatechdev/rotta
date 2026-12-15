@@ -128,6 +128,29 @@ test('a gestora cadastra uma entrega e escolhe a responsável', async ({ page })
   await expect(page.getByText(titulo).first()).toBeVisible()
 })
 
+test('o título digitado não some quando a lista de pessoas chega depois', async ({ page }) => {
+  // Rede lenta (como na Render): a lista de pesquisadores chega com o painel já preenchido.
+  let liberar = () => {}
+  const liberada = new Promise<void>((resolver) => (liberar = resolver))
+  await page.route('**/api/pessoas', async (rota) => {
+    await liberada
+    await rota.continue()
+  })
+  await entrar(page, 'marina')
+  await page.goto('/projetos/soldas')
+  await page.getByRole('button', { name: 'Nova entrega' }).click()
+  const titulo = `Relatório de porosidade ${sufixo}`
+  await page.getByLabel('Título').fill(titulo)
+
+  liberar()
+  await expect(page.getByLabel('Responsável').locator('option', { hasText: 'Júlia Barreto' })).toBeAttached()
+  await expect(page.getByLabel('Título')).toHaveValue(titulo)
+  await page.getByLabel('Responsável').selectOption({ label: 'Júlia Barreto' })
+  const envio = page.waitForResponse((r) => r.url().endsWith('/api/projetos/soldas/entregas'))
+  await page.getByRole('button', { name: 'Criar entrega' }).click()
+  expect((await envio).status()).toBe(201)
+})
+
 test('a gestora cria um projeto pelo assistente', async ({ page }) => {
   await entrar(page, 'marina')
   await page.goto('/projetos/novo')
