@@ -17,7 +17,9 @@ export async function entrar(page: Page, pessoa: keyof typeof EMAIL): Promise<vo
   await page.getByLabel('E-mail').fill(EMAIL[pessoa])
   await page.getByLabel('Senha').fill(SENHA)
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
-  await expect(page).not.toHaveURL(/\/entrar/)
+  // No site publicado, o primeiro login da rodada é lento: a API na Render (0,1 CPU) ainda está
+  // aquecendo e a verificação da senha pesa. O botão fica em "Entrando" por mais de 5 segundos.
+  await expect(page).not.toHaveURL(/\/entrar/, { timeout: process.env.E2E_URL ? 30_000 : 5_000 })
 }
 
 /**
