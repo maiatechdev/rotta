@@ -13,10 +13,12 @@ interface Props {
   className?: string
 }
 
-/** Progresso em segmentos de chevron, para contagens pequenas (marcos, entregas do período). */
+/**
+ * Progresso em segmentos de chevron, para contagens pequenas (marcos, entregas do período).
+ * O segmento cheio é o chevron azul; o vazio é uma linha fina em `line-strong`. Cheio e vazio se
+ * distinguem pela forma, não só pela cor, e a linha tem 3:1 contra o fundo nos dois temas (#38).
+ */
 export function SegmentosChevron({ valor, total, rotulo, pesos, decorativo = false, className }: Props) {
-  const cheio = 'bg-apoio-forte'
-  const vazio = 'bg-line'
   return (
     <div
       role={decorativo ? undefined : 'progressbar'}
@@ -31,9 +33,15 @@ export function SegmentosChevron({ valor, total, rotulo, pesos, decorativo = fal
         <span
           key={i}
           aria-hidden
-          style={{ clipPath: formaChevron(5, i === 0), flex: pesos ? `${pesos[i] ?? 1} 1 0` : undefined }}
-          className={cn('h-3 min-w-3', !pesos && 'flex-1', i < valor ? cheio : vazio)}
-        />
+          style={{ flex: pesos ? `${pesos[i] ?? 1} 1 0` : undefined }}
+          className={cn('flex h-3 min-w-3 items-center', !pesos && 'flex-1')}
+        >
+          {i < valor ? (
+            <span style={{ clipPath: formaChevron(5, i === 0) }} className="h-full w-full bg-apoio-forte" />
+          ) : (
+            <span data-vazio className="h-0.5 w-full rounded-sm bg-line-strong" />
+          )}
+        </span>
       ))}
     </div>
   )
