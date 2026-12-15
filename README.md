@@ -1,13 +1,53 @@
-# Rotta · protótipo
+# Rotta · MVP
 
 PD&I no rumo, do contrato à prestação de contas.
 
-Protótipo navegável da Rotta, com dados fictícios em memória e sem backend. Ele serve para validar as telas com o SENAI CIMATEC, fixar a direção visual e virar o front do MVP.
-**No ar:** https://rotta-phi-inky.vercel.app (dados fictícios, sem login da Vercel). Cada envio para o `main` atualiza esse endereço.
+Workspace compartilhado entre ICTs e empresas parceiras para projetos de PD&I: cada projeto anda por marcos, cada marco guarda as evidências do que foi entregue, e a empresa aprova ou devolve cada entrega.
+- **Front:** React.
+- **API:** ASP.NET Core (.NET 10).
+- **Banco:** PostgreSQL.
+- **Sessão:** cookie, sem token no navegador.
+
+Todos os dados são fictícios.
+
+**No ar:**
+- https://rotta-phi-inky.vercel.app: API e banco reais.
+- https://rotta-plano-b.vercel.app: plano B da banca, com a API simulada no navegador.
+
+Cada envio para a `main` atualiza os dois.
+
+## Primeira vez: do zero ao fluxo da demo
+
+Precisa de:
+- **Node 22** ou mais novo;
+- **SDK do .NET 10**;
+- **Docker** (Docker Desktop no Windows e no macOS).
+
+```bash
+git clone https://github.com/maiatechdev/rotta.git && cd rotta
+npm install
+
+# 1. Banco local (PostgreSQL 17, porta 5432)
+docker compose up -d
+
+# 2. API (em outro terminal)
+cd api
+dotnet tool restore
+dotnet dev-certs https --trust     # certificado HTTPS de desenvolvimento, só na primeira vez
+dotnet user-secrets set "ConnectionStrings:Rotta" "Host=localhost;Port=5432;Database=rotta;Username=rotta;Password=rotta_local" --project src/Rotta.Api
+dotnet run --project src/Rotta.Api --launch-profile https
+
+# 3. Front (de volta à raiz)
+npm run dev
+```
+
+Abra http://localhost:5173 e use **Entrar como Marina**. A API aplica as migrations e o seed ao subir. A senha de todas as contas fictícias é `rotta2026`.
+
+**Sem .NET nem Docker:** `npm run dev:simulada` roda só o front, com a API simulada no navegador.
 
 ## Como rodar
 
-Precisa de Node 22 ou mais novo.
+Detalhes de cada parte.
 
 ```bash
 npm install
@@ -34,7 +74,7 @@ Outros comandos:
 | `npm run lint` | Roda o oxlint |
 | `npm run preview` | Serve a versão de produção localmente |
 
-### Backend (API, em construção no MVP)
+### Backend (API)
 
 Precisa do SDK do .NET 10 e do Docker.
 
@@ -135,8 +175,9 @@ No front da banca, as variáveis da Vercel são `VITE_MODO_DEMO=true` e `VITE_SE
 
 **Testes contra o ambiente publicado:** `E2E_URL=https://<endereço-da-vercel> npm run e2e`. Eles mudam os dados, então reinicie a demonstração depois.
 
-Antes de enviar para o `main`, rode `npm run build`.
-- Mapa do código: `graphify update .` gera `graphify-out/` (fora do repositório).
+Antes de enviar para a `main`, rode `npm run build`.
+
+**Mapa do código.** `graphify update .` gera o grafo em `graphify-out/`. A pasta fica fora do repositório; o resumo `GRAPH_REPORT.md` mostra os módulos e as ligações principais.
 
 ## Estrutura
 
@@ -150,16 +191,28 @@ src/
   styles/          tokens.css (direção Trajetória) e Tailwind
 ```
 
-A API simulada (`src/mocks/handlers.ts`) tem a mesma forma da API futura. No MVP, `src/mocks/` sai e `src/lib/api.ts` aponta para o ASP.NET.
+A API simulada (`src/mocks/handlers.ts`) tem a mesma forma da API real (`docs/api/openapi.yaml`). Ela só entra com `VITE_API_SIMULADA=true`, para desenvolver sem backend e como plano B da banca.
 
-## Documentação de design
+## Documentação
 
-- `PRODUCT.md`: contexto de produto
-- `docs/design/direcao-visual.md`: tokens, tipografia e estados
-- `docs/design/referencias.md`: referências por tipo de tela
-- `docs/design/componentes.md`: componentes compartilhados
-- `docs/diario/`: diário de cada sessão
+- `PRODUCT.md`: contexto de produto.
+- `docs/api/openapi.yaml`: contrato da API.
+- `docs/adr/`: decisões de arquitetura:
+  - banco e arquivos no Supabase;
+  - sessão em cookie e `SameSite`;
+  - hospedagem da API.
+- `docs/lgpd.md`: dados pessoais guardados, para quê, onde e por quanto tempo.
+- `docs/design/`:
+  - direção visual;
+  - referências;
+  - componentes compartilhados.
+- `docs/diario/`: diário de cada sessão.
 
 ## Stack
 
-React, Vite, TypeScript estrito, React Router, TanStack Query, MSW, React Hook Form com Zod, Tailwind CSS 4, Radix UI e Lucide.
+- **Front:** React, Vite, TypeScript estrito, React Router, TanStack Query, MSW, React Hook Form com Zod, Tailwind CSS 4, Radix UI e Lucide.
+- **Backend:**
+  - ASP.NET Core (.NET 10), com ASP.NET Core Identity;
+  - EF Core com Npgsql, sobre PostgreSQL 17;
+  - testes com xUnit e Testcontainers.
+- **Ponta a ponta:** Playwright com axe-core.
