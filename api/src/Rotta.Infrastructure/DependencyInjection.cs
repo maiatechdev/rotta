@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.Extensions.Configuration;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -42,6 +43,13 @@ public static class DependencyInjection
             .UseNpgsql(StringDeConexao(configuracao.GetConnectionString("Rotta")),
                 npgsql => npgsql.MigrationsHistoryTable("__ef_migracoes"))
             .UseSnakeCaseNamingConvention());
+
+        // Chaves que cifram o cookie de sessão e o token antiforgery, guardadas no PostgreSQL. Na Render
+        // o disco do contêiner some a cada reinício; com as chaves lá, todo mundo voltaria para Entrar (#90).
+        // O nome fixo faz as chaves valerem entre versões publicadas da API.
+        services.AddDataProtection()
+            .SetApplicationName("rotta")
+            .PersistKeysToDbContext<RottaDbContext>();
 
         // Contas do ASP.NET Core Identity. O cookie de sessão é configurado em Rotta.Api.
         services
