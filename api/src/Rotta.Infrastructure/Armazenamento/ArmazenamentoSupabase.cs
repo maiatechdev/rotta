@@ -13,7 +13,8 @@ public sealed class ArmazenamentoSupabase(HttpClient http, string bucket) : IArm
 {
     public async Task GravarAsync(string chave, Stream conteudo, string tipoConteudo, CancellationToken ct)
     {
-        using var corpo = new StreamContent(conteudo);
+        // O stream é de quem chamou: o StreamContent o fecharia ao ser descartado.
+        using var corpo = new StreamContent(new FluxoSemFechar(conteudo));
         corpo.Headers.ContentType = MediaTypeHeaderValue.Parse(tipoConteudo);
         using var requisicao = new HttpRequestMessage(HttpMethod.Post, Rota(chave)) { Content = corpo };
         requisicao.Headers.Add("x-upsert", "false"); // a chave é nova: nunca sobrescreve
