@@ -122,7 +122,7 @@ function Acoes({
 
   if (usuario.papel === 'RepresentanteEmpresa') {
     return permitido.empresaDecide ? (
-      <DecisaoDaEmpresa entregaId={entrega.id} onDecidida={onDecidida} />
+      <DecisaoDaEmpresa entrega={entrega} onDecidida={onDecidida} />
     ) : (
       <VazioSecao>{entrega.estado === 'Aprovada' ? 'Você já aprovou esta entrega.' : 'Esta entrega ainda não foi enviada para a sua aprovação.'}</VazioSecao>
     )
