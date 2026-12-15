@@ -105,6 +105,57 @@ public sealed class Consultas(RottaDbContext db, IContextoUsuario contexto, IRel
         return new ProjetoDetalheDto(Resumir(projeto, entregas, empresas), marcos, participantes, historico.Select(Mapeamento.Evento).ToList());
     }
 
+    public async Task<RelatorioDto?> RelatorioAsync(string projetoId, CancellationToken ct)
+    {
+        var projeto = await db.Projetos.AsNoTracking()
+            .Include(p => p.Marcos)
+            .Include(p => p.Participacoes)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(p => p.Id == projetoId, ct);
+        if (projeto is null) return null;
+
+        var entregas = await EntregasAsync([projeto.Id], ct);
+        var empresas = await NomesDasEmpresasAsync([projeto], ct);
+        var periodo = PeriodoRelatorio.De(projeto);
+
+        var marcos = new List<MarcoDetalheDto>();
+        var proximos = new List<EntregaFuturaDto>();
+        var concluidos = 0;
+        foreach (var m in projeto.Marcos.OrderBy(m => m.Ordem))
+        {
+            var doMarco = entregas.Where(e => e.MarcoId == m.Id).OrderBy(e => e.Prazo).ThenBy(e => e.Id).ToList();
+            var dentro = doMarco.Where(periodo.Inclui).ToList();
+            proximos.AddRange(doMarco.Where(e => !periodo.Inclui(e)).Select(e => new EntregaFuturaDto(e.Id, m.Ordem, e.Titulo, Mapeamento.Iso(e.Prazo))));
+            if (dentro.Count == 0) continue;
+            // O selo do marco olha todas as entregas dele; o resumo conta só o que entra no período.
+            marcos.Add(new MarcoDetalheDto(m.Id, m.ProjetoId, m.Ordem, m.Titulo, Mapeamento.Iso(m.Prazo),
+                Rotulos.EstadoMarco[Marco.EstadoDe(doMarco.Select(e => e.Estado))],
+                dentro.Select(Mapeamento.Entrega).ToList()));
+            if (Marco.EstadoDe(dentro.Select(e => e.Estado)) == EstadoMarco.Concluido) concluidos++;
+        }
+
+        var doPeriodo = entregas.Where(periodo.Inclui).ToList();
+        bool AprovadaAposOPrazo(Entrega e) =>
+            e.Estado == EstadoEntrega.Aprovada && e.DecisaoVigente is { } d && string.CompareOrdinal(Mapeamento.Dia(d.Em), Mapeamento.Iso(e.Prazo)) > 0;
+        var abertas = doPeriodo.Where(e => e.Estado != EstadoEntrega.Aprovada).ToList();
+
+        return new RelatorioDto(
+            Resumir(projeto, entregas, empresas),
+            new PeriodoDto(Mapeamento.Iso(periodo.Inicio), Mapeamento.Iso(periodo.Fim)),
+            Mapeamento.Iso(Hoje),
+            new ResumoRelatorioDto(
+                doPeriodo.Count(e => e.Estado == EstadoEntrega.Aprovada),
+                doPeriodo.Count,
+                doPeriodo.Sum(e => e.Evidencias.Count),
+                concluidos,
+                marcos.Count,
+                doPeriodo.Count(e => e.EstaAtrasada(Hoje)),
+                doPeriodo.Count(AprovadaAposOPrazo)),
+            marcos,
+            new PendenciasRelatorioDto(abertas.Count, abertas.Count(e => e.Evidencias.Count == 0)),
+            proximos);
+    }
+
     public async Task<EntregaDto?> EntregaAsync(string id, CancellationToken ct)
     {
         var entrega = await ComFilhos(db.Entregas.AsNoTracking()).FirstOrDefaultAsync(e => e.Id == id, ct);

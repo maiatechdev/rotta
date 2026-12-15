@@ -1,5 +1,5 @@
 import type { DataISO, Entrega, EstadoEntrega, EstadoMarco } from './tipos'
-import { diasEntre } from '@/lib/datas'
+import { adicionarMeses, diasEntre } from '@/lib/datas'
 
 /** Prazo vencido e entrega ainda não aprovada. */
 export function estaAtrasada(entrega: Pick<Entrega, 'estado' | 'prazo'>, hoje: DataISO): boolean {
@@ -9,6 +9,16 @@ export function estaAtrasada(entrega: Pick<Entrega, 'estado' | 'prazo'>, hoje: D
 /** Entra na prestação de contas o que vence até o fim do período ou já tem evidência registrada. */
 export function entraNoPeriodo(entrega: Pick<Entrega, 'prazo' | 'evidencias'>, fimDoPeriodo: DataISO): boolean {
   return entrega.prazo <= fimDoPeriodo || entrega.evidencias.length > 0
+}
+
+/**
+ * Período da prestação de contas: termina na próxima prestação e começa no máximo seis meses antes,
+ * sem passar do início do projeto. O servidor tem a mesma regra (PeriodoRelatorio); esta serve ao mock.
+ */
+export function periodoDoRelatorio(projeto: { inicio: DataISO; proximaPrestacaoContas: DataISO }): { inicio: DataISO; fim: DataISO } {
+  const fim = projeto.proximaPrestacaoContas
+  const seisMeses = adicionarMeses(fim, -6)
+  return { inicio: seisMeses > projeto.inicio ? seisMeses : projeto.inicio, fim }
 }
 
 /** O estado de um marco é derivado das entregas. */

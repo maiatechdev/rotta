@@ -18,6 +18,7 @@ import {
   obterEntrega,
   obterPessoa,
   obterProjeto,
+  obterRelatorio,
   registrarEvidencia,
   visaoGeral,
 } from './banco'
@@ -165,6 +166,17 @@ export const handlers = [
       })
     }
     return HttpResponse.json(projeto)
+  }),
+
+  http.get('/api/projetos/:id/relatorio', async ({ request, params }) => {
+    const simulado = await simular(request)
+    if (simulado === 'erro') return erro500()
+    const usuario = usuarioDe(request)
+    if (!usuario) return naoAutenticado()
+    const relatorio = obterRelatorio(String(params.id), usuario)
+    if (!relatorio) return naoEncontrado('Você não tem acesso a este projeto ou ele não existe.')
+    if (simulado === 'vazio') return HttpResponse.json({ ...relatorio, marcos: [], proximosPeriodos: [] })
+    return HttpResponse.json(relatorio)
   }),
 
   http.get('/api/entregas/:id', async ({ request, params }) => {

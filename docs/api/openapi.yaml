@@ -214,10 +214,7 @@ paths:
     get:
       tags: [Projetos]
       operationId: obterProjeto
-      summary: Workspace do projeto (T4 e T7), também base do relatório (T8)
-      description: |
-        O relatório do período é montado a partir desta resposta. Se a regra do período (issue #41)
-        exigir uma rota própria, ela entra pela issue #62.
+      summary: Workspace do projeto (T4 e T7)
       parameters:
         - $ref: '#/components/parameters/ProjetoId'
       responses:
@@ -227,6 +224,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProjetoDetalhe'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+
+  /api/projetos/{projetoId}/relatorio:
+    get:
+      tags: [Projetos]
+      operationId: obterRelatorio
+      summary: Relatório do período (T8), montado no servidor
+      description: |
+        O período termina na próxima prestação de contas e começa no máximo seis meses antes, sem
+        passar do início do projeto. Entra a entrega que vence até o fim do período ou já tem
+        evidência (regra provisória, `docs/adr/2026-12-15-regra-do-periodo.md`, issue #41). O resto
+        sai em `proximosPeriodos`. Quem enxerga o projeto acessa; os outros recebem `404`.
+      parameters:
+        - $ref: '#/components/parameters/ProjetoId'
+      responses:
+        '200':
+          description: Relatório do período.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relatorio'
         '401':
           $ref: '#/components/responses/NaoAutenticado'
         '404':
@@ -1170,6 +1191,69 @@ components:
         comentario:
           type: string
           description: Opcional para aprovar (pode ser vazio). Obrigatório para devolver.
+
+    Relatorio:
+      type: object
+      required: [projeto, periodo, geradoEm, resumo, marcos, pendencias, proximosPeriodos]
+      properties:
+        projeto:
+          $ref: '#/components/schemas/ProjetoResumo'
+        periodo:
+          type: object
+          required: [inicio, fim]
+          properties:
+            inicio:
+              $ref: '#/components/schemas/DataISO'
+            fim:
+              $ref: '#/components/schemas/DataISO'
+        geradoEm:
+          $ref: '#/components/schemas/DataISO'
+        resumo:
+          type: object
+          description: Números só das entregas que entram no período.
+          required: [entregasAprovadas, totalEntregas, evidencias, marcosConcluidos, totalMarcos, entregasAtrasadas, aprovadasAposPrazo]
+          properties:
+            entregasAprovadas:
+              type: integer
+            totalEntregas:
+              type: integer
+            evidencias:
+              type: integer
+            marcosConcluidos:
+              type: integer
+            totalMarcos:
+              type: integer
+            entregasAtrasadas:
+              type: integer
+            aprovadasAposPrazo:
+              type: integer
+        marcos:
+          type: array
+          description: Marcos com pelo menos uma entrega no período, só com essas entregas. O estado do marco considera todas as entregas dele.
+          items:
+            $ref: '#/components/schemas/MarcoDetalhe'
+        pendencias:
+          type: object
+          required: [naoAprovadas, semEvidencia]
+          properties:
+            naoAprovadas:
+              type: integer
+            semEvidencia:
+              type: integer
+        proximosPeriodos:
+          type: array
+          items:
+            type: object
+            required: [id, marcoOrdem, titulo, prazo]
+            properties:
+              id:
+                type: string
+              marcoOrdem:
+                type: integer
+              titulo:
+                type: string
+              prazo:
+                $ref: '#/components/schemas/DataISO'
 
     EntregaPessoal:
       type: object

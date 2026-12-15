@@ -26,6 +26,11 @@ public static class LeituraEndpoints
                 ? Results.Ok(projeto)
                 : Problemas.Com(StatusCodes.Status404NotFound, "Você não tem acesso a este projeto ou ele não existe."));
 
+        app.MapGet("/api/projetos/{projetoId}/relatorio", async (string projetoId, IConsultas consultas, CancellationToken ct) =>
+            await consultas.RelatorioAsync(projetoId, ct) is { } relatorio
+                ? Results.Ok(relatorio)
+                : Problemas.Com(StatusCodes.Status404NotFound, "Você não tem acesso a este projeto ou ele não existe."));
+
         app.MapGet("/api/entregas/{entregaId}", async (string entregaId, IConsultas consultas, CancellationToken ct) =>
             await consultas.EntregaAsync(entregaId, ct) is { } entrega
                 ? Results.Ok(entrega)

@@ -58,7 +58,7 @@ public class Entrega
 
     /// <summary>
     /// Entra na prestação de contas o que vence até o fim do período ou já tem evidência.
-    /// Regra a confirmar na issue #41 antes de o endpoint do relatório ser fechado.
+    /// Regra provisória, mantida por decisão de 15/12/2026 até a validação com os financiadores (#41).
     /// </summary>
     public bool EntraNoPeriodo(DateOnly fimDoPeriodo) => Prazo <= fimDoPeriodo || _evidencias.Count > 0;
 

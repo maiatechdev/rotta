@@ -1,4 +1,4 @@
-import { entraNoPeriodo, estadoDoMarco, estaAtrasada } from '@/domain/estados'
+import { entraNoPeriodo, estadoDoMarco, estaAtrasada, periodoDoRelatorio } from '@/domain/estados'
 import type {
   Entrega,
   EventoHistorico,
@@ -15,6 +15,7 @@ import type {
   Projeto,
   ProjetoDetalhe,
   ProjetoResumo,
+  Relatorio,
   StatusProjeto,
   VisaoGeral,
 } from '@/domain/tipos'
@@ -107,6 +108,37 @@ export function obterProjeto(id: string, usuario: Pessoa): ProjetoDetalhe | unde
       }),
     participantes: PESSOAS.filter((p) => projeto.participantesIds.includes(p.id)),
     historico: estado.historico.filter((h) => h.projetoId === id).sort((a, b) => b.em.localeCompare(a.em)),
+  }
+}
+
+/** Relatório do período, com as mesmas regras do servidor (Consultas.RelatorioAsync). */
+export function obterRelatorio(id: string, usuario: Pessoa): Relatorio | undefined {
+  const detalhe = obterProjeto(id, usuario)
+  if (!detalhe) return undefined
+  const { marcos: todos, participantes: _p, historico: _h, ...projeto } = detalhe
+  const periodo = periodoDoRelatorio(projeto)
+  const dentro = (e: Entrega) => entraNoPeriodo(e, periodo.fim)
+  const marcos = todos.map((m) => ({ ...m, entregas: m.entregas.filter(dentro) })).filter((m) => m.entregas.length > 0)
+  const doPeriodo = marcos.flatMap((m) => m.entregas)
+  const abertas = doPeriodo.filter((e) => e.estado !== 'Aprovada')
+  return {
+    projeto,
+    periodo,
+    geradoEm: HOJE_DEMO,
+    resumo: {
+      entregasAprovadas: doPeriodo.filter((e) => e.estado === 'Aprovada').length,
+      totalEntregas: doPeriodo.length,
+      evidencias: doPeriodo.reduce((t, e) => t + e.evidencias.length, 0),
+      marcosConcluidos: marcos.filter((m) => estadoDoMarco(m.entregas) === 'Concluído').length,
+      totalMarcos: marcos.length,
+      entregasAtrasadas: doPeriodo.filter((e) => estaAtrasada(e, HOJE_DEMO)).length,
+      aprovadasAposPrazo: doPeriodo.filter((e) => e.aprovacao && e.aprovacao.em > e.prazo).length,
+    },
+    marcos,
+    pendencias: { naoAprovadas: abertas.length, semEvidencia: abertas.filter((e) => e.evidencias.length === 0).length },
+    proximosPeriodos: todos.flatMap((m) =>
+      m.entregas.filter((e) => !dentro(e)).map((e) => ({ id: e.id, marcoOrdem: m.ordem, titulo: e.titulo, prazo: e.prazo })),
+    ),
   }
 }
 

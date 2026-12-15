@@ -1,4 +1,4 @@
-import type { Entrega, EntregaPessoal, Financiador, NovaEntrega, NovoProjeto, Projeto, ProjetoDetalhe, ProjetoResumo, StatusProjeto, VisaoGeral } from '@/domain/tipos'
+import type { Entrega, EntregaPessoal, Financiador, NovaEntrega, NovoProjeto, Projeto, ProjetoDetalhe, ProjetoResumo, Relatorio, StatusProjeto, VisaoGeral } from '@/domain/tipos'
 import { api } from '@/lib/api'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -39,6 +39,11 @@ export function useMinhasEntregas(ativo: boolean) {
 
 export function useProjeto(id: string) {
   return useQuery({ queryKey: ['projeto', id], queryFn: () => api.get<ProjetoDetalhe>(`/api/projetos/${id}`) })
+}
+
+/** Relatório do período (#62). A chave começa com 'projeto': recarrega junto quando uma entrega muda. */
+export function useRelatorio(id: string) {
+  return useQuery({ queryKey: ['projeto', id, 'relatorio'], queryFn: () => api.get<Relatorio>(`/api/projetos/${id}/relatorio`) })
 }
 
 export function useEntrega(id: string) {
