@@ -103,8 +103,30 @@ test('4. Carlos abre o arquivo e aprova com comentário', async ({ page }) => {
 
   await page.getByLabel('Comentário da decisão').fill(COMENTARIO)
   await semViolacoesDeAcessibilidade(page, 'Entrega (empresa)')
-  await page.getByRole('button', { name: 'Aprovar entrega' }).click()
+  // Aprovar pede confirmação (#34): o primeiro clique não decide nada.
+  let decisoes = 0
+  page.on('request', (r) => {
+    if (r.url().endsWith('/decisao')) decisoes++
+  })
+  const aprovar = page.getByRole('button', { name: 'Aprovar entrega' })
+  await aprovar.click()
+  const confirmacao = page.getByRole('group', { name: 'Aprovar "Base de dados de ciclos de carga"?' })
+  await expect(confirmacao).toBeVisible()
+  await expect(confirmacao.getByText(`Evidência: ${ARQUIVO}.`)).toBeVisible()
+  await expect(confirmacao.getByText('Aprovar "Base de dados de ciclos de carga"?')).toBeFocused()
+  await semViolacoesDeAcessibilidade(page, 'Confirmar aprovação')
+
+  // Esc desiste: nada é enviado e o foco volta para "Aprovar entrega".
+  await page.keyboard.press('Escape')
+  await expect(confirmacao).toHaveCount(0)
+  await expect(aprovar).toBeFocused()
+  await expect(page.getByLabel('Comentário da decisão')).toHaveValue(COMENTARIO)
+  expect(decisoes).toBe(0)
+
+  await aprovar.click()
+  await confirmacao.getByRole('button', { name: 'Confirmar aprovação' }).click()
   await expect(page.getByText(/Entrega aprovada\. O marco 2 tem 1 de 2 entregas aprovadas/)).toBeVisible()
+  expect(decisoes).toBe(1)
   await expect(page.getByText(COMENTARIO).first()).toBeVisible()
 })
 

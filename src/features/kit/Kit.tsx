@@ -27,6 +27,7 @@ import { ItemComentario } from '@/components/ItemComentario'
 import { ItemEvidencia } from '@/components/ItemEvidencia'
 import { BotaoAtalho } from '@/components/BotaoAtalho'
 import { ColunaLateral } from '@/components/ColunaLateral'
+import { Confirmacao } from '@/components/Confirmacao'
 import { PreVisualizacao } from '@/components/PreVisualizacao'
 import { TituloPagina } from '@/components/TituloPagina'
 import { ItemLista, Lista } from '@/components/Lista'
@@ -295,6 +296,18 @@ export function Kit() {
       </Item>
       <Item id="aviso" nome="Aviso" arquivo="Aviso.tsx" nivel="Molécula">
         <Aviso>Evidência enviada. A entrega agora está Aguardando aprovação e Carlos foi avisado.</Aviso>
+      </Item>
+      <Item id="confirmacao" nome="Confirmacao" arquivo="Confirmacao.tsx" nivel="Molécula">
+        <div className="w-full max-w-xs">
+          <Confirmacao titulo={'Aprovar "Base de dados de ciclos de carga"?'} rotuloConfirmar="Confirmar aprovação" aoConfirmar={() => {}} aoVoltar={() => {}} focarAoAbrir={false}>
+            <TextoSecundario as="p" tamanho="pequeno" tom="principal">
+              Evidência: Ciclos lote 1.pdf.
+            </TextoSecundario>
+            <TextoSecundario as="p" tamanho="pequeno" tom="principal">
+              A aprovação entra no relatório do período e não pode ser desfeita.
+            </TextoSecundario>
+          </Confirmacao>
+        </div>
       </Item>
       <Item id="pre-visualizacao" nome="PreVisualizacao" arquivo="PreVisualizacao.tsx" nivel="Molécula">
         <div className="flex h-40 w-full flex-col">

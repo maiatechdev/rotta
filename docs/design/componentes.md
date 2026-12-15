@@ -68,6 +68,7 @@ Tamanhos fora da escala existem só dentro de componentes, com motivo no própri
 | `Trilha` | `Trilha.tsx` | "Projetos / projeto" | T5, T8, T9 |
 | `TituloNumerico` | `NumeroDestaque.tsx` | Contagem como título | T3, T7 |
 | `Aviso` | `Aviso.tsx` | Retorno de uma ação que deu certo (`role="status"`). Entra em fade | T3, T5, T10 |
+| `Confirmacao` | `Confirmacao.tsx` | Segundo passo de uma ação que não se desfaz: pergunta com o objeto, resumo do que vai ser registrado, confirmar e voltar. Aparece no lugar dos botões, em fade; o foco vai para a pergunta; Esc volta | T5 (aprovar entrega, #34) |
 | `Lista`, `ItemLista` | `Lista.tsx` | Listas abertas (linhas finas), densas, simples ou em cartão (só para itens clicáveis) | T2, T4, T5, T8 |
 | `ItemEvidencia` | `ItemEvidencia.tsx` | Arquivo de evidência: nome como link e botão "Abrir" | T5 |
 | `PreVisualizacao` | `PreVisualizacao.tsx` | PDF em quadro com borda fina ou imagem, no painel da evidência | T5 (`VerEvidencia`) |
