@@ -169,6 +169,18 @@ public class AuditoriaTests(FabricaComBanco fabrica) : IClassFixture<FabricaComB
     }
 
     [Fact]
+    public async Task Funcao_do_gatilho_tem_search_path_fixo()
+    {
+        // Aviso 0011 do Supabase (#92): sem search_path fixo, a função resolveria nomes pelo caminho de quem chama.
+        await using var conexao = new NpgsqlConnection(fabrica.ConnectionString);
+        await conexao.OpenAsync();
+        await using var comando = new NpgsqlCommand(
+            "SELECT array_to_string(proconfig, ',') FROM pg_proc WHERE proname = 'auditoria_somente_insercao'", conexao);
+
+        Assert.Equal("search_path=\"\"", await comando.ExecuteScalarAsync());
+    }
+
+    [Fact]
     public async Task EF_recusa_apagar_evento_antes_de_chegar_no_banco()
     {
         await using var db = fabrica.Contexto(Marina);
